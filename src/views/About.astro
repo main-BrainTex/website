@@ -36,9 +36,12 @@ const millions = Math.floor(STATS.metersInspected / 1_000_000);
 // Ordine e ruoli come sul sito attuale.
 // Profili brevi del team: "does" è cosa fa in BrainTex; "bio" (percorso, studi, esperienze) arriva da bt.
 type L = Record<Lang, string>;
-const team: { name: string; role: L; photo?: ImageMetadata; does: L; bio?: L }[] = [
+type Area = 'business' | 'software' | 'hardware';
+const AREAS: Area[] = ['business', 'software', 'hardware'];
+const team: { name: string; area: Area; role: L; photo?: ImageMetadata; does: L; bio?: L }[] = [
   {
     name: 'Francesco Mascarana',
+    area: 'business',
     role: { it: 'Chief Executive Officer', en: 'Chief Executive Officer' },
     photo: fotoFrancesco,
     does: {
@@ -48,6 +51,7 @@ const team: { name: string; role: L; photo?: ImageMetadata; does: L; bio?: L }[]
   },
   {
     name: 'Mirko Agarla',
+    area: 'software',
     role: { it: 'Chief Technology Officer', en: 'Chief Technology Officer' },
     photo: fotoMirko,
     does: {
@@ -57,24 +61,27 @@ const team: { name: string; role: L; photo?: ImageMetadata; does: L; bio?: L }[]
   },
   {
     name: 'Sergio Gugliandolo',
+    area: 'hardware',
     role: { it: 'Chief Product Officer', en: 'Chief Product Officer' },
     photo: fotoSergio,
     does: {
-      it: 'Dà forma al prodotto, dall’ascolto di chi lo usa in reparto alle funzioni da sviluppare.',
-      en: 'Shapes the product, from listening to the people who use it on the floor to the features to build.',
+      it: 'Dà forma al prodotto, a partire dall’unità di ispezione che prende posto sulle macchine.',
+      en: 'Shapes the product, starting with the inspection unit that fits onto the machines.',
     },
   },
   {
     name: 'Simone Torino',
+    area: 'hardware',
     role: { it: 'Chief Operating Officer', en: 'Chief Operating Officer' },
     photo: fotoSimone,
     does: {
-      it: 'Coordina le operazioni: installazioni, assistenza e organizzazione del lavoro.',
-      en: 'Coordinates operations: installations, support and how the work is organised.',
+      it: 'Coordina installazioni e assistenza sul campo, dove l’unità di ispezione incontra le macchine dei clienti.',
+      en: 'Coordinates installations and field support, where the inspection unit meets the customers’ machines.',
     },
   },
   {
     name: 'Marco Buzzonetti',
+    area: 'business',
     role: { it: 'Chief Financial Officer', en: 'Chief Financial Officer' },
     photo: fotoMarco,
     does: {
@@ -84,6 +91,7 @@ const team: { name: string; role: L; photo?: ImageMetadata; does: L; bio?: L }[]
   },
   {
     name: 'Andrea Gullì',
+    area: 'software',
     role: { it: 'VP of Technology', en: 'VP of Technology' },
     photo: fotoAndrea,
     does: {
@@ -93,6 +101,7 @@ const team: { name: string; role: L; photo?: ImageMetadata; does: L; bio?: L }[]
   },
   {
     name: 'Tommaso Mancuso',
+    area: 'software',
     role: { it: 'Analista e progettista software', en: 'Software analyst and designer' },
     does: {
       it: 'Analizza i processi e le esigenze dei clienti e progetta il software che li supporta.',
@@ -158,6 +167,11 @@ const t = {
     ],
     teamEyebrow: 'Conosci il team',
     teamTitle: 'Il team che guida il cambiamento.',
+    areas: {
+      business: { name: 'Business', text: 'Strategia, clienti, partner e finanza.' },
+      software: { name: 'Software', text: 'Intelligenza artificiale, applicazioni e dati.' },
+      hardware: { name: 'Hardware', text: 'Unità di ispezione, installazioni e assistenza sul campo.' },
+    },
     profile: 'Il profilo',
     photoSoon: 'Foto in arrivo',
     awardsEyebrow: 'Riconoscimenti',
@@ -233,6 +247,11 @@ const t = {
     ],
     teamEyebrow: 'Meet the team',
     teamTitle: 'The team leading the change.',
+    areas: {
+      business: { name: 'Business', text: 'Strategy, customers, partners and finance.' },
+      software: { name: 'Software', text: 'Artificial intelligence, apps and data.' },
+      hardware: { name: 'Hardware', text: 'Inspection units, installations and field support.' },
+    },
     profile: 'Profile',
     photoSoon: 'Photo coming soon',
     awardsEyebrow: 'Awards',
@@ -345,35 +364,47 @@ const t = {
         <p class="eyebrow">{t.teamEyebrow}</p>
         <h2>{t.teamTitle}</h2>
       </div>
-      <ul class="grid team plain">
+      <div class="lanes">
         {
-          team.map((m, i) => (
-            <li class="member" data-reveal={String((i % 3) + 1)}>
-              {m.photo ? (
-                <Image
-                  class="member__photo"
-                  src={m.photo}
-                  alt={m.name}
-                  widths={[320, 480, 640]}
-                  sizes="(max-width: 48rem) 45vw, 18rem"
-                  format="webp"
-                />
-              ) : (
-                <div class="member__photo placeholder" title={t.photoSoon}>
-                  <span aria-hidden="true">{m.name.split(' ').map((w) => w[0]).join('')}</span>
-                </div>
-              )}
-              <h3>{m.name}</h3>
-              <p class="muted">{m.role[lang]}</p>
-              <details class="member__more">
-                <summary>{t.profile}</summary>
-                <p>{m.does[lang]}</p>
-                {m.bio && <p>{m.bio[lang]}</p>}
-              </details>
-            </li>
+          AREAS.map((area) => (
+            <section class="lane" aria-labelledby={`area-${area}`} data-reveal>
+              <div class="lane__head">
+                <h3 id={`area-${area}`}>{t.areas[area].name}</h3>
+                <p class="muted">{t.areas[area].text}</p>
+              </div>
+              <ul class="lane__members plain">
+                {team
+                  .filter((m) => m.area === area)
+                  .map((m) => (
+                    <li class="member">
+                      {m.photo ? (
+                        <Image
+                          class="member__photo"
+                          src={m.photo}
+                          alt={m.name}
+                          widths={[320, 480, 640]}
+                          sizes="(max-width: 48rem) 45vw, 16rem"
+                          format="webp"
+                        />
+                      ) : (
+                        <div class="member__photo placeholder" title={t.photoSoon}>
+                          <span aria-hidden="true">{m.name.split(' ').map((w) => w[0]).join('')}</span>
+                        </div>
+                      )}
+                      <h4>{m.name}</h4>
+                      <p class="muted">{m.role[lang]}</p>
+                      <details class="member__more">
+                        <summary>{t.profile}</summary>
+                        <p>{m.does[lang]}</p>
+                        {m.bio && <p>{m.bio[lang]}</p>}
+                      </details>
+                    </li>
+                  ))}
+              </ul>
+            </section>
           ))
         }
-      </ul>
+      </div>
     </div>
   </section>
 
@@ -546,17 +577,47 @@ const t = {
     color: var(--text-muted);
   }
 
-  .team {
-    align-items: start;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 56rem;
+  /* Corsie per area: etichetta a sinistra, persone a destra */
+  .lanes {
+    border-top: 1px solid var(--line);
   }
 
-  @media (min-width: 48rem) {
-    .team {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  .lane {
+    display: grid;
+    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+    gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+    padding-block: clamp(1.5rem, 3.5vw, 2.25rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lane__head h3 {
+    margin-bottom: 0.4rem;
+    color: var(--cyan-300);
+  }
+
+  .lane__head p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .lane__members {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+    align-items: start;
+    max-width: 54rem;
+  }
+
+  @media (max-width: 48rem) {
+    .lane {
+      grid-template-columns: 1fr;
+    }
+
+    .lane__members {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+
 
   .member__photo {
     display: block;
@@ -569,7 +630,7 @@ const t = {
     background: var(--surface);
   }
 
-  .member h3 {
+  .member h4 {
     margin-bottom: 0.2rem;
   }
 
