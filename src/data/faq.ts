@@ -38,7 +38,7 @@ export const FAQS: Faq[] = [
       'BrainTex watches the fabric as it runs on your machines, recognises defects with artificial intelligence and alerts you straight away. For every piece it prepares the defect map and the report.',
     ),
     keys: tx('funziona come cos è controllo qualità ispezione', 'how works what is quality control inspection'),
-    link: 'solution',
+    link: 'product',
   },
   {
     id: 'macchine',
@@ -49,7 +49,7 @@ export const FAQS: Faq[] = [
       'It fits the machines you already have, along the supply chain: weaving (looms and knitting), greige inspection, finishing (for example stenters and washing), final inspection and incoming inspection for those who receive the fabric. Together we assess where it adds the most value in your production.',
     ),
     keys: tx('telaio maglieria rameuse lavaggio specola greggio finissaggio tintoria accettazione arrivo ingresso montare installare', 'loom knitting stenter washing greige finishing dyeing incoming receiving fit mount install'),
-    link: 'solution',
+    link: 'product',
   },
   {
     id: 'operatore',
@@ -128,7 +128,7 @@ export const FAQS: Faq[] = [
       'It starts with a feasibility study and a site visit, then design and functional analysis, then installation and activation on your machines. We set the timing together, also depending on the location.',
     ),
     keys: tx('installazione tempi sopralluogo fattibilità avvio quanto tempo progetto fasi', 'installation timing site visit feasibility start how long project phases'),
-    link: 'solution',
+    link: 'product',
   },
   {
     id: 'assistenza',
@@ -177,11 +177,11 @@ export const FAQS: Faq[] = [
     group: 'dati',
     q: tx('Cosa ricevo per ogni pezza?', 'What do I get for each piece?'),
     a: tx(
-      'La mappa digitale dei difetti e un report con anagrafica, misure, elenco dei difetti con le immagini, i commenti dell’operatore e le indicazioni dell’intelligenza artificiale. Nella pagina Soluzione trovi un esempio.',
-      'The digital defect map and a report with piece record, measurements, list of defects with images, operator comments and AI insights. You can see an example on the Solution page.',
+      'La mappa digitale dei difetti e un report con anagrafica, misure, elenco dei difetti con le immagini, i commenti dell’operatore e le indicazioni dell’intelligenza artificiale. Nella pagina Prodotto trovi un esempio.',
+      'The digital defect map and a report with piece record, measurements, list of defects with images, operator comments and AI insights. You can see an example on the Product page.',
     ),
     keys: tx('report mappa pezza documento contestazione tracciabilità cruscotto', 'report map piece document dispute traceability dashboard'),
-    link: 'solution',
+    link: 'product',
   },
   {
     id: 'progetti',

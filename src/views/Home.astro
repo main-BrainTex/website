@@ -20,13 +20,13 @@ const t = {
     eyebrow: 'Il tuo controllo qualità è pronto per il futuro?',
     h1: 'Ogni difetto, visto. Su ogni metro di tessuto.',
     lead: 'BrainTex porta l’intelligenza artificiale nel controllo qualità come un collega che non si stanca mai: lavora sui macchinari che hai già, guarda il 100% del tessuto in tempo reale e ti avvisa a ogni difetto.',
-    ctaPrimary: 'Scopri la soluzione',
+    ctaPrimary: 'Scopri il prodotto',
     ctaSecondary: 'Parliamone',
     forEyebrow: 'Per chi è',
     forTitle: 'Dalla tessitura alla confezione, e oltre.',
     audiences: [
       {
-        key: 'solution', hash: '',
+        key: 'product', hash: '',
         title: 'Tessiture e maglifici',
         text: 'BrainTex guarda il tessuto direttamente sul telaio e sulla macchina: un guasto si vede dopo pochi centimetri, non dopo decine di metri.',
       },
@@ -36,7 +36,7 @@ const t = {
         text: 'Ti avvisa se una pezza è difettosa prima che entri in tintoria: niente acqua, energia e prodotti chimici spesi per niente.',
       },
       {
-        key: 'solution', hash: '#conto-terzi',
+        key: 'product', hash: '#conto-terzi',
         title: 'Controlli qualità conto terzi',
         text: 'Lavora accanto ai tuoi operatori in specola: non si stanca, va più veloce e prepara il report per ogni committente.',
       },
@@ -158,13 +158,13 @@ const t = {
     eyebrow: 'Is your quality control ready for the future?',
     h1: 'Every defect, seen. On every metre of fabric.',
     lead: 'BrainTex brings artificial intelligence into quality control like a colleague who never gets tired: it works on the machines you already have, watches 100% of the fabric in real time and alerts you to every defect.',
-    ctaPrimary: 'Discover the solution',
+    ctaPrimary: 'Discover the product',
     ctaSecondary: 'Let’s talk',
     forEyebrow: 'Who it is for',
     forTitle: 'From weaving to garment making, and beyond.',
     audiences: [
       {
-        key: 'solution', hash: '',
+        key: 'product', hash: '',
         title: 'Weaving and knitting mills',
         text: 'BrainTex watches the fabric right on the loom and the knitting machine: a fault shows up after a few centimetres, not dozens of metres.',
       },
@@ -174,7 +174,7 @@ const t = {
         text: 'It warns you when a piece is defective before it goes into dyeing: no water, energy or chemicals wasted.',
       },
       {
-        key: 'solution', hash: '#conto-terzi',
+        key: 'product', hash: '#conto-terzi',
         title: 'Quality-control service providers',
         text: 'It works alongside your inspectors: it never gets tired, it is faster and it prepares the report for every customer.',
       },
@@ -336,7 +336,7 @@ const jsonLd = {
         <h1>{t.h1}</h1>
         <p class="lead">{t.lead}</p>
         <div class="actions">
-          <a class="btn" href={href('solution', lang)}>{t.ctaPrimary}</a>
+          <a class="btn" href={href('product', lang)}>{t.ctaPrimary}</a>
           <a class="btn btn--ghost" href={href('contact', lang)}>{t.ctaSecondary}</a>
         </div>
       </div>
@@ -400,7 +400,7 @@ const jsonLd = {
         }
       </ol>
       <div class="actions">
-        <a class="btn btn--ghost" href={href('solution', lang)}>{t.howCta}</a>
+        <a class="btn btn--ghost" href={href('product', lang)}>{t.howCta}</a>
       </div>
     </div>
   </section>
@@ -446,8 +446,8 @@ const jsonLd = {
       <div data-reveal="1">
         {t.infoText.map((p) => <p class="lead">{p}</p>)}
         <div class="actions">
-          <a class="btn" href={`${href('solution', lang)}#report`}>{t.infoReport}</a>
-          <a class="btn btn--ghost" href={`${href('solution', lang)}#cruscotto`}>{t.infoDash}</a>
+          <a class="btn" href={`${href('product', lang)}#report`}>{t.infoReport}</a>
+          <a class="btn btn--ghost" href={`${href('product', lang)}#cruscotto`}>{t.infoDash}</a>
         </div>
       </div>
     </div>

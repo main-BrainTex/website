@@ -6,7 +6,7 @@ export const LANGS: Lang[] = ['it', 'en'];
 
 export const ROUTES = {
   home: { it: '/', en: '/en' },
-  solution: { it: '/soluzione', en: '/en/solution' },
+  product: { it: '/prodotto', en: '/en/product' },
   factory: { it: '/fabbrica', en: '/en/factory' },
   benefits: { it: '/benefici', en: '/en/benefits' },
   about: { it: '/chi-siamo', en: '/en/about' },
@@ -48,7 +48,7 @@ export const UI = {
     langSwitch: 'English',
     langSwitchLabel: 'Read in English',
     nav: {
-      solution: 'Soluzione',
+      product: 'Prodotto',
       factory: 'La fabbrica',
       benefits: 'Benefici',
       about: 'Chi siamo',
@@ -84,7 +84,7 @@ export const UI = {
     langSwitch: 'Italiano',
     langSwitchLabel: 'Leggi in italiano',
     nav: {
-      solution: 'Solution',
+      product: 'Product',
       factory: 'The factory',
       benefits: 'Benefits',
       about: 'About us',
