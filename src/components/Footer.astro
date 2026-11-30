@@ -1,6 +1,6 @@
 ---
-import { formatAddress, SITE } from '../config';
-import { href, UI, type Lang, type RouteKey } from '../i18n';
+import { formatAddress, IS_FULL_EDITION, RESERVED_URL, SITE } from '../config';
+import { href, isPublished, UI, type Lang, type RouteKey } from '../i18n';
 import Logo from './Logo.astro';
 import { Image } from 'astro:assets';
 import logoFse from '../assets/funders/fse-piemonte.png';
@@ -15,7 +15,11 @@ interface Props {
 const { lang } = Astro.props;
 const t = UI[lang];
 const f = t.footer;
-const links: RouteKey[] = ['product', 'simulator', 'benefits', 'sustainability', 'about', 'careers', 'partners', 'investors', 'press', 'faq', 'glossary', 'contact'];
+const links = (
+  ['product', 'simulator', 'benefits', 'sustainability', 'about', 'careers', 'partners', 'investors', 'press', 'faq', 'glossary', 'contact'] as RouteKey[]
+).filter(isPublished);
+// Nella versione pubblica, link all'area riservata (versione completa), se configurata.
+const reservedUrl = IS_FULL_EDITION ? '' : RESERVED_URL;
 const year = new Date().getFullYear();
 ---
 
@@ -33,6 +37,7 @@ const year = new Date().getFullYear();
       <nav aria-label="Footer">
         <ul class="site-footer__links">
           {links.map((key) => <li><a href={href(key, lang)}>{t.nav[key]}</a></li>)}
+          {reservedUrl && <li><a class="site-footer__reserved" href={reservedUrl}>{f.reserved}</a></li>}
         </ul>
       </nav>
     </div>
@@ -95,6 +100,10 @@ const year = new Date().getFullYear();
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .site-footer__links .site-footer__reserved {
+    font-weight: 700;
   }
 
   .site-footer__links a,

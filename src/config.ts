@@ -36,3 +36,16 @@ export const formatAddress = (a: Address) => `${a.street}, ${a.postalCode} ${a.c
 
 /** true solo per la build del sito pubblico (DEPLOY_TARGET=production). */
 export const IS_PRODUCTION = process.env.DEPLOY_TARGET === 'production';
+
+/**
+ * Edizione del sito. 'public' = versione per tutti (www.braintex.it): solo i contenuti pubblici.
+ * 'full' (predefinita) = versione completa per chi ha già avuto contatti con noi, ad accesso riservato.
+ */
+export const EDITION: 'public' | 'full' = process.env.EDITION === 'public' ? 'public' : 'full';
+export const IS_FULL_EDITION = EDITION === 'full';
+
+/** Indirizzo dell'area riservata (versione completa), linkato dalla versione pubblica. Vuoto = nessun link. */
+export const RESERVED_URL = process.env.PUBLIC_RESERVED_URL ?? '';
+
+/** Indicizzabile dai motori solo il sito pubblico in produzione: la versione completa mai. */
+export const IS_INDEXABLE = IS_PRODUCTION && !IS_FULL_EDITION;

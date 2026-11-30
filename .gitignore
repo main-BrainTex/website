@@ -1,6 +1,7 @@
 # dipendenze e build
 node_modules/
 dist/
+dist-*/
 .astro/
 
 # variabili d'ambiente e segreti: mai nel repository

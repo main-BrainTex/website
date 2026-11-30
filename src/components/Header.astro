@@ -1,5 +1,5 @@
 ---
-import { href, UI, LANGS, type Lang, type RouteKey } from '../i18n';
+import { href, isPublished, UI, LANGS, type Lang, type RouteKey } from '../i18n';
 import Logo from './Logo.astro';
 
 interface Props {
@@ -14,7 +14,9 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
   { key: 'collab', items: ['partners', 'investors', 'careers'] },
   { key: 'company', items: ['about', 'press'] },
   { key: 'resources', items: ['glossary', 'faq'] },
-];
+]
+  .map((g) => ({ ...g, items: g.items.filter(isPublished) }))
+  .filter((g) => g.items.length > 0);
 ---
 
 <header class="site-header">

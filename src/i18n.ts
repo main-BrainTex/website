@@ -1,5 +1,5 @@
 // Rotte bilingui: italiano alla radice, inglese sotto /en.
-import { SITE } from './config';
+import { IS_FULL_EDITION, SITE } from './config';
 
 export type Lang = 'it' | 'en';
 export const LANGS: Lang[] = ['it', 'en'];
@@ -23,6 +23,15 @@ export const ROUTES = {
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteKey = keyof typeof ROUTES;
+
+/** Pagine solo nella versione completa (area riservata): nella versione pubblica non vengono generate. */
+export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator', 'benefits'];
+
+/** true se la pagina esiste nell'edizione che si sta compilando. */
+export const isPublished = (key: RouteKey) => IS_FULL_EDITION || !FULL_ONLY_ROUTES.includes(key);
+
+/** Pagine generate nell'edizione corrente (menu, footer, sitemap). */
+export const PUBLISHED_ROUTES = (Object.keys(ROUTES) as RouteKey[]).filter(isPublished);
 
 /** Antepone il percorso base (es. /website in anteprima). */
 export function withBase(path: string): string {
@@ -78,6 +87,7 @@ export const UI = {
       cookies: 'Cookie Policy',
       cookiePrefs: 'Preferenze cookie',
       follow: 'Seguici su LinkedIn',
+      reserved: 'Area riservata',
     },
   },
   en: {
@@ -116,6 +126,7 @@ export const UI = {
       cookies: 'Cookie Policy',
       cookiePrefs: 'Cookie preferences',
       follow: 'Follow us on LinkedIn',
+      reserved: 'Reserved area',
     },
   },
 } as const;

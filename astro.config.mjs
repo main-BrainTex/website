@@ -1,12 +1,31 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { FULL_ONLY_ROUTES, LANGS, ROUTES } from './src/i18n.ts';
 
 // BASE_PATH: '/website/' per l'anteprima su GitHub Pages, '/' alla radice di www.braintex.it.
 const base = process.env.BASE_PATH || '/';
 
+// EDITION=public compila la versione pubblica: le pagine riservate (src/full-pages) non vengono generate,
+// così il loro contenuto non finisce nei file pubblicati. Senza EDITION si compila la versione completa.
+/** @type {import('astro').AstroIntegration} */
+const fullOnlyPages = {
+  name: 'braintex-full-only-pages',
+  hooks: {
+    'astro:config:setup': ({ injectRoute }) => {
+      if (process.env.EDITION === 'public') return;
+      for (const key of FULL_ONLY_ROUTES) {
+        for (const lang of LANGS) {
+          injectRoute({ pattern: ROUTES[key][lang], entrypoint: `./src/full-pages/${key}-${lang}.astro` });
+        }
+      }
+    },
+  },
+};
+
 export default defineConfig({
   site: 'https://www.braintex.it',
   base,
+  integrations: [fullOnlyPages],
   // URL senza slash finale e file .html (es. /privacypolicy-braintex), come sul sito attuale.
   trailingSlash: 'never',
   build: {

@@ -6,7 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import FaqAssistant from '../components/FaqAssistant.astro';
-import { IS_PRODUCTION, SITE } from '../config';
+import { IS_INDEXABLE, IS_PRODUCTION, SITE } from '../config';
 import { canonical, LANGS, UI, withBase, type Lang, type RouteKey } from '../i18n';
 
 interface Props {
@@ -22,7 +22,7 @@ interface Props {
 const { lang, routeKey, title, description, jsonLd } = Astro.props;
 const fullTitle = routeKey === 'home' ? title : `${title} | BrainTex`;
 const url = routeKey ? canonical(routeKey, lang) : undefined;
-const noindex = !IS_PRODUCTION || !routeKey;
+const noindex = !IS_INDEXABLE || !routeKey;
 const ogLocale = { it: 'it_IT', en: 'en_GB' }[lang];
 ---
 

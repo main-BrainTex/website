@@ -1,9 +1,9 @@
 // sitemap.xml generata dall'elenco delle rotte: si aggiorna da sola quando si aggiunge una pagina.
 import type { APIRoute } from 'astro';
-import { canonical, LANGS, ROUTES, type RouteKey } from '../i18n';
+import { canonical, LANGS, PUBLISHED_ROUTES } from '../i18n';
 
 export const GET: APIRoute = () => {
-  const urls = (Object.keys(ROUTES) as RouteKey[]).flatMap((key) =>
+  const urls = PUBLISHED_ROUTES.flatMap((key) =>
     LANGS.map((lang) => {
       const alternates = LANGS.map(
         (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${canonical(key, l)}"/>`,
