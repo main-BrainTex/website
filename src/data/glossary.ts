@@ -108,7 +108,7 @@ export const DEFECTS: DefectEntry[] = [
     cause: tx('Licci o fili che non si aprono correttamente nel passo.', 'Heddles or yarns that do not open correctly in the shed.'),
   },
   {
-    id: 'cimosa',
+    id: 'cimosa-difettosa',
     phase: 'tessitura',
     name: tx('Difetto di cimosa', 'Selvedge defect'),
     aka: tx('cimosa tirata, cimosa lenta', 'tight or slack selvedge'),

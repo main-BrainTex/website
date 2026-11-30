@@ -197,7 +197,7 @@ export const DEFECT_SKETCHES: Record<string, () => string> = {
       },
     }),
 
-  cimosa: () =>
+  'cimosa-difettosa': () =>
     weave({
       after: (c) => {
         const pts: string[] = [];
