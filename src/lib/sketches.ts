@@ -362,12 +362,22 @@ export const MACHINE_SKETCHES: Record<string, () => string> = {
     ),
 };
 
+// ---- Esempi che non sono difetti (prova del tablet nella versione completa) ---------------
+
+export const EXAMPLE_SKETCHES: Record<string, () => string> = {
+  // Righe colorate che si ripetono a passo regolare: una variazione voluta del disegno, non una barratura.
+  'disegno-righe': () =>
+    weave({ wefts: baseWefts().map((w, j) => (j % 5 === 1 || j % 5 === 2 ? { ...w, color: '#5f8fb0' } : w)) }),
+};
+
 export const SKETCH_NAMES = [
   ...Object.keys(DEFECT_SKETCHES).map((id) => `difetto-${id}`),
   ...Object.keys(MACHINE_SKETCHES).map((id) => `macchina-${id}`),
+  ...Object.keys(EXAMPLE_SKETCHES).map((id) => `esempio-${id}`),
 ];
 
 export function sketchSvg(name: string): string {
   if (name.startsWith('difetto-')) return DEFECT_SKETCHES[name.slice(8)]();
+  if (name.startsWith('esempio-')) return EXAMPLE_SKETCHES[name.slice(8)]();
   return MACHINE_SKETCHES[name.slice(9)]();
 }

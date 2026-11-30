@@ -9,6 +9,7 @@ import imgDifetti from '../assets/fabric/difetti-riconosciuti.png';
 import SampleDashboard from '../components/samples/SampleDashboard.astro';
 import SampleReport from '../components/samples/SampleReport.astro';
 import SampleTwin from '../components/samples/SampleTwin.astro';
+import TabletTrial from '../components/TabletTrial.astro';
 import { IS_FULL_EDITION, STATS } from '../config';
 import { href, type Lang } from '../i18n';
 
@@ -94,6 +95,9 @@ const t = {
     glossaryText:
       'Quali difetti cercare, come chiamarli e quanto pesano lo decidi tu: BrainTex si cuce sulla tua realtà, con le classi e i nomi del tuo reparto. Per orientarti, nella guida trovi i difetti più comuni.',
     glossaryLink: 'Leggi la guida ai difetti e il glossario tessile',
+    trialEyebrow: 'Prova tu',
+    trialTitle: 'Mettiti al posto dell’operatore.',
+    trialLead: 'Conferma, correggi o scarta le segnalazioni di una pezza di esempio, e guarda come BrainTex impara dalle tue scelte.',
     howEyebrow: 'Come ragiona',
     howTitle: 'Non conta difetti: impara, distingue, si adatta.',
     concepts: [
@@ -252,6 +256,9 @@ const t = {
     glossaryText:
       'Which defects to look for, what to call them and how much they weigh is your call: BrainTex is tailored to your reality, with the classes and names your department uses. To get your bearings, the guide lists the most common defects.',
     glossaryLink: 'Read the defect guide and textile glossary',
+    trialEyebrow: 'Try it',
+    trialTitle: 'Step into the operator’s shoes.',
+    trialLead: 'Confirm, correct or dismiss the alerts on a sample piece, and see how BrainTex learns from your choices.',
     howEyebrow: 'How it thinks',
     howTitle: 'It doesn’t just count defects: it learns, distinguishes, adapts.',
     concepts: [
@@ -443,7 +450,8 @@ const t = {
 
   {
     IS_FULL_EDITION && (
-  <section class="section section--surface">
+      <>
+  <section id="come-ragiona" class="section section--surface">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <p class="eyebrow">{t.howEyebrow}</p>
@@ -465,6 +473,18 @@ const t = {
       </div>
     </div>
   </section>
+
+  <section id="prova" class="section">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.trialEyebrow}</p>
+        <h2>{t.trialTitle}</h2>
+        <p class="lead">{t.trialLead}</p>
+      </div>
+      <TabletTrial lang={lang} />
+    </div>
+  </section>
+      </>
     )
   }
 

@@ -1,0 +1,465 @@
+---
+// Prova del tablet dell'operatore (solo versione completa): il visitatore conferma o scarta segnalazioni
+// di esempio, corregge la gravità e vede BrainTex che impara dalle sue scelte. Schemi disegnati, dati inventati.
+import { SEVERITY_NAMES, type Severity } from '../data/samples';
+import { withBase, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Item = { sketch: string; group: string; name: Record<Lang, string>; sev: Severity; at: number; hint?: Record<Lang, string> };
+
+const ITEMS: Item[] = [
+  { sketch: 'difetto-buco', group: 'buco', name: { it: 'Buco', en: 'Hole' }, sev: 'major', at: 3.2 },
+  {
+    sketch: 'esempio-disegno-righe',
+    group: 'righe',
+    name: { it: 'Barratura', en: 'Barré' },
+    sev: 'medium',
+    at: 7.8,
+    hint: { it: 'Guarda bene: le righe si ripetono a passo regolare.', en: 'Look closely: the stripes repeat at a regular pitch.' },
+  },
+  { sketch: 'difetto-nodo', group: 'nodo', name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', at: 12.5 },
+  { sketch: 'esempio-disegno-righe', group: 'righe', name: { it: 'Barratura', en: 'Barré' }, sev: 'medium', at: 18.1 },
+  { sketch: 'difetto-macchia', group: 'macchia', name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', at: 24.6 },
+  { sketch: 'difetto-nodo', group: 'nodo', name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', at: 31.0 },
+  { sketch: 'difetto-macchia', group: 'macchia', name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', at: 37.4 },
+  { sketch: 'difetto-trama-mancante', group: 'trama', name: { it: 'Trama mancante', en: 'Missing weft' }, sev: 'continuous', at: 44.9 },
+];
+const SEVS = Object.keys(SEVERITY_NAMES) as Severity[];
+
+const t = {
+  it: {
+    tablet: 'Tablet dell’operatore',
+    piece: 'Pezza di esempio',
+    at: 'a {m} m',
+    proposal: 'BrainTex propone',
+    severity: 'Gravità',
+    confirm: 'Confermo',
+    reject: 'Non è un difetto',
+    alt: 'Schema del tratto di tessuto segnalato',
+    log: 'Le tue scelte',
+    learnedTitle: 'Cosa ha imparato BrainTex',
+    learnedEmpty: 'Ancora niente: conferma, correggi o scarta le segnalazioni.',
+    confirmed: 'confermate',
+    rejected: 'scartate',
+    auto: 'gestite da sole',
+    ruleReject: '{name}: per te non è un difetto. Non la segnala più.',
+    ruleSev: '{name}: sul tuo capitolato è {sev}.',
+    logConfirm: '{m} m · {name}, {sev}: confermato',
+    logReject: '{m} m · {name}: scartato',
+    logAutoReject: '{m} m · {name}: non segnalato, come hai insegnato',
+    logAutoSev: '{m} m · {name}: gravità {sev}, come hai insegnato',
+    machine: 'Difetto continuo: BrainTex avvisa anche la macchina.',
+    done: 'Rotolo di prova finito.',
+    doneText: 'Nel reparto succede lo stesso, ogni giorno: le scelte di chi controlla insegnano a BrainTex il tuo tessuto e il tuo capitolato, e il sapere resta in azienda.',
+    restart: 'Ricomincia',
+    note: 'Esempio illustrativo con schemi disegnati e dati inventati.',
+  },
+  en: {
+    tablet: 'Operator tablet',
+    piece: 'Sample piece',
+    at: 'at {m} m',
+    proposal: 'BrainTex suggests',
+    severity: 'Severity',
+    confirm: 'Confirm',
+    reject: 'Not a defect',
+    alt: 'Sketch of the flagged stretch of fabric',
+    log: 'Your choices',
+    learnedTitle: 'What BrainTex has learnt',
+    learnedEmpty: 'Nothing yet: confirm, correct or dismiss the alerts.',
+    confirmed: 'confirmed',
+    rejected: 'dismissed',
+    auto: 'handled on its own',
+    ruleReject: '{name}: not a defect for you. It no longer flags it.',
+    ruleSev: '{name}: in your specification it is {sev}.',
+    logConfirm: '{m} m · {name}, {sev}: confirmed',
+    logReject: '{m} m · {name}: dismissed',
+    logAutoReject: '{m} m · {name}: not flagged, as you taught it',
+    logAutoSev: '{m} m · {name}: severity {sev}, as you taught it',
+    machine: 'Continuous defect: BrainTex alerts the machine too.',
+    done: 'Sample roll finished.',
+    doneText: 'The same happens in the department, every day: the choices of the inspectors teach BrainTex your fabric and your specification, and the know-how stays in the company.',
+    restart: 'Start again',
+    note: 'Illustrative example with drawn sketches and invented data.',
+  },
+}[lang];
+
+const data = JSON.stringify({
+  items: ITEMS.map((i) => ({ ...i, name: i.name[lang], hint: i.hint?.[lang] ?? '', src: withBase(`/schemi/${i.sketch}.svg`) })),
+  sevs: Object.fromEntries(SEVS.map((s) => [s, SEVERITY_NAMES[s][lang]])),
+  t: {
+    at: t.at,
+    ruleReject: t.ruleReject,
+    ruleSev: t.ruleSev,
+    logConfirm: t.logConfirm,
+    logReject: t.logReject,
+    logAutoReject: t.logAutoReject,
+    logAutoSev: t.logAutoSev,
+    machine: t.machine,
+    locale: lang === 'it' ? 'it-IT' : 'en-GB',
+  },
+});
+const first = ITEMS[0];
+---
+
+<div class="trial" data-trial={data}>
+  <div class="trial__tablet">
+    <p class="trial__bar">
+      <span>{t.tablet}</span>
+      <span>{t.piece}</span>
+    </p>
+    <div class="trial__card" data-trial-card>
+      <img class="trial__img" src={withBase(`/schemi/${first.sketch}.svg`)} alt={t.alt} width="240" height="160" data-trial-img />
+      <div class="trial__body">
+        <p class="trial__at" data-trial-at>{t.at.replace('{m}', String(first.at).replace('.', lang === 'it' ? ',' : '.'))}</p>
+        <p class="trial__proposal">
+          {t.proposal}: <strong data-trial-name>{first.name[lang]}</strong>
+        </p>
+        <p class="trial__hint" data-trial-hint hidden></p>
+        <fieldset class="trial__sev">
+          <legend>{t.severity}</legend>
+          {
+            SEVS.map((s) => (
+              <label>
+                <input type="radio" name="trial-sev" value={s} checked={s === first.sev} />
+                <span>{SEVERITY_NAMES[s][lang]}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <div class="trial__actions">
+          <button type="button" class="btn" data-trial-confirm>{t.confirm}</button>
+          <button type="button" class="btn btn--ghost" data-trial-reject>{t.reject}</button>
+        </div>
+      </div>
+    </div>
+    <div class="trial__done" data-trial-done hidden>
+      <p class="trial__done-title">{t.done}</p>
+      <p>{t.doneText}</p>
+      <button type="button" class="btn btn--ghost" data-trial-restart>{t.restart}</button>
+    </div>
+    <p class="trial__log-title">{t.log}</p>
+    <ol class="plain trial__log" data-trial-log aria-live="polite"></ol>
+  </div>
+
+  <div class="trial__brain">
+    <h3>{t.learnedTitle}</h3>
+    <dl class="trial__counts">
+      <div><dt data-trial-count="confirmed">0</dt><dd>{t.confirmed}</dd></div>
+      <div><dt data-trial-count="rejected">0</dt><dd>{t.rejected}</dd></div>
+      <div><dt data-trial-count="auto">0</dt><dd>{t.auto}</dd></div>
+    </dl>
+    <p class="trial__empty" data-trial-empty>{t.learnedEmpty}</p>
+    <ul class="plain trial__rules" data-trial-rules aria-live="polite"></ul>
+    <p class="trial__note">{t.note}</p>
+  </div>
+</div>
+
+<style>
+  .trial {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+
+  @media (max-width: 56rem) {
+    .trial {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .trial__tablet {
+    padding: 1rem;
+    border: 10px solid #0d1b27;
+    border-radius: 1.5rem;
+    background: var(--bg-deep);
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+  }
+
+  .trial__bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .trial__card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1.25rem;
+  }
+
+  .trial__card[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 34rem) {
+    .trial__card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .trial__img {
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--ok);
+    border-radius: var(--radius-sm);
+  }
+
+  .trial__body p {
+    margin: 0 0 0.5rem;
+  }
+
+  .trial__at {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .trial__proposal strong {
+    font-size: 1.2rem;
+  }
+
+  .trial__hint {
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--accent);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .trial__sev {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.75rem 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .trial__sev legend {
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .trial__sev label {
+    position: relative;
+  }
+
+  .trial__sev input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .trial__sev span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .trial__sev input:checked + span {
+    border-color: var(--accent);
+    background: rgb(87 240 254 / 0.15);
+    font-weight: 700;
+  }
+
+  .trial__sev input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .trial__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .trial__done-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .trial__log-title {
+    margin: 1.25rem 0 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .trial__log {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .trial__log li.is-auto {
+    color: var(--ok);
+  }
+
+  .trial__log li.is-machine {
+    color: #ffc857;
+  }
+
+  .trial__brain {
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .trial__brain h3 {
+    margin: 0 0 1rem;
+  }
+
+  .trial__counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .trial__counts dt {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .trial__counts dd {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .trial__empty,
+  .trial__note {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .trial__rules {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .trial__rules li {
+    padding: 0.5rem 0.75rem;
+    border-left: 2px solid var(--ok);
+    background: rgb(156 237 64 / 0.08);
+    font-size: 0.9rem;
+  }
+</style>
+
+<script>
+  type Item = { sketch: string; group: string; name: string; sev: string; at: number; hint: string; src: string };
+
+  const root = document.querySelector<HTMLElement>('[data-trial]');
+  if (root) {
+    const D = JSON.parse(root.dataset.trial ?? '{}') as {
+      items: Item[];
+      sevs: Record<string, string>;
+      t: Record<string, string>;
+    };
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const fmt = (n: number) => n.toLocaleString(D.t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+
+    let index = 0;
+    let rejected = new Set<string>();
+    let learnedSev = new Map<string, string>();
+    const counts = { confirmed: 0, rejected: 0, auto: 0 };
+
+    const log = (text: string, cls = '') => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      if (cls) li.className = cls;
+      const list = q('[data-trial-log]');
+      list.prepend(li);
+      while (list.children.length > 6) list.lastElementChild!.remove();
+    };
+    const rules = () => {
+      const items = [
+        ...[...rejected].map((g) => fill(D.t.ruleReject, { name: D.items.find((i) => i.group === g)!.name })),
+        ...[...learnedSev].map(([g, s]) => fill(D.t.ruleSev, { name: D.items.find((i) => i.group === g)!.name, sev: D.sevs[s].toLowerCase() })),
+      ];
+      q('[data-trial-rules]').replaceChildren(...items.map((x) => Object.assign(document.createElement('li'), { textContent: x })));
+      q('[data-trial-empty]').hidden = items.length > 0;
+      for (const [k, v] of Object.entries(counts)) q(`[data-trial-count="${k}"]`).textContent = String(v);
+    };
+
+    // Mostra la prossima segnalazione; quelle già "imparate" le gestisce da solo.
+    const next = () => {
+      while (index < D.items.length) {
+        const it = D.items[index];
+        if (rejected.has(it.group)) {
+          counts.auto += 1;
+          log(fill(D.t.logAutoReject, { m: fmt(it.at), name: it.name }), 'is-auto');
+          index += 1;
+          continue;
+        }
+        const sev = learnedSev.get(it.group) ?? it.sev;
+        if (learnedSev.has(it.group)) {
+          counts.auto += 1;
+          log(fill(D.t.logAutoSev, { m: fmt(it.at), name: it.name, sev: D.sevs[sev].toLowerCase() }), 'is-auto');
+        }
+        q<HTMLImageElement>('[data-trial-img]').src = it.src;
+        q('[data-trial-at]').textContent = fill(D.t.at, { m: fmt(it.at) });
+        q('[data-trial-name]').textContent = it.name;
+        q('[data-trial-hint]').textContent = it.hint;
+        q('[data-trial-hint]').hidden = !it.hint;
+        root.querySelectorAll<HTMLInputElement>('input[name="trial-sev"]').forEach((r) => (r.checked = r.value === sev));
+        q('[data-trial-card]').hidden = false;
+        q('[data-trial-done]').hidden = true;
+        rules();
+        return;
+      }
+      q('[data-trial-card]').hidden = true;
+      q('[data-trial-done]').hidden = false;
+      rules();
+    };
+
+    const choose = (confirm: boolean) => {
+      const it = D.items[index];
+      if (!it) return;
+      const sev = root.querySelector<HTMLInputElement>('input[name="trial-sev"]:checked')?.value ?? it.sev;
+      if (confirm) {
+        counts.confirmed += 1;
+        if (sev !== it.sev) learnedSev.set(it.group, sev);
+        log(fill(D.t.logConfirm, { m: fmt(it.at), name: it.name, sev: D.sevs[sev].toLowerCase() }));
+        if (sev === 'continuous') log(D.t.machine, 'is-machine');
+      } else {
+        counts.rejected += 1;
+        rejected.add(it.group);
+        log(fill(D.t.logReject, { m: fmt(it.at), name: it.name }));
+      }
+      index += 1;
+      next();
+    };
+
+    q('[data-trial-confirm]').addEventListener('click', () => choose(true));
+    q('[data-trial-reject]').addEventListener('click', () => choose(false));
+    q('[data-trial-restart]').addEventListener('click', () => {
+      index = 0;
+      rejected = new Set();
+      learnedSev = new Map();
+      Object.assign(counts, { confirmed: 0, rejected: 0, auto: 0 });
+      q('[data-trial-log]').replaceChildren();
+      next();
+      q<HTMLButtonElement>('[data-trial-confirm]').focus();
+    });
+    next();
+  }
+</script>
