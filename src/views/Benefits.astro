@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
+import HomeStory from '../components/HomeStory.astro';
+import { IS_FULL_EDITION } from '../config';
 import { AREAS, BENEFITS, ROLES, type AreaKey, type RoleKey } from '../data/benefits';
-import { href, isPublished, type Lang } from '../i18n';
+import { href, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -11,8 +13,7 @@ interface Props {
 const { lang } = Astro.props;
 
 const areaKeys = Object.keys(AREAS) as AreaKey[];
-// Solo i ruoli che hanno almeno un beneficio in questa edizione.
-const roleKeys = (Object.keys(ROLES) as RoleKey[]).filter((r) => BENEFITS.some((x) => x.roles.includes(r)));
+const roleKeys = Object.keys(ROLES) as RoleKey[];
 
 const t = {
   it: {
@@ -21,6 +22,9 @@ const t = {
     eyebrow: 'Benefici',
     h1: 'Un difetto visto in tempo cambia tutto quello che viene dopo.',
     lead: `Benefici in sei aree. Alcuni li vedi da subito, altri crescono nel tempo, man mano che i dati si accumulano. Scegli il tuo ruolo per vedere quelli che contano per te.`,
+    // Versione pubblica: al posto del catalogo, il racconto di una giornata in fabbrica.
+    publicDescription: 'I benefici di BrainTex in una giornata in fabbrica: lo stesso difetto, senza e con BrainTex, dalla tessitura al confezionista.',
+    publicLead: 'Segui un difetto lungo la filiera, dalla tessitura al confezionista, e guarda come cambia la giornata.',
     filters: 'Filtra i benefici',
     area: 'Area',
     role: 'Il tuo ruolo',
@@ -39,6 +43,8 @@ const t = {
     eyebrow: 'Benefits',
     h1: 'A defect spotted in time changes everything that comes after.',
     lead: `Benefits across six areas. Some you see straight away, others grow over time as data builds up. Choose your role to see the ones that matter to you.`,
+    publicDescription: 'BrainTex benefits in a day at the mill: the same defect, without and with BrainTex, from weaving to the garment maker.',
+    publicLead: 'Follow a defect along the supply chain, from weaving to the garment maker, and see how the day changes.',
     filters: 'Filter the benefits',
     area: 'Area',
     role: 'Your role',
@@ -57,9 +63,12 @@ const t = {
 const statusLabels = JSON.stringify({ filtered: t.filtered, none: t.none });
 ---
 
-<Base lang={lang} routeKey="benefits" title={t.title} description={t.description}>
-  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
+<Base lang={lang} routeKey="benefits" title={t.title} description={IS_FULL_EDITION ? t.description : t.publicDescription}>
+  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={IS_FULL_EDITION ? t.lead : t.publicLead} />
 
+  {!IS_FULL_EDITION && <HomeStory lang={lang} />}
+
+  {IS_FULL_EDITION && (
   <section class="section benefits" data-benefits data-status-labels={statusLabels}>
     <div class="wrap">
       <div class="filters" role="group" aria-label={t.filters}>
@@ -109,9 +118,10 @@ const statusLabels = JSON.stringify({ filtered: t.filtered, none: t.none });
           </section>
         ))
       }
-      {isPublished('simulator') && <p class="crosslink"><a href={href('simulator', lang)}>{t.seeThem} →</a></p>}
+      <p class="crosslink"><a href={href('simulator', lang)}>{t.seeThem} →</a></p>
     </div>
   </section>
+  )}
 
   <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
 </Base>
