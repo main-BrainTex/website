@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import InspectionScene from '../components/InspectionScene.astro';
 import FabricScanner from '../components/FabricScanner.astro';
 import CtaBand from '../components/CtaBand.astro';
 import HomeStory from '../components/HomeStory.astro';
@@ -56,6 +57,7 @@ const t = {
       },
     ] as const,
     problemEyebrow: 'Perché BrainTex',
+    problemImg: 'Illustrazione: un’operatrice controlla a vista il tessuto che scorre su una specola illuminata.',
     problemTitle: 'Il controllo tradizionale fatica a stare al passo.',
     problemText: [
       'Il settore tessile si affida ancora a metodi di controllo tradizionali, che faticano a reggere standard di qualità sempre più alti.',
@@ -185,6 +187,7 @@ const t = {
       },
     ] as const,
     problemEyebrow: 'Why BrainTex',
+    problemImg: 'Illustration: an operator visually inspects the fabric moving over a lit inspection table.',
     problemTitle: 'Traditional inspection struggles to keep up.',
     problemText: [
       'The textile industry still relies on traditional inspection methods, which struggle to meet ever higher quality standards.',
@@ -350,13 +353,14 @@ const jsonLd = {
   </section>
 
   <section class="section">
-    <div class="wrap split">
+    <div class="wrap split problem">
       <div data-reveal>
         <p class="eyebrow">{t.problemEyebrow}</p>
         <h2>{t.problemTitle}</h2>
-      </div>
-      <div data-reveal="1">
         {t.problemText.map((p) => <p class="lead">{p}</p>)}
+      </div>
+      <div class="problem__img" data-reveal="1">
+        <InspectionScene label={t.problemImg} />
       </div>
     </div>
   </section>
@@ -495,6 +499,16 @@ const jsonLd = {
     .hero h1 {
       font-size: clamp(2.4rem, 7.5vh, 4.4rem);
     }
+  }
+
+  .problem {
+    align-items: center;
+  }
+
+  .problem__img {
+    max-width: 34rem;
+    justify-self: center;
+    width: 100%;
   }
 
   .eye {
