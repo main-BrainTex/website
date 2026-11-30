@@ -1,0 +1,200 @@
+---
+// Riepilogo di configuratore e calcolatore (versione completa): si stampa o si salva in PDF,
+// oppure si manda a BrainTex aprendo il modulo di contatto con il testo già scritto.
+import { href, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    heading: 'Riepilogo BrainTex',
+    empty: 'Configura la tua linea e fai i conti qui sopra: il riepilogo si compone da solo.',
+    date: 'Preparato il',
+    disclaimer: 'Stima indicativa preparata sul sito di BrainTex con i dati inseriti dal visitatore: non è un’offerta né una promessa di risultato.',
+    print: 'Stampa o salva in PDF',
+    send: 'Mandalo a BrainTex',
+    sendNote: 'Si apre il modulo di contatto con il riepilogo già scritto: puoi modificarlo prima di inviarlo.',
+    intro: 'Vi mando il riepilogo preparato sul vostro sito:',
+    locale: 'it-IT',
+  },
+  en: {
+    heading: 'BrainTex summary',
+    empty: 'Configure your line and do the maths above: the summary builds itself.',
+    date: 'Prepared on',
+    disclaimer: 'Indicative estimate prepared on the BrainTex website with the visitor’s own data: it is neither an offer nor a promise of results.',
+    print: 'Print or save as PDF',
+    send: 'Send it to BrainTex',
+    sendNote: 'The contact form opens with the summary already written: you can edit it before sending.',
+    intro: 'Here is the summary I prepared on your website:',
+    locale: 'en-GB',
+  },
+}[lang];
+
+const texts = JSON.stringify({ date: t.date, intro: t.intro, disclaimer: t.disclaimer, locale: t.locale, contact: `${href('contact', lang)}?chi=cliente` });
+---
+
+<div class="summary card" data-plan-summary={texts}>
+  <div class="summary__doc" data-summary-doc>
+    <p class="summary__heading">{t.heading}</p>
+    <p class="summary__date" data-summary-date></p>
+    <p class="summary__empty" data-summary-empty>{t.empty}</p>
+    <div class="summary__sections" data-summary-sections></div>
+    <p class="summary__disclaimer">{t.disclaimer}</p>
+  </div>
+  <div class="summary__actions">
+    <button type="button" class="btn" data-summary-print>{t.print}</button>
+    <a class="btn btn--ghost" href={`${href('contact', lang)}?chi=cliente`} data-summary-send aria-describedby="summary-send-note">{t.send}</a>
+    <p class="summary__note" id="summary-send-note">{t.sendNote}</p>
+  </div>
+</div>
+
+<style>
+  .summary {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .summary__heading {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .summary__date,
+  .summary__empty,
+  .summary__disclaimer,
+  .summary__note {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .summary__sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem;
+  }
+
+  .summary__sections :global(h3) {
+    font-size: 1.05rem;
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+  }
+
+  .summary__sections :global(dl) {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  .summary__sections :global(dl > div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+
+  .summary__sections :global(dd) {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .summary__note {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  /* Stampa: solo il riepilogo, in bianco e nero */
+  @media print {
+    :global(html.is-printing-summary body *) {
+      visibility: hidden;
+    }
+
+    :global(html.is-printing-summary) [data-summary-doc],
+    :global(html.is-printing-summary) [data-summary-doc] * {
+      visibility: visible;
+      color: #000;
+    }
+
+    :global(html.is-printing-summary) [data-summary-doc] {
+      position: absolute;
+      inset: 0 0 auto;
+      padding: 1cm;
+      background: #fff;
+    }
+
+    :global(html.is-printing-summary) .summary__sections :global(dl > div) {
+      border-color: #999;
+    }
+  }
+</style>
+
+<script>
+  import { onPlan, type PlanState } from '../../lib/plan-state';
+
+  const root = document.querySelector<HTMLElement>('[data-plan-summary]');
+  if (root) {
+    const T = JSON.parse(root.dataset.planSummary ?? '{}') as {
+      date: string;
+      intro: string;
+      disclaimer: string;
+      locale: string;
+      contact: string;
+    };
+    const sectionsEl = root.querySelector<HTMLElement>('[data-summary-sections]')!;
+    const emptyEl = root.querySelector<HTMLElement>('[data-summary-empty]')!;
+    const send = root.querySelector<HTMLAnchorElement>('[data-summary-send]')!;
+    const today = new Date().toLocaleDateString(T.locale, { day: 'numeric', month: 'long', year: 'numeric' });
+    root.querySelector<HTMLElement>('[data-summary-date]')!.textContent = `${T.date} ${today}`;
+
+    const render = (s: PlanState) => {
+      const sections = [s.config, s.inputs, s.results].filter((x) => x && x.lines.length) as NonNullable<PlanState['config']>[];
+      emptyEl.hidden = sections.length > 0;
+      sectionsEl.replaceChildren(
+        ...sections.map((sec) => {
+          const wrap = document.createElement('section');
+          const h = document.createElement('h3');
+          h.textContent = sec.title;
+          const dl = document.createElement('dl');
+          for (const line of sec.lines) {
+            const row = document.createElement('div');
+            const dt = document.createElement('dt');
+            dt.textContent = line.label;
+            const dd = document.createElement('dd');
+            dd.textContent = line.value;
+            row.append(dt, dd);
+            dl.append(row);
+          }
+          wrap.append(h, dl);
+          return wrap;
+        }),
+      );
+      const text = [
+        T.intro,
+        ...sections.map((sec) => [`\n${sec.title}`, ...sec.lines.map((l) => `- ${l.label}: ${l.value}`)].join('\n')),
+        `\n${T.disclaimer}`,
+      ].join('\n');
+      send.href = `${T.contact}&domanda=${encodeURIComponent(text)}`;
+    };
+    onPlan(render);
+
+    root.querySelector<HTMLButtonElement>('[data-summary-print]')!.addEventListener('click', () => {
+      document.documentElement.classList.add('is-printing-summary');
+      addEventListener('afterprint', () => document.documentElement.classList.remove('is-printing-summary'), { once: true });
+      print();
+    });
+  }
+</script>

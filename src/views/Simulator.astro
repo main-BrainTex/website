@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import FactorySim from '../components/factory/FactorySim.astro';
+import LineConfigurator from '../components/plan/LineConfigurator.astro';
+import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
+import PlanSummary from '../components/plan/PlanSummary.astro';
 import { EVENTS, TOUR } from '../data/factory';
 import { href, type Lang } from '../i18n';
 
@@ -30,6 +33,20 @@ const t = {
     ctaTitle: 'Vuoi vederla sulla tua produzione?',
     ctaText: 'La simulazione è un esempio. Dal vivo, sui tuoi tessuti, è un’altra cosa: parliamone.',
     ctaButton: 'Richiedi una demo',
+    jumpLabel: 'In questa pagina',
+    jumps: [
+      ['configura', 'Configura la tua linea'],
+      ['calcolatore', 'Fai i conti'],
+      ['riepilogo', 'Il tuo riepilogo'],
+    ],
+    configEyebrow: 'La tua linea',
+    configTitle: 'Dalla simulazione alla tua azienda.',
+    configLead: 'Scegli le fasi e le postazioni che hai: vedi dove lavora BrainTex e cosa ricevi in ognuna.',
+    calcEyebrow: 'Fai i conti',
+    calcTitle: 'Quanto vale BrainTex nella tua produzione?',
+    calcLead: 'Inserisci i tuoi numeri: il calcolatore stima il risparmio di ogni anno, voce per voce.',
+    summaryEyebrow: 'Il tuo riepilogo',
+    summaryTitle: 'Tutto in una pagina, da tenere o da mandarci.',
   },
   en: {
     title: 'Simulator: a day at the mill, without and with BrainTex',
@@ -49,6 +66,20 @@ const t = {
     ctaTitle: 'Want to see it on your production?',
     ctaText: 'The simulation is an example. Live, on your own fabrics, it is another story: let’s talk.',
     ctaButton: 'Request a demo',
+    jumpLabel: 'On this page',
+    jumps: [
+      ['configura', 'Configure your line'],
+      ['calcolatore', 'Do the maths'],
+      ['riepilogo', 'Your summary'],
+    ],
+    configEyebrow: 'Your line',
+    configTitle: 'From the simulation to your company.',
+    configLead: 'Choose the stages and stations you have: see where BrainTex works and what you get at each one.',
+    calcEyebrow: 'Do the maths',
+    calcTitle: 'What is BrainTex worth in your production?',
+    calcLead: 'Enter your own figures: the calculator estimates the savings each year, item by item.',
+    summaryEyebrow: 'Your summary',
+    summaryTitle: 'Everything on one page, to keep or to send us.',
   },
 }[lang];
 
@@ -59,6 +90,9 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
 <Base lang={lang} routeKey="simulator" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead}>
     <p class="factory-note">{t.note}</p>
+    <nav class="jump" aria-label={t.jumpLabel}>
+      {t.jumps.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    </nav>
   </PageHero>
 
   <section class="section tour" data-tour={tour}>
@@ -123,10 +157,65 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
     </div>
   </section>
 
+  <section class="section" id="configura">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.configEyebrow}</p>
+        <h2>{t.configTitle}</h2>
+        <p class="lead">{t.configLead}</p>
+      </div>
+      <LineConfigurator lang={lang} />
+    </div>
+  </section>
+
+  <section class="section section--raised" id="calcolatore">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.calcEyebrow}</p>
+        <h2>{t.calcTitle}</h2>
+        <p class="lead">{t.calcLead}</p>
+      </div>
+      <BenefitCalculator lang={lang} />
+    </div>
+  </section>
+
+  <section class="section" id="riepilogo">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.summaryEyebrow}</p>
+        <h2>{t.summaryTitle}</h2>
+      </div>
+      <PlanSummary lang={lang} />
+    </div>
+  </section>
+
   <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
 </Base>
 
 <style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .jump a:hover,
+  .jump a:focus-visible {
+    border-color: var(--accent);
+  }
+
   .factory-note {
     margin-top: 1rem;
     font-style: italic;

@@ -499,8 +499,8 @@ const variants = JSON.stringify({
     const topic = msg.topics[new URLSearchParams(location.search).get('tema') ?? ''];
     const messageField = form.elements.namedItem('message') as HTMLTextAreaElement;
     if (topic && !messageField.value) messageField.value = topic;
-    // Domanda arrivata dall'assistente delle FAQ (?domanda=...).
-    const question = new URLSearchParams(location.search).get('domanda')?.slice(0, 500);
+    // Messaggio già scritto (?domanda=...): dall'assistente delle FAQ, dalle fiere o dal riepilogo del calcolatore.
+    const question = new URLSearchParams(location.search).get('domanda')?.slice(0, 4000);
     if (question && !messageField.value) messageField.value = question;
 
     // Campi e testi che dipendono da "Chi sei?": i campi nascosti sono disattivati, quindi non vengono né controllati né inviati.

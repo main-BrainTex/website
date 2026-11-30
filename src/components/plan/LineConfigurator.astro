@@ -1,0 +1,449 @@
+---
+// Configuratore della linea (versione completa): il visitatore sceglie fasi e postazioni della sua azienda
+// e vede dove si installa BrainTex e cosa riceve. Gira solo nel browser; alimenta il riepilogo.
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type PhaseId = 'telaio' | 'maglieria' | 'greggio' | 'finissaggio' | 'finito' | 'accettazione';
+
+const t = {
+  it: {
+    legend: 'Le fasi della tua azienda',
+    hint: 'Spunta le fasi che hai e indica quante macchine o postazioni.',
+    count: 'Quante',
+    extrasLegend: 'E poi',
+    flowLabel: 'La tua linea, dalla prima all’ultima fase',
+    empty: 'Scegli almeno una fase per vedere dove lavora BrainTex.',
+    does: 'Cosa fa BrainTex',
+    get: 'Cosa ricevi',
+    dashboard: 'Con più fasi, i dati convergono in un unico cruscotto che li mette in relazione: si vede dove nasce un difetto e dove costa di più.',
+    summaryTitle: 'La tua linea',
+    yes: 'Sì',
+    phases: {
+      telaio: {
+        label: 'Tessitura a telaio',
+        unit: 'telai',
+        unitOne: 'telaio',
+        does: 'Guarda il tessuto sul telaio, dove il difetto nasce: un guasto si vede dopo pochi centimetri.',
+        get: ['Avviso o fermo del telaio', 'Mappa dei difetti della pezza', 'Eventi passati alla manutenzione'],
+      },
+      maglieria: {
+        label: 'Maglieria',
+        unit: 'macchine',
+        unitOne: 'macchina',
+        does: 'Guarda la maglia mentre esce dalla macchina: un ago rotto si ferma prima di rovinare metri su metri.',
+        get: ['Avviso o fermo della macchina', 'Mappa dei difetti della pezza', 'Storico dei difetti per macchina'],
+      },
+      greggio: {
+        label: 'Controllo del greggio',
+        unit: 'postazioni',
+        unitOne: 'postazione',
+        does: 'Il controllo integrato in macchina: un passaggio in meno, e la pezza difettosa si ferma prima della tintoria.',
+        get: ['Pezze da rammendare o deviare prima di tingere', 'Report della pezza greggia', 'Meno lavorazioni sprecate'],
+      },
+      finissaggio: {
+        label: 'Finissaggio (rameuse, lavaggio)',
+        unit: 'macchine',
+        unitOne: 'macchina',
+        does: 'Guarda il tessuto durante le lavorazioni: niente acqua, energia e prodotti chimici su un tessuto già difettoso.',
+        get: ['Avviso in linea', 'Mappa aggiornata dopo la lavorazione', 'Dati utili per l’impronta ambientale'],
+      },
+      finito: {
+        label: 'Controllo finito in specola',
+        unit: 'specole',
+        unitOne: 'specola',
+        does: 'Lavora accanto all’operatore: guarda il 100% del tessuto, l’operatore decide.',
+        get: ['Segnalazioni sul tablet dell’operatore', 'Report per pezza da consegnare', 'Meno fatica per chi controlla'],
+      },
+      accettazione: {
+        label: 'Controllo in accettazione',
+        unit: 'postazioni',
+        unitOne: 'postazione',
+        does: 'Per chi riceve il tessuto: ogni pezza verificata all’arrivo, prima di stenderla e tagliarla.',
+        get: ['Mappa dei difetti utile al taglio', 'Contestazioni documentate al fornitore', 'Più resa dal tessuto'],
+      },
+    },
+    extras: {
+      gestionale: { label: 'Collegare i dati al gestionale (ERP o MES)', get: 'I dati di qualità accanto a ordini, lotti e commesse.' },
+      filiera: { label: 'Passare la mappa dei difetti a chi riceve il tessuto', get: 'La mappa viaggia con la pezza fino al confezionista.' },
+    },
+  },
+  en: {
+    legend: 'Your company’s stages',
+    hint: 'Tick the stages you have and say how many machines or stations.',
+    count: 'How many',
+    extrasLegend: 'And also',
+    flowLabel: 'Your line, from the first stage to the last',
+    empty: 'Choose at least one stage to see where BrainTex works.',
+    does: 'What BrainTex does',
+    get: 'What you get',
+    dashboard: 'With several stages, the data converge in a single dashboard that relates them: you see where a defect starts and where it costs most.',
+    summaryTitle: 'Your line',
+    yes: 'Yes',
+    phases: {
+      telaio: {
+        label: 'Loom weaving',
+        unit: 'looms',
+        unitOne: 'loom',
+        does: 'It watches the fabric on the loom, where the defect starts: a fault shows up after a few centimetres.',
+        get: ['Alert or loom stop', 'Defect map of the piece', 'Events passed on to maintenance'],
+      },
+      maglieria: {
+        label: 'Knitting',
+        unit: 'machines',
+        unitOne: 'machine',
+        does: 'It watches the knit as it leaves the machine: a broken needle is stopped before it ruins metre after metre.',
+        get: ['Alert or machine stop', 'Defect map of the piece', 'Defect history by machine'],
+      },
+      greggio: {
+        label: 'Greige inspection',
+        unit: 'stations',
+        unitOne: 'station',
+        does: 'Inspection built into the machine: one step less, and a defective piece is stopped before dyeing.',
+        get: ['Pieces to mend or reroute before dyeing', 'Greige piece report', 'Less wasted processing'],
+      },
+      finissaggio: {
+        label: 'Finishing (stenter, washing)',
+        unit: 'machines',
+        unitOne: 'machine',
+        does: 'It watches the fabric during processing: no water, energy or chemicals spent on fabric that is already defective.',
+        get: ['In-line alert', 'Map updated after processing', 'Data useful for the environmental footprint'],
+      },
+      finito: {
+        label: 'Final inspection',
+        unit: 'inspection frames',
+        unitOne: 'inspection frame',
+        does: 'It works alongside the operator: it watches 100% of the fabric, the operator decides.',
+        get: ['Alerts on the operator’s tablet', 'Piece report to deliver', 'Less strain for inspectors'],
+      },
+      accettazione: {
+        label: 'Incoming inspection',
+        unit: 'stations',
+        unitOne: 'station',
+        does: 'For those who receive the fabric: every piece checked on arrival, before spreading and cutting.',
+        get: ['Defect map useful for cutting', 'Documented claims to the supplier', 'Higher fabric yield'],
+      },
+    },
+    extras: {
+      gestionale: { label: 'Connect the data to the ERP or MES', get: 'Quality data next to orders, lots and jobs.' },
+      filiera: { label: 'Pass the defect map on to whoever receives the fabric', get: 'The map travels with the piece all the way to the garment maker.' },
+    },
+  },
+}[lang];
+
+const PHASES: PhaseId[] = ['telaio', 'maglieria', 'greggio', 'finissaggio', 'finito', 'accettazione'];
+const EXTRAS = ['gestionale', 'filiera'] as const;
+const DEFAULT_ON: PhaseId[] = ['telaio', 'finito'];
+
+const texts = JSON.stringify({
+  title: t.summaryTitle,
+  yes: t.yes,
+  phases: Object.fromEntries(PHASES.map((id) => [id, { label: t.phases[id].label, unit: t.phases[id].unit, unitOne: t.phases[id].unitOne }])),
+  extras: Object.fromEntries(EXTRAS.map((id) => [id, t.extras[id].label])),
+});
+---
+
+<form class="config card" data-config={texts} novalidate>
+  <div class="config__inputs">
+    <fieldset>
+      <legend>{t.legend}</legend>
+      <p class="config__hint">{t.hint}</p>
+      <ul class="plain config__phases">
+        {
+          PHASES.map((id) => (
+            <li class="config__phase">
+              <label class="config__check">
+                <input type="checkbox" name="phase" value={id} checked={DEFAULT_ON.includes(id)} />
+                <span>{t.phases[id].label}</span>
+              </label>
+              <label class="config__count">
+                <span class="visually-hidden">
+                  {t.count}: {t.phases[id].label}
+                </span>
+                <input type="number" name={`count-${id}`} min="1" max="999" step="1" value="1" inputmode="numeric" />
+                <span aria-hidden="true">{t.phases[id].unit}</span>
+              </label>
+            </li>
+          ))
+        }
+      </ul>
+    </fieldset>
+    <fieldset>
+      <legend>{t.extrasLegend}</legend>
+      {
+        EXTRAS.map((id) => (
+          <label class="config__check">
+            <input type="checkbox" name="extra" value={id} />
+            <span>{t.extras[id].label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+  </div>
+
+  <div class="config__out">
+    <ol class="plain flow" aria-label={t.flowLabel}>
+      {
+        PHASES.map((id) => (
+          <li class="flow__step" data-flow={id}>
+            <span class="flow__name">{t.phases[id].label}</span>
+            <span class="flow__count" data-flow-count={id} />
+          </li>
+        ))
+      }
+    </ol>
+    <p class="config__empty" data-config-empty hidden>{t.empty}</p>
+    <ul class="plain config__cards" aria-live="polite">
+      {
+        PHASES.map((id) => (
+          <li class="config__card" data-card={id}>
+            <h3>{t.phases[id].label}</h3>
+            <p class="config__label">{t.does}</p>
+            <p>{t.phases[id].does}</p>
+            <p class="config__label">{t.get}</p>
+            <ul>
+              {t.phases[id].get.map((g) => (
+                <li>{g}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="plain config__notes">
+      <li data-note="dashboard">{t.dashboard}</li>
+      {EXTRAS.map((id) => <li data-note={id}>{t.extras[id].get}</li>)}
+    </ul>
+  </div>
+</form>
+
+<style>
+  .config {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  @media (max-width: 60rem) {
+    .config {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  fieldset {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+  }
+
+  .config__hint {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .config__phases {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .config__phase {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .config__check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+
+  .config__check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--accent);
+  }
+
+  .config__count {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .config__count input {
+    width: 4.5rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .config__count input:disabled {
+    opacity: 0.45;
+  }
+
+  .config__count input:focus-visible,
+  .config__check input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .flow__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .flow__step.is-on {
+    border: 1px solid var(--accent);
+    background: rgb(87 240 254 / 0.08);
+    color: var(--text);
+  }
+
+  .flow__count {
+    font-weight: 700;
+    color: var(--ok);
+  }
+
+  .config__empty {
+    color: var(--text-muted);
+  }
+
+  .config__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+
+  .config__card {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+  }
+
+  .config__card h3 {
+    font-size: 1.05rem;
+    margin: 0 0 0.6rem;
+  }
+
+  .config__card p {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .config__card ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+  }
+
+  .config__card .config__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .config__notes {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .config__notes li {
+    padding-left: 1rem;
+    border-left: 2px solid var(--ok);
+    font-size: 0.9rem;
+  }
+</style>
+
+<script>
+  import { setPlan } from '../../lib/plan-state';
+
+  const form = document.querySelector<HTMLFormElement>('[data-config]');
+  if (form) {
+    const texts = JSON.parse(form.dataset.config ?? '{}') as {
+      title: string;
+      yes: string;
+      phases: Record<string, { label: string; unit: string; unitOne: string }>;
+      extras: Record<string, string>;
+    };
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="phase"]')];
+    const extras = [...form.querySelectorAll<HTMLInputElement>('input[name="extra"]')];
+    const countOf = (id: string) => form.elements.namedItem(`count-${id}`) as HTMLInputElement;
+    const nOf = (id: string) => Math.max(1, Math.round(countOf(id).valueAsNumber || 1));
+    const withUnit = (id: string) => `${nOf(id)} ${nOf(id) === 1 ? texts.phases[id].unitOne : texts.phases[id].unit}`;
+
+    const update = () => {
+      const on = boxes.filter((b) => b.checked).map((b) => b.value);
+      for (const b of boxes) {
+        const id = b.value;
+        const count = countOf(id);
+        count.disabled = !b.checked;
+        form.querySelector(`[data-flow="${id}"]`)?.classList.toggle('is-on', b.checked);
+        const badge = form.querySelector<HTMLElement>(`[data-flow-count="${id}"]`);
+        if (badge) badge.textContent = b.checked ? withUnit(id) : '';
+        const card = form.querySelector<HTMLElement>(`[data-card="${id}"]`);
+        if (card) card.hidden = !b.checked;
+      }
+      form.querySelector<HTMLElement>('[data-config-empty]')!.hidden = on.length > 0;
+      form.querySelector<HTMLElement>('[data-note="dashboard"]')!.hidden = on.length < 2;
+      for (const e of extras) form.querySelector<HTMLElement>(`[data-note="${e.value}"]`)!.hidden = !e.checked;
+
+      setPlan({
+        config: {
+          title: texts.title,
+          lines: [
+            ...on.map((id) => ({
+              label: texts.phases[id].label,
+              value: withUnit(id),
+            })),
+            ...extras.filter((e) => e.checked).map((e) => ({ label: texts.extras[e.value], value: texts.yes })),
+          ],
+        },
+      });
+    };
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+  }
+</script>
