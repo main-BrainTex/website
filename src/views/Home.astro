@@ -4,8 +4,6 @@ import InspectionScene from '../components/InspectionScene.astro';
 import FabricScanner from '../components/FabricScanner.astro';
 import CtaBand from '../components/CtaBand.astro';
 import HomeStory from '../components/HomeStory.astro';
-import { Image } from 'astro:assets';
-import imgDifetti from '../assets/fabric/difetti-riconosciuti.png';
 import { IS_FULL_EDITION, SITE } from '../config';
 import { canonical, href, isPublished, type Lang } from '../i18n';
 
@@ -105,8 +103,6 @@ const t = {
     infoReport: 'Guarda un report di esempio',
     infoDash: 'E il cruscotto',
     infoDemo: 'Chiedi di vederlo da vicino',
-    heroImg: 'Un tessuto pied-de-poule con i difetti riconosciuti da BrainTex, contornati da riquadri colorati.',
-    heroImgNote: 'Immagine reale di una pezza ispezionata da BrainTex.',
     benefitsEyebrow: 'I vantaggi',
     benefitsTitle: 'Un controllo completo, costante, misurabile.',
     benefits: [
@@ -246,8 +242,6 @@ const t = {
     infoReport: 'See a sample report',
     infoDash: 'And the dashboard',
     infoDemo: 'Ask for a closer look',
-    heroImg: 'A houndstooth fabric with the defects recognised by BrainTex outlined by coloured boxes.',
-    heroImgNote: 'Real image of a piece inspected by BrainTex.',
     benefitsEyebrow: 'Benefits',
     benefitsTitle: 'Complete, constant, measurable control.',
     benefits: [
@@ -351,16 +345,7 @@ const jsonLd = {
           <a class="btn btn--ghost" href={href('contact', lang)}>{t.ctaSecondary}</a>
         </div>
       </div>
-      {
-        IS_FULL_EDITION ? (
-          <FabricScanner lang={lang} />
-        ) : (
-          <figure class="hero__fig">
-            <Image src={imgDifetti} alt={t.heroImg} widths={[320, 512]} sizes="(max-width: 30rem) 100vw, 26rem" format="webp" loading="eager" />
-            <figcaption class="muted">{t.heroImgNote}</figcaption>
-          </figure>
-        )
-      }
+      <FabricScanner lang={lang} />
     </div>
   </section>
 
@@ -544,26 +529,6 @@ const jsonLd = {
     background:
       radial-gradient(50rem 30rem at 90% 10%, rgb(53 210 243 / 0.14), transparent 60%),
       radial-gradient(40rem 30rem at 0% 100%, rgb(48 160 22 / 0.1), transparent 60%);
-  }
-
-  .hero__fig {
-    justify-self: center;
-    width: 100%;
-    max-width: 26rem;
-    margin: 0;
-  }
-
-  .hero__fig img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius);
-    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
-  }
-
-  .hero__fig figcaption {
-    margin-top: 0.6rem;
-    font-size: 0.85rem;
   }
 
   .hero__grid {

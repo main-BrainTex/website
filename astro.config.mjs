@@ -34,7 +34,11 @@ export default defineConfig({
   },
   compressHTML: true,
   // three.js (vista 3D della fabbrica) è un pezzo unico da ~550 kB, caricato solo su richiesta.
-  vite: { build: { chunkSizeWarningLimit: 600 } },
+  vite: {
+    build: { chunkSizeWarningLimit: 600 },
+    // Costante per gli script nel browser: nella versione pubblica il codice riservato viene eliminato in build.
+    define: { __FULL_EDITION__: JSON.stringify(process.env.EDITION !== 'public') },
+  },
   markdown: { syntaxHighlight: false },
   // CSP generata da Astro (meta tag con hash degli script/stili inline).
   // Niente attributi style="" nel markup: la policy non li consente.
