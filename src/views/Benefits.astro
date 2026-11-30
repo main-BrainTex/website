@@ -22,9 +22,8 @@ const t = {
     eyebrow: 'Benefici',
     h1: 'Un difetto visto in tempo cambia tutto quello che viene dopo.',
     lead: `Benefici in sei aree. Alcuni li vedi da subito, altri crescono nel tempo, man mano che i dati si accumulano. Scegli il tuo ruolo per vedere quelli che contano per te.`,
-    // Versione pubblica: al posto del catalogo, il racconto di una giornata in fabbrica.
+    // Versione pubblica: al posto del catalogo, il racconto di una giornata in fabbrica (con la sua introduzione).
     publicDescription: 'I benefici di BrainTex in una giornata in fabbrica: lo stesso difetto, senza e con BrainTex, dalla tessitura al confezionista.',
-    publicLead: 'Segui un difetto lungo la filiera, dalla tessitura al confezionista, e guarda come cambia la giornata.',
     filters: 'Filtra i benefici',
     area: 'Area',
     role: 'Il tuo ruolo',
@@ -44,7 +43,6 @@ const t = {
     h1: 'A defect spotted in time changes everything that comes after.',
     lead: `Benefits across six areas. Some you see straight away, others grow over time as data builds up. Choose your role to see the ones that matter to you.`,
     publicDescription: 'BrainTex benefits in a day at the mill: the same defect, without and with BrainTex, from weaving to the garment maker.',
-    publicLead: 'Follow a defect along the supply chain, from weaving to the garment maker, and see how the day changes.',
     filters: 'Filter the benefits',
     area: 'Area',
     role: 'Your role',
@@ -64,7 +62,7 @@ const statusLabels = JSON.stringify({ filtered: t.filtered, none: t.none });
 ---
 
 <Base lang={lang} routeKey="benefits" title={t.title} description={IS_FULL_EDITION ? t.description : t.publicDescription}>
-  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={IS_FULL_EDITION ? t.lead : t.publicLead} />
+  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={IS_FULL_EDITION ? t.lead : undefined} />
 
   {!IS_FULL_EDITION && <HomeStory lang={lang} />}
 
@@ -123,7 +121,7 @@ const statusLabels = JSON.stringify({ filtered: t.filtered, none: t.none });
   </section>
   )}
 
-  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
+  {IS_FULL_EDITION && <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />}
 </Base>
 
 <style>
