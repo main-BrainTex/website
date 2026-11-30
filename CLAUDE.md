@@ -6,7 +6,7 @@ Regole permanenti del progetto. Valgono in ogni sessione, anche se non vengono r
 ## Obiettivo
 Nuovo sito statico di BrainTex srl (oggi su Wix, www.braintex.it): veloce, statico, semplice da mantenere.
 Punto di partenza: contenuti del sito attuale. Decisione (27/11/2026): struttura multipagina nuova
-(Home, Prodotto (ex Soluzione, decisione 30/11/2026: indirizzo /prodotto), Benefici, Chi siamo, Lavora con noi, Investitori e partner, Parlano di noi, Contatti, Privacy, Cookie, più la pagina della fabbrica 3D),
+(Home, Prodotto (ex Soluzione, decisione 30/11/2026: indirizzo /prodotto), Benefici, Chi siamo, Lavora con noi, Partner, Investitori (pagine separate dal 30/11/2026), Parlano di noi, Contatti, Privacy, Cookie, più la pagina della fabbrica 3D),
 mantenendo gli URL esistenti `/` e `/privacypolicy-braintex`. Italiano (default, alla radice) e inglese (`/en/`);
 i testi inglesi sono bozze da far approvare. I testi li approva solo bt.
 
@@ -101,6 +101,7 @@ Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il domin
 - Esempi dichiarati come tali, con dati inventati (decisione 28/11/2026): scanner in home con due viste, "Come vedi tu" (solo tessuto) e "Come vede il sistema" (aloni a mappa di calore, contorni e nomi; vista iniziale), e con classi di difetto impostabili su "filtra / mostra / allarma" (i contatori contano tutto; il tablet mostra solo le classi scelte; l'allarme lampeggia quando scatta una regola) e scheda con l'anagrafica della pezza; report di esempio (anagrafica, dati metrici, mappa digitale, elenco difetti, grafico, rimando a immagini e gemello digitale, commenti dell'operatore, indicazioni dell'AI); cruscotto di esempio in cui convergono i dati e che mette in relazione le variabili. Dal report si apre un gemello digitale di esempio della stessa pezza, navigabile metro per metro. Mai euro, clienti, articoli o macchine riconoscibili, percentuali di accuratezza.
 - Pagina "Benefici" con il catalogo dei benefici, filtrabile per area e per ruolo; non distingue benefici attuali e futuri.
 - Tono (decisione 28/11/2026): BrainTex si descrive come un collega, in terza persona, con verbi umani (guarda, impara, si ricorda, ti avvisa, capisce); il sistema non parla mai in prima persona e l'ultima parola resta all'operatore.
+- Partner (decisione 30/11/2026): pagina dedicata con costruttori e integratori, IT provider e software house, confezionisti e brand, università e istituzioni, proposte di progetto e fornitori, con collegamenti rapidi alle sezioni.
 - Investitori (decisione 28/11/2026): la visione artificiale per il controllo qualità è la tecnologia abilitante; la visione è la fabbrica intelligente (sistemi interconnessi che generano dati, insight e decisioni basate sui dati). Si parla di crescita oltre il tessile senza nominare i settori. Presentazione e call solo su richiesta, tramite il form.
 - Concetti di prodotto da far emergere: personalizzazione sul capitolato del cliente, uso dei feedback degli operatori, capacità di discernimento (difetto vs variazione voluta del disegno), adattamento rapido ai nuovi articoli, dialogo con la macchina (alert o fermo), il sapere resta in azienda.
 

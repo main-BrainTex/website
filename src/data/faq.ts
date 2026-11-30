@@ -160,7 +160,7 @@ export const FAQS: Faq[] = [
       'Inspection data can reach the systems you already use: we define how together during the project. If you are a software house, we can work on it together.',
     ),
     keys: tx('erp mes gestionale integrazione software dati collegamento api', 'erp mes integration software data connection api'),
-    link: 'investors',
+    link: 'partners',
   },
   {
     id: 'proprieta-dati',
@@ -192,7 +192,7 @@ export const FAQS: Faq[] = [
       'Yes. Use the contact form and choose “Project proposal”: we assess every proposal that fits our vision. For funding calls, let us know the deadline.',
     ),
     keys: tx('bando finanziamento ricerca università partenariato cosviluppo progetto', 'funding call grant research university partnership codevelopment project'),
-    link: 'investors',
+    link: 'partners',
   },
   {
     id: 'lavoro',
@@ -221,8 +221,8 @@ export const FAQS: Faq[] = [
     group: 'collaborare',
     q: tx('Sono un investitore: dove trovo più informazioni?', 'I am an investor: where can I find out more?'),
     a: tx(
-      'Nella pagina Investitori e partner trovi la nostra visione. La presentazione per investitori la mandiamo su richiesta, e possiamo fissare una call.',
-      'The Investors & partners page sets out our vision. We send the investor presentation on request, and we can book a call.',
+      'Nella pagina Investitori trovi la nostra visione. La presentazione per investitori la mandiamo su richiesta, e possiamo fissare una call.',
+      'The Investors page sets out our vision. We send the investor presentation on request, and we can book a call.',
     ),
     keys: tx('investimento investire presentazione deck round soci', 'investment invest presentation deck round shareholders'),
     link: 'investors',
