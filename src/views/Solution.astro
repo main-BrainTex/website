@@ -91,7 +91,9 @@ const t = {
     dashTitle: 'Un patrimonio di dati che oggi quasi nessuno usa.',
     dashText:
       'Ogni fase produce informazioni. BrainTex le raccoglie in un unico cruscotto, le mette in relazione e ti dice cosa significano.',
-    glossaryLink: 'Quali difetti esistono e come si chiamano? Leggi la guida ai difetti e il glossario tessile',
+    glossaryText:
+      'Quali difetti cercare, come chiamarli e quanto pesano lo decidi tu: BrainTex si cuce sulla tua realtà, con le classi e i nomi del tuo reparto. Per orientarti, nella guida trovi i difetti più comuni.',
+    glossaryLink: 'Leggi la guida ai difetti e il glossario tessile',
     howEyebrow: 'Come ragiona',
     howTitle: 'Non conta difetti: impara, distingue, si adatta.',
     concepts: [
@@ -247,7 +249,9 @@ const t = {
     dashTitle: 'A wealth of data that almost nobody uses today.',
     dashText:
       'Every stage generates information. BrainTex gathers it in a single dashboard, relates it and tells you what it means.',
-    glossaryLink: 'Which defects exist and what are they called? Read the defect guide and textile glossary',
+    glossaryText:
+      'Which defects to look for, what to call them and how much they weigh is your call: BrainTex is tailored to your reality, with the classes and names your department uses. To get your bearings, the guide lists the most common defects.',
+    glossaryLink: 'Read the defect guide and textile glossary',
     howEyebrow: 'How it thinks',
     howTitle: 'It doesn’t just count defects: it learns, distinguishes, adapts.',
     concepts: [
@@ -447,9 +451,10 @@ const t = {
           ))
         }
       </ul>
-      <p class="glossary-link" data-reveal>
+      <div class="glossary-link" data-reveal>
+        <p>{t.glossaryText}</p>
         <a href={href('glossary', lang)}>{t.glossaryLink} →</a>
-      </p>
+      </div>
     </div>
   </section>
 
@@ -548,7 +553,16 @@ const t = {
   }
 
   .glossary-link {
+    max-width: 46rem;
     margin: 2rem 0 0;
+  }
+
+  .glossary-link p {
+    margin-bottom: 0.5rem;
+    color: var(--text-muted);
+  }
+
+  .glossary-link a {
     font-weight: 700;
   }
 
