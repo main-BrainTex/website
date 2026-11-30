@@ -4,6 +4,7 @@ import InspectionScene from '../components/InspectionScene.astro';
 import FabricScanner from '../components/FabricScanner.astro';
 import CtaBand from '../components/CtaBand.astro';
 import HomeStory from '../components/HomeStory.astro';
+import RoleTours from '../components/RoleTours.astro';
 import { IS_FULL_EDITION, SITE } from '../config';
 import { canonical, href, isPublished, type Lang } from '../i18n';
 
@@ -372,6 +373,8 @@ const jsonLd = {
       </ul>
     </div>
   </section>
+
+  {IS_FULL_EDITION && <RoleTours lang={lang} />}
 
   <section class="section">
     <div class="wrap split problem">

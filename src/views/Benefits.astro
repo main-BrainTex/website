@@ -262,5 +262,13 @@ const statusLabels = JSON.stringify({ filtered: t.filtered, none: t.none });
         .forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
       apply();
     });
+
+    // Filtri dal link di provenienza (es. ?ruolo=qualita dai percorsi per ruolo in home).
+    const params = new URLSearchParams(location.search);
+    for (const [key, param] of [['area', 'area'], ['role', 'ruolo']] as const) {
+      const value = params.get(param);
+      if (!value) continue;
+      root.querySelector<HTMLButtonElement>(`[data-filter="${key}"][data-value="${CSS.escape(value)}"]`)?.click();
+    }
   }
 </script>

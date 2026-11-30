@@ -1,0 +1,241 @@
+---
+// Percorsi per ruolo (solo versione completa): una visita guidata che porta ciascuno alle parti del sito che lo riguardano.
+import { href, type Lang, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type L = Record<Lang, string>;
+type Stop = { key: RouteKey; hash: string; title: L; text: L };
+type Role = { id: string; name: L; intro: L; stops: Stop[] };
+
+// L'ultima tappa è sempre il catalogo dei benefici già filtrato sul ruolo (stessi codici di src/data/benefits.ts).
+const benefitsFor = (role: string): Stop => ({
+  key: 'benefits',
+  hash: `?ruolo=${role}`,
+  title: { it: 'I benefici per il tuo ruolo', en: 'Benefits for your role' },
+  text: { it: 'Il catalogo già filtrato sul tuo ruolo.', en: 'The catalogue already filtered for your role.' },
+});
+
+const ROLES: Role[] = [
+  {
+    id: 'direzione',
+    name: { it: 'Direzione', en: 'Management' },
+    intro: { it: 'Il quadro d’insieme: cosa cambia in azienda e quanto vale.', en: 'The big picture: what changes in the company and what it is worth.' },
+    stops: [
+      { key: 'simulator', hash: '', title: { it: 'Il simulatore', en: 'The simulator' }, text: { it: 'La stessa giornata, senza e con BrainTex, in tutti i reparti.', en: 'The same day, without and with BrainTex, across all departments.' } },
+      { key: 'simulator', hash: '#calcolatore', title: { it: 'Il calcolatore', en: 'The calculator' }, text: { it: 'Quanto vale nella tua produzione, con i tuoi numeri.', en: 'What it is worth in your production, with your own figures.' } },
+      { key: 'product', hash: '#cruscotto', title: { it: 'Il cruscotto', en: 'The dashboard' }, text: { it: 'Dove si perde qualità, per macchina, articolo e turno.', en: 'Where quality is lost, by machine, article and shift.' } },
+    ],
+  },
+  {
+    id: 'qualita',
+    name: { it: 'Qualità', en: 'Quality' },
+    intro: { it: 'Ogni pezza documentata, e un collega che non si stanca.', en: 'Every piece documented, and a colleague who never tires.' },
+    stops: [
+      { key: 'product', hash: '#report', title: { it: 'Il report di una pezza', en: 'A piece report' }, text: { it: 'Anagrafica, mappa, difetti, commenti e gemello digitale.', en: 'Details, map, defects, comments and digital twin.' } },
+      { key: 'product', hash: '#prova', title: { it: 'Prova il tablet', en: 'Try the tablet' }, text: { it: 'Conferma o scarta le segnalazioni e guarda BrainTex imparare.', en: 'Confirm or dismiss alerts and watch BrainTex learn.' } },
+      { key: 'glossary', hash: '#difetti', title: { it: 'La guida ai difetti', en: 'The defect guide' }, text: { it: 'Nomi, cause e come si riconoscono, fase per fase.', en: 'Names, causes and how to spot them, stage by stage.' } },
+    ],
+  },
+  {
+    id: 'manutenzione',
+    name: { it: 'Produzione e manutenzione', en: 'Production and maintenance' },
+    intro: { it: 'Fermare il guasto quando nasce, non dopo decine di metri.', en: 'Stopping a fault when it starts, not dozens of metres later.' },
+    stops: [
+      { key: 'simulator', hash: '', title: { it: 'Il simulatore', en: 'The simulator' }, text: { it: 'Un ago rotto, una pezza da fermare: come cambia la giornata.', en: 'A broken needle, a piece to stop: how the day changes.' } },
+      { key: 'product', hash: '#come-ragiona', title: { it: 'Come ragiona', en: 'How it thinks' }, text: { it: 'Dialoga con la macchina: avvisa o la ferma.', en: 'It talks to the machine: it alerts or stops it.' } },
+      { key: 'simulator', hash: '#configura', title: { it: 'Configura la tua linea', en: 'Configure your line' }, text: { it: 'Dove si installa sulle tue macchine e cosa ricevi.', en: 'Where it fits on your machines and what you get.' } },
+    ],
+  },
+  {
+    id: 'commerciale',
+    name: { it: 'Commerciale', en: 'Sales' },
+    intro: { it: 'Dati per rispondere ai clienti e per farsi scegliere.', en: 'Data to answer customers and to be chosen.' },
+    stops: [
+      { key: 'product', hash: '#report', title: { it: 'Il report di una pezza', en: 'A piece report' }, text: { it: 'La risposta pronta a una contestazione.', en: 'A ready answer to a claim.' } },
+      { key: 'partners', hash: '#confezionisti', title: { it: 'Confezionisti e brand', en: 'Garment makers and brands' }, text: { it: 'Uno standard di qualità lungo tutta la filiera.', en: 'A quality standard along the whole supply chain.' } },
+      { key: 'sustainability', hash: '', title: { it: 'La sostenibilità', en: 'Sustainability' }, text: { it: 'Meno spreco e dati utili per le nuove norme.', en: 'Less waste and data useful for new regulations.' } },
+    ],
+  },
+  {
+    id: 'it',
+    name: { it: 'IT e sistemi', en: 'IT and systems' },
+    intro: { it: 'I dati di qualità dentro i sistemi che usate già.', en: 'Quality data inside the systems you already use.' },
+    stops: [
+      { key: 'product', hash: '#cruscotto', title: { it: 'Il cruscotto', en: 'The dashboard' }, text: { it: 'Dove convergono i dati di tutte le fasi.', en: 'Where the data of every stage converge.' } },
+      { key: 'partners', hash: '#software', title: { it: 'ERP e MES', en: 'ERP and MES' }, text: { it: 'Come lavoriamo con gestionali e software house.', en: 'How we work with management systems and software houses.' } },
+      { key: 'faq', hash: '#gestionali', title: { it: 'La domanda sul gestionale', en: 'The ERP question' }, text: { it: 'Come arrivano i dati ai sistemi aziendali.', en: 'How the data reach company systems.' } },
+    ],
+  },
+  {
+    id: 'operatori',
+    name: { it: 'Operatori', en: 'Operators' },
+    intro: { it: 'Meno fatica, e l’ultima parola resta tua.', en: 'Less strain, and the last word stays yours.' },
+    stops: [
+      { key: 'product', hash: '#prova', title: { it: 'Prova il tablet', en: 'Try the tablet' }, text: { it: 'Le segnalazioni come le vedresti in reparto.', en: 'Alerts as you would see them on the floor.' } },
+      { key: 'product', hash: '#conto-terzi', title: { it: 'Il benessere di chi controlla', en: 'Inspectors’ well-being' }, text: { it: 'Vista, postura e concentrazione: cosa cambia.', en: 'Eyes, posture and focus: what changes.' } },
+    ],
+  },
+];
+
+const t = {
+  it: {
+    eyebrow: 'Una visita su misura',
+    title: 'Da dove parti?',
+    lead: 'Scegli il tuo ruolo: ti portiamo dritti alle parti del sito che ti riguardano.',
+    tabs: 'Ruoli',
+    go: 'Vai',
+  },
+  en: {
+    eyebrow: 'A tailored visit',
+    title: 'Where do you start?',
+    lead: 'Choose your role: we take you straight to the parts of the site that concern you.',
+    tabs: 'Roles',
+    go: 'Go',
+  },
+}[lang];
+---
+
+<section class="section section--surface tours" data-tours aria-labelledby="tours-title">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 id="tours-title">{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+    </div>
+    <div class="tours__tabs" role="tablist" aria-label={t.tabs}>
+      {
+        ROLES.map((r, i) => (
+          <button type="button" role="tab" id={`tour-tab-${r.id}`} aria-controls={`tour-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tour-tab>
+            {r.name[lang]}
+          </button>
+        ))
+      }
+    </div>
+    {
+      ROLES.map((r) => (
+        <div class="tours__panel" role="tabpanel" id={`tour-${r.id}`} aria-labelledby={`tour-tab-${r.id}`} tabindex="0" data-tour-panel>
+          <p class="tours__intro">{r.intro[lang]}</p>
+          <ol class="plain tours__stops">
+            {[...r.stops, benefitsFor(r.id)].map((s, i) => (
+              <li>
+                <a class="card tours__stop" href={`${href(s.key, lang)}${s.hash}`}>
+                  <span class="tours__num" aria-hidden="true">{i + 1}</span>
+                  <strong>{s.title[lang]}</strong>
+                  <span>{s.text[lang]}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .tours__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tours__tabs button {
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .tours__tabs button[aria-selected='true'] {
+    border-color: var(--accent);
+    background: rgb(87 240 254 / 0.15);
+    font-weight: 700;
+  }
+
+  .tours__tabs button:focus-visible,
+  .tours__panel:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tours__panel + .tours__panel {
+    margin-top: 2rem;
+  }
+
+  .tours__intro {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+  }
+
+  .tours__stops {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+  }
+
+  .tours__stop {
+    display: grid;
+    gap: 0.4rem;
+    height: 100%;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .tours__stop span:last-child {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .tours__num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg-deep);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .tours__stop:hover,
+  .tours__stop:focus-visible {
+    border-color: var(--accent);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-tours]');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tour-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-tour-panel]')];
+    const select = (i: number, focus = false) => {
+      tabs.forEach((tab, j) => {
+        tab.setAttribute('aria-selected', String(i === j));
+        tab.tabIndex = i === j ? 0 : -1;
+        panels[j].hidden = i !== j;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        select(to, true);
+      });
+    });
+    select(0);
+  }
+</script>
