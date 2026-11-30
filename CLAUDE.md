@@ -14,6 +14,16 @@ Menu (decisione 30/11/2026): quattro gruppi a tendina — Soluzione (Prodotto, S
 
 Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il dominio non si tocca.
 
+## Due versioni: pubblica e completa (decisione 30/11/2026)
+- Un solo codice, due edizioni scelte in build con `EDITION`:
+  - **pubblica** (`EDITION=public`), destinata a www.braintex.it: lo stretto indispensabile per farsi trovare e contattare da tutti i pubblici, senza informazioni utili ai concorrenti;
+  - **completa** (senza `EDITION`), per chi ha già avuto contatti con BrainTex: tutto il sito interattivo, in futuro su un indirizzo riservato con accesso controllato dall'hosting (es. Cloudflare Access), mai con uno sblocco nel browser.
+- Le parti riservate non devono finire nei file della versione pubblica: pagine intere in `src/full-pages` (generate solo nella completa, elenco `FULL_ONLY_ROUTES` in `src/i18n.ts`), sezioni dentro `{IS_FULL_EDITION && …}`, FAQ con `fullOnly`. Dopo ogni modifica verificare che la build pubblica non contenga testi o script riservati.
+- Solo nella completa: Simulatore, Benefici, scanner interattivo in home (nella pubblica c'è l'immagine reale della pezza), ciclo del miglioramento continuo e racconto 2D in home, report, gemello digitale e cruscotto di esempio, "Come ragiona" in Prodotto (capitolato, feedback degli operatori, discernimento, dialogo con la macchina), percorso e "Perché adesso, perché noi" in Investitori, FAQ su avvisi per classe e contenuto del report.
+- Nella pubblica, chi vuole vedere di più chiede una demo dal form (`?tema=demo`); il footer ha il link "Area riservata" se `PUBLIC_RESERVED_URL` è impostata.
+- Indicizzazione: solo la pubblica in produzione (`IS_INDEXABLE`); la completa ha sempre noindex e robots.txt che blocca tutto. Sitemap e menu contengono solo le pagine dell'edizione.
+- Il repository resta pubblico per scelta di bt (30/11/2026): il codice della versione completa è leggibile da chi lo cerca su GitHub.
+
 ## Branch: dev e main
 - `main` = versione approvata (in futuro il sito pubblico). `dev` = lavoro e anteprima.
 - Prima di ogni modifica: verificare di essere su `dev` e che sia aggiornato (`git fetch` + pull). Se si è su `main`, passare a `dev` prima di toccare file.
@@ -24,7 +34,7 @@ Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il domin
 - Se qualcosa va storto: proporre il `git revert` del commit responsabile.
 
 ## Anteprima su GitHub Pages
-- Workflow GitHub Actions: a ogni push su `dev` compila e pubblica su Pages (`https://main-braintex.github.io/website/`).
+- Workflow GitHub Actions: a ogni push su `dev` compila e pubblica su Pages entrambe le versioni: completa in `https://main-braintex.github.io/website/`, pubblica in `https://main-braintex.github.io/website/pubblica/`.
 - Percorso base gestito con la variabile di build `BASE_PATH` (`/website/` in anteprima, `/` in produzione), così lo stesso codice funziona alla radice di www.braintex.it.
 - `DEPLOY_TARGET=preview` in anteprima: `<meta name="robots" content="noindex, nofollow">`, robots.txt che blocca tutto, Google Analytics escluso.
 - Le impostazioni GitHub (Settings > Pages con sorgente "GitHub Actions", permesso a `dev` nell'environment `github-pages`) le fa bt: spiegargliele passo per passo.
@@ -63,7 +73,7 @@ Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il domin
 - Anti-spam: honeypot + filtri del servizio. Niente captcha di terze parti (nessuno script esterno oltre a GA).
 - Validazione campi, messaggi chiari di conferma/errore, campo "Chi sei?" che finisce nell'oggetto.
 - Decisione (28/11/2026): "Chi sei?" comprende anche confezionista/brand, controllo qualità conto terzi, IT provider/software house, fornitore e agente di commercio. Per fornitori e agenti compaiono pochi campi in più, solo quelli utili a valutare la proposta (fornitore: cosa propone, categoria, sito; agente: zone, settori, mandati attuali). Niente allegati.
-- Decisione (28/11/2026): voce "Proposta di progetto" (bandi, co-sviluppo, ricerca) con tipo e scadenza facoltativa. Il form accetta `?chi=` (pubblico), `?tema=` (messaggio di partenza: presentazione, call, fattibilita) e `?domanda=` (messaggio libero già scritto: dall'assistente FAQ o dal pulsante "Fissiamo un incontro" delle fiere).
+- Decisione (28/11/2026): voce "Proposta di progetto" (bandi, co-sviluppo, ricerca) con tipo e scadenza facoltativa. Il form accetta `?chi=` (pubblico), `?tema=` (messaggio di partenza: presentazione, call, demo, fattibilita, glossario) e `?domanda=` (messaggio libero già scritto: dall'assistente FAQ o dal pulsante "Fissiamo un incontro" delle fiere).
 - Prenotazione di una call (decisione 28/11/2026): solo un link a Cal.com che compare dopo l'invio del form, e solo per aziende tessili, controlli conto terzi e confezionisti. Niente calendario incorporato né script esterni. URL nella variabile di build `PUBLIC_BOOKING_URL` (variabile GitHub); senza variabile il link non compare. Cal.com (USA, EU-US Data Privacy Framework) è indicato nella Privacy Policy.
 - GDPR: la base giuridica per rispondere non è il consenso. Casella obbligatoria di sola presa visione ("Ho letto l'informativa privacy"), informativa breve sotto il pulsante (titolare, finalità, conservazione, link) e avviso di non inserire dati sensibili. Raccogliere solo i dati necessari.
 
@@ -124,4 +134,4 @@ Per tutto ciò che non si può fare da qui (account, chiavi, impostazioni GitHub
 
 ## Comandi
 - `npm ci` installa le dipendenze · `npm run dev` sviluppo locale · `npm run build` compila in `dist/` · `npm run preview` serve la build.
-- Variabili di build (vedi `.env.example`): `BASE_PATH`, `DEPLOY_TARGET` (`production` solo per il sito pubblico), `PUBLIC_FORM_ID`, `PUBLIC_BOOKING_URL`.
+- Variabili di build (vedi `.env.example`): `BASE_PATH`, `DEPLOY_TARGET` (`production` solo per il sito online), `EDITION` (`public` per la versione pubblica), `PUBLIC_RESERVED_URL` (link all'area riservata nella pubblica), `PUBLIC_FORM_ID`, `PUBLIC_BOOKING_URL`.
