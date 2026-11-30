@@ -1,6 +1,6 @@
 ---
 // Esempio di report di una pezza: dati inventati (src/data/samples.ts), solo dimostrativo.
-import { DEFECTS, KIND_NAMES, PIECE, type Outcome } from '../../data/samples';
+import { DEFECTS, KIND_NAMES, PIECE, SEVERITY_NAMES, type Outcome } from '../../data/samples';
 import type { Lang } from '../../i18n';
 
 interface Props {
@@ -39,7 +39,7 @@ const t = {
     selvedge: 'cimosa',
     outcomes: { filtered: 'Filtrato', shown: 'Mostrato', alarm: 'Allarme' },
     list: 'Elenco dei difetti mostrati',
-    cols: ['Posizione', 'Dalla cimosa', 'Classe', 'Dimensione', 'Esito', 'Immagine'],
+    cols: ['Posizione', 'Dalla cimosa', 'Classe', 'Dimensione', 'Gravità', 'Immagine'],
     image: 'foto',
     listNote: '14 nodi filtrati: contati e consultabili, ma non mostrati all’operatore.',
     chart: 'Difetti lungo la pezza',
@@ -85,7 +85,7 @@ const t = {
     selvedge: 'selvedge',
     outcomes: { filtered: 'Filtered', shown: 'Shown', alarm: 'Alarm' },
     list: 'List of defects shown',
-    cols: ['Position', 'From selvedge', 'Class', 'Size', 'Outcome', 'Image'],
+    cols: ['Position', 'From selvedge', 'Class', 'Size', 'Severity', 'Image'],
     image: 'photo',
     listNote: '14 filtered knots: counted and available, but not shown to the operator.',
     chart: 'Defects along the piece',
@@ -194,7 +194,7 @@ const CH = { x: 40, base: 150, unit: 24, bw: 44, step: 82 };
               <td>{d.cm} cm</td>
               <td>{KIND_NAMES[d.kind][lang]}</td>
               <td>{d.size}</td>
-              <td><span class={`pill pill--${d.outcome}`}>{t.outcomes[d.outcome]}</span></td>
+              <td><span class={`pill pill--${d.severity}`}>{SEVERITY_NAMES[d.severity][lang]}</span></td>
               <td><a href="#gemello" data-twin-goto={DEFECTS.indexOf(d)}>{t.image} {String(i + 1).padStart(2, '0')}</a></td>
             </tr>
           ))}
@@ -472,7 +472,18 @@ const CH = { x: 40, base: 150, unit: 24, bw: 44, step: 82 };
     font-size: 0.78rem;
   }
 
-  .pill--alarm {
+  .pill--minor {
+    border-color: rgb(169 196 214 / 0.45);
+    color: var(--text-muted);
+  }
+
+  .pill--major {
+    border-color: var(--alarm);
+    color: var(--alarm);
+    font-weight: 700;
+  }
+
+  .pill--continuous {
     border-color: var(--alarm);
     background: var(--alarm);
     color: var(--bg-deep);

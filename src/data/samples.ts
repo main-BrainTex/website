@@ -15,6 +15,15 @@ export const KIND_NAMES = {
 };
 export type Kind = keyof typeof KIND_NAMES;
 
+/** Gravità decisa dal capitolato del cliente (qui di esempio). */
+export const SEVERITY_NAMES = {
+  minor: tx('Lieve', 'Minor'),
+  medium: tx('Medio', 'Medium'),
+  major: tx('Grave', 'Major'),
+  continuous: tx('Continuo', 'Continuous'),
+};
+export type Severity = keyof typeof SEVERITY_NAMES;
+
 export const PIECE = { length: 62.4, width: 150 };
 
 interface Defect {
@@ -24,23 +33,24 @@ interface Defect {
   cm: number;
   kind: Kind;
   outcome: Outcome;
+  severity: Severity;
   size?: string;
 }
 
-const knot = (m: number, cm: number): Defect => ({ m, cm, kind: 'knot', outcome: 'filtered' });
+const knot = (m: number, cm: number): Defect => ({ m, cm, kind: 'knot', outcome: 'filtered', severity: 'minor' });
 
 export const DEFECTS: Defect[] = [
   knot(2.1, 31), knot(5.8, 118), knot(9.4, 77), knot(12.7, 22), knot(16.3, 140), knot(19.9, 64), knot(22.5, 101),
   knot(26.8, 12), knot(29.2, 89), knot(36.4, 55), knot(41.0, 128), knot(46.7, 37), knot(52.3, 93), knot(58.9, 70),
-  { m: 7.6, cm: 96, kind: 'stain', outcome: 'shown', size: '12 mm' },
-  { m: 14.2, cm: 48, kind: 'pull', outcome: 'shown', size: '35 mm' },
-  { m: 24.9, cm: 133, kind: 'stain', outcome: 'shown', size: '8 mm' },
-  { m: 31.4, cm: 42, kind: 'weft', outcome: 'alarm', size: '110 mm' },
-  { m: 32.0, cm: 43, kind: 'weft', outcome: 'alarm', size: '120 mm' },
-  { m: 32.6, cm: 42, kind: 'weft', outcome: 'alarm', size: '115 mm' },
-  { m: 38.5, cm: 71, kind: 'hole', outcome: 'shown', size: '4 mm' },
-  { m: 49.1, cm: 109, kind: 'pull', outcome: 'shown', size: '28 mm' },
-  { m: 55.6, cm: 26, kind: 'stain', outcome: 'shown', size: '10 mm' },
+  { m: 7.6, cm: 96, kind: 'stain', outcome: 'shown', severity: 'medium', size: '12 mm' },
+  { m: 14.2, cm: 48, kind: 'pull', outcome: 'shown', severity: 'medium', size: '35 mm' },
+  { m: 24.9, cm: 133, kind: 'stain', outcome: 'shown', severity: 'minor', size: '8 mm' },
+  { m: 31.4, cm: 42, kind: 'weft', outcome: 'alarm', severity: 'continuous', size: '110 mm' },
+  { m: 32.0, cm: 43, kind: 'weft', outcome: 'alarm', severity: 'continuous', size: '120 mm' },
+  { m: 32.6, cm: 42, kind: 'weft', outcome: 'alarm', severity: 'continuous', size: '115 mm' },
+  { m: 38.5, cm: 71, kind: 'hole', outcome: 'shown', severity: 'major', size: '4 mm' },
+  { m: 49.1, cm: 109, kind: 'pull', outcome: 'shown', severity: 'medium', size: '28 mm' },
+  { m: 55.6, cm: 26, kind: 'stain', outcome: 'shown', severity: 'minor', size: '10 mm' },
 ].sort((a, b) => a.m - b.m);
 
 // Cruscotto di esempio

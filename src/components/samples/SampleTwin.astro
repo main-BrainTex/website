@@ -1,7 +1,7 @@
 ---
 // Esempio di gemello digitale: la pezza del report di esempio, navigabile metro per metro.
 // Dati inventati (src/data/samples.ts). Coordinate del disegno: 1 unità = 1 cm, quindi la pezza è 6240 × 150.
-import { DEFECTS, KIND_NAMES, PIECE } from '../../data/samples';
+import { DEFECTS, KIND_NAMES, PIECE, SEVERITY_NAMES } from '../../data/samples';
 import type { Lang } from '../../i18n';
 
 interface Props {
@@ -26,8 +26,7 @@ const t = {
     card: 'Scheda del difetto',
     none: 'Nessun difetto selezionato: scegline uno sulla pezza o usa i pulsanti.',
     image: 'Immagine del difetto (illustrazione)',
-    fields: { kind: 'Classe', m: 'Posizione', cm: 'Dalla cimosa', size: 'Dimensione', outcome: 'Esito' },
-    outcomes: { filtered: 'Filtrato', shown: 'Mostrato', alarm: 'Allarme' },
+    fields: { kind: 'Classe', m: 'Posizione', cm: 'Dalla cimosa', size: 'Dimensione', severity: 'Gravità' },
     defectAt: 'a',
   },
   en: {
@@ -44,8 +43,7 @@ const t = {
     card: 'Defect record',
     none: 'No defect selected: pick one on the piece or use the buttons.',
     image: 'Image of the defect (illustration)',
-    fields: { kind: 'Class', m: 'Position', cm: 'From selvedge', size: 'Size', outcome: 'Outcome' },
-    outcomes: { filtered: 'Filtered', shown: 'Shown', alarm: 'Alarm' },
+    fields: { kind: 'Class', m: 'Position', cm: 'From selvedge', size: 'Size', severity: 'Severity' },
     defectAt: 'at',
   },
 }[lang];
@@ -60,7 +58,7 @@ const data = JSON.stringify(
     m: d.m,
     kind: d.kind,
     outcome: d.outcome,
-    values: [KIND_NAMES[d.kind][lang], `${num(d.m)} m`, `${d.cm} cm`, d.size ?? '–', t.outcomes[d.outcome]],
+    values: [KIND_NAMES[d.kind][lang], `${num(d.m)} m`, `${d.cm} cm`, d.size ?? '–', SEVERITY_NAMES[d.severity][lang]],
   })),
 );
 ---
