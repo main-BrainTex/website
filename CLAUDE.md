@@ -6,11 +6,11 @@ Regole permanenti del progetto. Valgono in ogni sessione, anche se non vengono r
 ## Obiettivo
 Nuovo sito statico di BrainTex srl (oggi su Wix, www.braintex.it): veloce, statico, semplice da mantenere.
 Punto di partenza: contenuti del sito attuale. Decisione (27/11/2026): struttura multipagina nuova
-(Home, Prodotto (ex Soluzione, decisione 30/11/2026: indirizzo /prodotto), Benefici, Chi siamo, Lavora con noi, Partner, Investitori (pagine separate dal 30/11/2026), Parlano di noi, Contatti, Privacy, Cookie, più la pagina della fabbrica 3D),
+(Home, Prodotto (ex Soluzione, decisione 30/11/2026: indirizzo /prodotto), Benefici, Chi siamo, Lavora con noi, Partner, Investitori (pagine separate dal 30/11/2026), Parlano di noi, Contatti, Privacy, Cookie, più la pagina Simulatore con la fabbrica 3D (ex "La fabbrica", indirizzo /simulatore dal 30/11/2026, per non far pensare allo stabilimento di BrainTex)),
 mantenendo gli URL esistenti `/` e `/privacypolicy-braintex`. Italiano (default, alla radice) e inglese (`/en/`);
 i testi inglesi sono bozze da far approvare. I testi li approva solo bt.
 
-Menu (decisione 30/11/2026): quattro gruppi a tendina — Soluzione (Prodotto, La fabbrica, Benefici, Sostenibilità), Collabora (Partner, Investitori, Lavora con noi), Azienda (Chi siamo, Parlano di noi), Risorse (Glossario tessile, Domande frequenti) — più Contatti e lingua. Su telefono i gruppi si aprono a fisarmonica, con già aperto quello della pagina corrente.
+Menu (decisione 30/11/2026): quattro gruppi a tendina — Soluzione (Prodotto, Simulatore, Benefici, Sostenibilità), Collabora (Partner, Investitori, Lavora con noi), Azienda (Chi siamo, Parlano di noi), Risorse (Glossario tessile, Domande frequenti) — più Contatti e lingua. Su telefono i gruppi si aprono a fisarmonica, con già aperto quello della pagina corrente.
 
 Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il dominio non si tocca.
 
@@ -94,7 +94,7 @@ Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il domin
 - Niente conteggi superflui o dettagli interni in pagina (decisione 28/11/2026): non si indica quanti sono i benefici o gli eventi; nessun commento HTML nel sito pubblicato; della tecnologia si dice solo "sistema di visione", senza descrivere telecamere o modalità di acquisizione.
 
 ## Esperienza interattiva
-- Home leggera: racconto a scorrimento in 2D (CSS/SVG). La fabbrica 3D vive su una pagina dedicata e three.js si carica solo dopo "Entra in fabbrica", con alternativa 2D (mobile, niente WebGL, "riduci movimento"); i contenuti di ogni fase esistono anche come testo HTML.
+- Home leggera: racconto a scorrimento in 2D (CSS/SVG). La fabbrica 3D vive nella pagina Simulatore (collegata a Benefici e viceversa) e three.js si carica solo dopo "Entra in fabbrica 3D", con alternativa 2D (mobile, niente WebGL, "riduci movimento"); i contenuti di ogni fase esistono anche come testo HTML.
 - Simulatore = la fabbrica 3D stessa: azienda intera (linea + manutenzione, qualità, commerciale e direzione, magazzino e spedizioni, confezionista, ambiente), interruttore sempre visibile "senza / con BrainTex", eventi per fase con catene di conseguenze verso i reparti. Modalità demo pubblica a schermo intero ("Esplora la simulazione completa"): turno accelerato, eventi a scelta, lente per ruolo, pannello indicatori. Versione 2D per mobile, dispositivi lenti e "riduci movimento". Solo online.
 - Simulatore concettuale ed esemplificativo: niente euro. Contatori in metri e difetti (dichiarati come esempio) e indicatori qualitativi a livelli (qualità consegnata, affidabilità delle consegne, salute delle macchine, conoscenza del processo, serenità del lavoro, fiducia della filiera, impronta ambientale, prontezza normativa). Stima ambientale (acqua, energia, CO2) solo come ordine di grandezza da metri salvati × fattori medi con fonti citate. Dicitura sempre presente: "Simulazione esemplificativa: eventi e risultati sono illustrativi". Il calcolatore "quanto ti costa un difetto" è escluso.
 - Racconto in home (2D): un evento per fase — guasto con difetto continuo (tessitura), pezza difettosa fermata prima della tintoria (greggio e finissaggio), fine turno (controllo finito), contestazione del cliente risolta con il report. Gli altri eventi stanno nella modalità demo.

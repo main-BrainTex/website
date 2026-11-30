@@ -13,10 +13,10 @@ const { lang } = Astro.props;
 
 const t = {
   it: {
-    title: 'La fabbrica: simulazione senza e con BrainTex',
+    title: 'Simulatore: una giornata in fabbrica, senza e con BrainTex',
     description:
       'Entra in una fabbrica tessile simulata: dalla tessitura al confezionista, guarda come cambiano le conseguenze dei difetti senza e con BrainTex. Simulazione esemplificativa.',
-    eyebrow: 'La fabbrica',
+    eyebrow: 'Simulatore',
     h1: 'Entra in fabbrica: la stessa giornata, senza e con BrainTex.',
     lead: 'Un’azienda tessile intera, dalla tessitura al confezionista. Scorri le tappe o fai accadere tu gli eventi e guarda come cambiano le conseguenze nei reparti.',
     note: 'Simulazione esemplificativa: eventi e risultati sono illustrativi.',
@@ -26,15 +26,16 @@ const t = {
     allLead: 'Ogni evento ha due finali. La differenza non sta solo nel difetto fermato, ma in tutto ciò che succede dopo.',
     without: 'Senza BrainTex',
     with: 'Con BrainTex',
+    seeAll: 'Tutti i benefici, per area e per ruolo',
     ctaTitle: 'Vuoi vederla sulla tua produzione?',
     ctaText: 'La simulazione è un esempio. Dal vivo, sui tuoi tessuti, è un’altra cosa: parliamone.',
     ctaButton: 'Richiedi una demo',
   },
   en: {
-    title: 'The factory: a simulation without and with BrainTex',
+    title: 'Simulator: a day at the mill, without and with BrainTex',
     description:
       'Step into a simulated textile mill: from weaving to the garment maker, see how the consequences of defects change without and with BrainTex. Illustrative simulation.',
-    eyebrow: 'The factory',
+    eyebrow: 'Simulator',
     h1: 'Step into the mill: the same day, without and with BrainTex.',
     lead: 'A whole textile company, from weaving to the garment maker. Scroll through the stops or trigger events yourself and see how the consequences change across departments.',
     note: 'Illustrative simulation: events and results are examples.',
@@ -44,6 +45,7 @@ const t = {
     allLead: 'Every event has two endings. The difference is not just the defect that gets stopped, but everything that happens next.',
     without: 'Without BrainTex',
     with: 'With BrainTex',
+    seeAll: 'All the benefits, by area and by role',
     ctaTitle: 'Want to see it on your production?',
     ctaText: 'The simulation is an example. Live, on your own fabrics, it is another story: let’s talk.',
     ctaButton: 'Request a demo',
@@ -54,7 +56,7 @@ const t = {
 const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events })));
 ---
 
-<Base lang={lang} routeKey="factory" title={t.title} description={t.description}>
+<Base lang={lang} routeKey="simulator" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead}>
     <p class="factory-note">{t.note}</p>
   </PageHero>
@@ -117,6 +119,7 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
           ))
         }
       </ul>
+      <p class="crosslink"><a href={href('benefits', lang)}>{t.seeAll} →</a></p>
     </div>
   </section>
 
@@ -254,6 +257,11 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
   .event__chains ol {
     margin: 0;
     padding-left: 1.2em;
+  }
+
+  .crosslink {
+    margin: 2.5rem 0 0;
+    font-weight: 700;
   }
 </style>
 

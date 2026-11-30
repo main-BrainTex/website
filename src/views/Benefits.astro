@@ -27,6 +27,7 @@ const t = {
     forWhom: 'Per',
     filtered: 'Elenco aggiornato.',
     none: 'Nessun beneficio con questi filtri.',
+    seeThem: 'Vuoi vederli in azione? Apri il simulatore: la stessa giornata, senza e con BrainTex.',
     ctaTitle: 'Quali contano di più per te?',
     ctaText: 'Raccontaci la tua produzione: partiamo dai benefici che ti servono davvero.',
     ctaButton: 'Richiedi una demo',
@@ -44,6 +45,7 @@ const t = {
     forWhom: 'For',
     filtered: 'List updated.',
     none: 'No benefits match these filters.',
+    seeThem: 'Want to see them in action? Open the simulator: the same day, without and with BrainTex.',
     ctaTitle: 'Which ones matter most to you?',
     ctaText: 'Tell us about your production: we start from the benefits you really need.',
     ctaButton: 'Request a demo',
@@ -106,6 +108,7 @@ const statusLabels = JSON.stringify({ filtered: t.filtered, none: t.none });
           </section>
         ))
       }
+      <p class="crosslink"><a href={href('simulator', lang)}>{t.seeThem} →</a></p>
     </div>
   </section>
 
@@ -208,6 +211,11 @@ const statusLabels = JSON.stringify({ filtered: t.filtered, none: t.none });
     margin: 0;
     font-size: 0.85rem;
     color: var(--text-muted);
+  }
+
+  .crosslink {
+    margin: 2.5rem 0 0;
+    font-weight: 700;
   }
 </style>
 
