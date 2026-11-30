@@ -1,4 +1,4 @@
-# Anteprima: a ogni push su dev compila il sito e lo pubblica su GitHub Pages.
+# Anteprima: a ogni push su dev compila le due versioni del sito (completa e pubblica) e le pubblica su GitHub Pages.
 name: Anteprima su GitHub Pages
 
 on:
@@ -25,10 +25,21 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Compila (anteprima)
+      # Versione completa alla radice dell'anteprima (/website/).
+      - name: Compila la versione completa
         run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          DEPLOY_TARGET: preview
+          PUBLIC_FORM_ID: ${{ vars.PUBLIC_FORM_ID }}
+          PUBLIC_BOOKING_URL: ${{ vars.PUBLIC_BOOKING_URL }}
+      # Versione pubblica in /website/pubblica/, con il link "Area riservata" verso la completa.
+      - name: Compila la versione pubblica
+        run: npx astro build --outDir dist-pubblica && mv dist-pubblica dist/pubblica
+        env:
+          EDITION: public
+          BASE_PATH: /${{ github.event.repository.name }}/pubblica/
+          PUBLIC_RESERVED_URL: /${{ github.event.repository.name }}/
           DEPLOY_TARGET: preview
           PUBLIC_FORM_ID: ${{ vars.PUBLIC_FORM_ID }}
           PUBLIC_BOOKING_URL: ${{ vars.PUBLIC_BOOKING_URL }}
