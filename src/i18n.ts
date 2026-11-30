@@ -46,6 +46,7 @@ export const UI = {
     skip: 'Vai al contenuto',
     menu: 'Menu',
     mainNav: 'Navigazione principale',
+    navGroups: { solution: 'Soluzione', collab: 'Collabora', company: 'Azienda', resources: 'Risorse' },
     langSwitch: 'English',
     langSwitchLabel: 'Read in English',
     nav: {
@@ -83,6 +84,7 @@ export const UI = {
     skip: 'Skip to content',
     menu: 'Menu',
     mainNav: 'Main navigation',
+    navGroups: { solution: 'Solution', collab: 'Work with us', company: 'Company', resources: 'Resources' },
     langSwitch: 'Italiano',
     langSwitchLabel: 'Leggi in italiano',
     nav: {

@@ -10,6 +10,8 @@ Punto di partenza: contenuti del sito attuale. Decisione (27/11/2026): struttura
 mantenendo gli URL esistenti `/` e `/privacypolicy-braintex`. Italiano (default, alla radice) e inglese (`/en/`);
 i testi inglesi sono bozze da far approvare. I testi li approva solo bt.
 
+Menu (decisione 30/11/2026): quattro gruppi a tendina — Soluzione (Prodotto, La fabbrica, Benefici, Sostenibilità), Collabora (Partner, Investitori, Lavora con noi), Azienda (Chi siamo, Parlano di noi), Risorse (Glossario tessile, Domande frequenti) — più Contatti e lingua. Su telefono i gruppi si aprono a fisarmonica, con già aperto quello della pagina corrente.
+
 Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il dominio non si tocca.
 
 ## Branch: dev e main
