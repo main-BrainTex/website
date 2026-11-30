@@ -25,7 +25,7 @@ export const ROUTES = {
 export type RouteKey = keyof typeof ROUTES;
 
 /** Pagine solo nella versione completa (area riservata): nella versione pubblica non vengono generate. */
-export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator', 'benefits'];
+export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator'];
 
 /** true se la pagina esiste nell'edizione che si sta compilando. */
 export const isPublished = (key: RouteKey) => IS_FULL_EDITION || !FULL_ONLY_ROUTES.includes(key);

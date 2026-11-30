@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { AREAS, BENEFITS, ROLES, type AreaKey, type RoleKey } from '../data/benefits';
-import { href, type Lang } from '../i18n';
+import { href, isPublished, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -11,7 +11,8 @@ interface Props {
 const { lang } = Astro.props;
 
 const areaKeys = Object.keys(AREAS) as AreaKey[];
-const roleKeys = Object.keys(ROLES) as RoleKey[];
+// Solo i ruoli che hanno almeno un beneficio in questa edizione.
+const roleKeys = (Object.keys(ROLES) as RoleKey[]).filter((r) => BENEFITS.some((x) => x.roles.includes(r)));
 
 const t = {
   it: {
@@ -108,7 +109,7 @@ const statusLabels = JSON.stringify({ filtered: t.filtered, none: t.none });
           </section>
         ))
       }
-      <p class="crosslink"><a href={href('simulator', lang)}>{t.seeThem} →</a></p>
+      {isPublished('simulator') && <p class="crosslink"><a href={href('simulator', lang)}>{t.seeThem} →</a></p>}
     </div>
   </section>
 
