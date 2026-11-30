@@ -1,6 +1,6 @@
 // Domande frequenti: alimentano la pagina FAQ e l'assistente presente in tutte le pagine.
 // Solo fatti già approvati (vedi CLAUDE.md): niente prezzi, tempi di consegna, clienti o dettagli tecnici riservati.
-import { STATS } from '../config';
+import { IS_FULL_EDITION, STATS } from '../config';
 import type { Lang, RouteKey } from '../i18n';
 
 type T = Record<Lang, string>;
@@ -23,12 +23,14 @@ export interface Faq {
   keys: T;
   /** Pagina da suggerire insieme alla risposta. */
   link?: RouteKey;
+  /** Solo nella versione completa (area riservata). */
+  fullOnly?: boolean;
 }
 
 const minutes = STATS.minutesToLearnFabric;
 const speed = STATS.speedVsManual;
 
-export const FAQS: Faq[] = [
+const ALL_FAQS: Faq[] = [
   {
     id: 'cosa-fa',
     group: 'sistema',
@@ -93,6 +95,7 @@ export const FAQS: Faq[] = [
   },
   {
     id: 'avvisi',
+    fullOnly: true,
     group: 'sistema',
     q: tx('Come avvisa quando trova un difetto?', 'How does it alert you when it finds a defect?'),
     a: tx(
@@ -174,6 +177,7 @@ export const FAQS: Faq[] = [
   },
   {
     id: 'report',
+    fullOnly: true,
     group: 'dati',
     q: tx('Cosa ricevo per ogni pezza?', 'What do I get for each piece?'),
     a: tx(
@@ -228,3 +232,6 @@ export const FAQS: Faq[] = [
     link: 'investors',
   },
 ];
+
+/** Le FAQ dell'edizione che si sta compilando. */
+export const FAQS = ALL_FAQS.filter((f) => IS_FULL_EDITION || !f.fullOnly);

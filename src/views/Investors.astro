@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { STATS } from '../config';
+import { IS_FULL_EDITION, STATS } from '../config';
 import { href, type Lang } from '../i18n';
 
 interface Props {
@@ -14,8 +14,9 @@ const millions = Math.floor(STATS.metersInspected / 1_000_000);
 const t = {
   it: {
     title: 'Investitori',
-    description:
-      'BrainTex per gli investitori: dalla visione artificiale per il controllo qualità alla fabbrica intelligente. Dove stiamo andando, perché adesso e perché noi.',
+    description: IS_FULL_EDITION
+      ? 'BrainTex per gli investitori: dalla visione artificiale per il controllo qualità alla fabbrica intelligente. Dove stiamo andando, perché adesso e perché noi.'
+      : 'BrainTex per gli investitori: dalla visione artificiale per il controllo qualità alla fabbrica intelligente. Presentazione e call su richiesta.',
     eyebrow: 'Investitori',
     h1: 'Dalla visione artificiale alla fabbrica intelligente.',
     lead: 'Partiamo dal tessile, dove il controllo a vista è ancora la norma. La stessa tecnologia può portare valore ovunque un materiale scorra in rotoli.',
@@ -48,8 +49,9 @@ const t = {
   },
   en: {
     title: 'Investors',
-    description:
-      'BrainTex for investors: from machine vision for quality control to the smart factory. Where we are heading, why now and why us.',
+    description: IS_FULL_EDITION
+      ? 'BrainTex for investors: from machine vision for quality control to the smart factory. Where we are heading, why now and why us.'
+      : 'BrainTex for investors: from machine vision for quality control to the smart factory. Presentation and call on request.',
     eyebrow: 'Investors',
     h1: 'From machine vision to the smart factory.',
     lead: 'We start from textiles, where visual inspection is still the norm. The same technology can add value wherever material runs in rolls.',
@@ -98,6 +100,9 @@ const t = {
         </div>
       </div>
 
+      {
+        IS_FULL_EDITION && (
+          <>
       <h3 class="inv__h">{t.investors.pathTitle}</h3>
       <ol class="path plain">
         {
@@ -122,6 +127,9 @@ const t = {
           ))
         }
       </ul>
+          </>
+        )
+      }
 
       <div class="inv__cta" data-reveal>
         <p class="lead">{t.investors.ctaText}</p>

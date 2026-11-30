@@ -9,7 +9,7 @@ import imgDifetti from '../assets/fabric/difetti-riconosciuti.png';
 import SampleDashboard from '../components/samples/SampleDashboard.astro';
 import SampleReport from '../components/samples/SampleReport.astro';
 import SampleTwin from '../components/samples/SampleTwin.astro';
-import { STATS } from '../config';
+import { IS_FULL_EDITION, STATS } from '../config';
 import { href, type Lang } from '../i18n';
 
 interface Props {
@@ -412,6 +412,9 @@ const t = {
     </div>
   </section>
 
+  {
+    IS_FULL_EDITION && (
+      <>
   <section id="report" class="section section--raised">
     <div class="wrap">
       <div class="section-head" data-reveal>
@@ -434,7 +437,12 @@ const t = {
       <SampleDashboard lang={lang} />
     </div>
   </section>
+      </>
+    )
+  }
 
+  {
+    IS_FULL_EDITION && (
   <section class="section section--surface">
     <div class="wrap">
       <div class="section-head" data-reveal>
@@ -457,6 +465,8 @@ const t = {
       </div>
     </div>
   </section>
+    )
+  }
 
   <section class="section">
     <div class="wrap">
