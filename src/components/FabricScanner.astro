@@ -136,7 +136,7 @@ const texts = JSON.stringify({ kinds: t.kinds, alarm: t.alarm, empty: t.tabletEm
     <span><strong data-alarms>0</strong> <small>{t.alarms}</small></span>
   </figcaption>
 
-  <details class="panel" open>
+  <details class="panel">
     <summary>{t.classesTitle}</summary>
     <div class="panel__body">
       <p>{t.classesText}</p>
@@ -191,6 +191,13 @@ const texts = JSON.stringify({ kinds: t.kinds, alarm: t.alarm, empty: t.tabletEm
     position: relative;
     height: clamp(17rem, 38vw, 23rem);
     overflow: hidden;
+  }
+
+  /* Schermi bassi (portatili): la simulazione resta tutta nella prima schermata */
+  @media (min-width: 56rem) and (max-height: 50rem) {
+    .scanner__window {
+      height: clamp(14rem, 40vh, 23rem);
+    }
   }
 
   /* Tessuto: ordito e trama disegnati con gradienti, nessuna immagine */

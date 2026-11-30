@@ -471,7 +471,7 @@ const jsonLd = {
 
 <style>
   .hero {
-    padding-block: clamp(3rem, 8vw, 6rem) clamp(3rem, 7vw, 5rem);
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 6vw, 4.5rem);
     background:
       radial-gradient(50rem 30rem at 90% 10%, rgb(53 210 243 / 0.14), transparent 60%),
       radial-gradient(40rem 30rem at 0% 100%, rgb(48 160 22 / 0.1), transparent 60%);
@@ -487,6 +487,13 @@ const jsonLd = {
   @media (max-width: 56rem) {
     .hero__grid {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* Schermi bassi (portatili): titolo e simulazione stanno nella prima schermata */
+  @media (min-width: 56rem) and (max-height: 50rem) {
+    .hero h1 {
+      font-size: clamp(2.4rem, 7.5vh, 4.4rem);
     }
   }
 
