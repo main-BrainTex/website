@@ -378,7 +378,7 @@ const jsonLd = {
       <div data-reveal>
         <p class="eyebrow">{t.problemEyebrow}</p>
         <h2>{t.problemTitle}</h2>
-        {t.problemText.map((p) => <p class="lead">{p}</p>)}
+        {(IS_FULL_EDITION ? t.problemText : t.problemText.slice(0, 1)).map((p) => <p class="lead">{p}</p>)}
       </div>
       <div class="problem__img" data-reveal="1">
         <InspectionScene label={t.problemImg} />
@@ -468,6 +468,8 @@ const jsonLd = {
     </div>
   </section>
 
+  {
+    IS_FULL_EDITION && (
   <section class="section section--raised">
     <div class="wrap">
       <div class="section-head" data-reveal>
@@ -487,6 +489,8 @@ const jsonLd = {
       </ul>
     </div>
   </section>
+    )
+  }
 
   <section class="section claim">
     <div class="wrap" data-reveal>
@@ -496,6 +500,8 @@ const jsonLd = {
     </div>
   </section>
 
+  {
+    IS_FULL_EDITION && (
   <section class="section section--raised">
     <div class="wrap">
       <div class="section-head" data-reveal>
@@ -519,6 +525,8 @@ const jsonLd = {
       </ul>
     </div>
   </section>
+    )
+  }
 
   <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
 </Base>
