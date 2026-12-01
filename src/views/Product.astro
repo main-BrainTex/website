@@ -171,6 +171,15 @@ const t = {
       { title: 'Onboarding', text: 'Affianchiamo chi lavora direttamente in reparto, in presenza e da remoto, finché BrainTex diventa parte della giornata.' },
       { title: 'Assistenza e ascolto continui', text: 'Restiamo in contatto: ogni spunto tuo e dei tuoi operatori viene preso in considerazione e aiuta BrainTex a migliorare.' },
     ],
+    needLabel: 'Da parte tua:',
+    needs: [
+      'un referente, l’accesso al reparto e qualche informazione su macchine, articoli e turni.',
+      'le tue regole di qualità, cioè il capitolato, chi deve ricevere avvisi e report e i sistemi con cui BrainTex dovrà dialogare, come ERP o MES.',
+      'lo spazio sulla macchina, l’alimentazione e il collegamento di rete, e un momento concordato in cui la macchina può fermarsi per il montaggio.',
+      'le persone che useranno BrainTex ogni giorno e un po’ del loro tempo nei primi turni: le loro conferme e correzioni gli insegnano il tuo tessuto.',
+      'raccontarci problemi e idee, dal tablet o tramite il tuo referente.',
+    ],
+    needLink: 'Prepara le informazioni per il sopralluogo',
     customTitle: 'Hai un’esigenza diversa?',
     customText: 'Di solito non realizziamo progetti su misura. Se però la tua richiesta è in linea con la nostra visione, possiamo valutarla e proporti un’analisi di fattibilità.',
     customCta: 'Raccontaci la tua esigenza',
@@ -333,6 +342,15 @@ const t = {
       { title: 'Onboarding', text: 'We work alongside your people right on the shop floor, on site and remotely, until BrainTex becomes part of the day.' },
       { title: 'Ongoing support and listening', text: 'We stay in touch: every suggestion from you and your operators is taken into account and helps BrainTex improve.' },
     ],
+    needLabel: 'From you:',
+    needs: [
+      'a contact person, access to the department and some information on machines, articles and shifts.',
+      'your quality rules, that is your specification, who should receive alerts and reports, and the systems BrainTex will need to talk to, such as ERP or MES.',
+      'space on the machine, power and a network connection, and an agreed time when the machine can stop for fitting.',
+      'the people who will use BrainTex every day and some of their time in the first shifts: their confirmations and corrections teach it your fabric.',
+      'telling us about problems and ideas, from the tablet or through your contact person.',
+    ],
+    needLink: 'Prepare the information for the site visit',
     customTitle: 'Do you have a different need?',
     customText: 'We do not usually build custom projects. But if your request fits our vision, we can assess it and offer you a feasibility study.',
     customCta: 'Tell us about your need',
@@ -549,6 +567,17 @@ const t = {
               <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{w.title}</h3>
               <p>{w.text}</p>
+              {IS_FULL_EDITION && (
+                <p class="work__need">
+                  <strong>{t.needLabel}</strong> {t.needs[i]}
+                  {i === 0 && (
+                    <>
+                      {' '}
+                      <a href={`${href('simulator', lang)}#fattibilita`}>{t.needLink}</a>
+                    </>
+                  )}
+                </p>
+              )}
             </li>
           ))
         }
@@ -607,6 +636,19 @@ const t = {
 
   .work p {
     margin-bottom: 0;
+  }
+
+  .work__need {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+  }
+
+  .work__need a {
+    display: block;
+    margin-top: 0.4rem;
+    font-weight: 700;
   }
 
   .custom {
