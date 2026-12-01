@@ -62,6 +62,7 @@ const t = {
     problemTitle: 'Il controllo tradizionale fatica a stare al passo.',
     problemText: [
       'Il settore tessile si affida ancora a metodi di controllo tradizionali, che faticano a reggere standard di qualità sempre più alti.',
+      'Se la tua azienda vive questa difficoltà ogni giorno, BrainTex è la soluzione.',
     ],
     eyeEyebrow: 'L’occhio esperto, moltiplicato',
     eyeTitle: 'BrainTex segnala. L’operatore decide.',
@@ -103,11 +104,49 @@ const t = {
     infoReport: 'Guarda un report di esempio',
     infoDash: 'E il cruscotto',
     infoDemo: 'Chiedi di vederlo da vicino',
-    trialLink: 'Imposta le tue regole e prova il tablet',
+    benefitsEyebrow: 'I vantaggi',
+    benefitsTitle: 'Un controllo completo, costante, misurabile.',
+    benefits: [
+      {
+        title: 'Integrabilità',
+        text: 'Un unico sistema per tutta la filiera produttiva: macchine interconnesse per un controllo completo e costante.',
+      },
+      {
+        title: 'Efficienza',
+        text: 'L’ispezione automatica sostituisce campionamenti costosi o controlli esterni: risultati più rapidi e precisi, con meno risorse.',
+      },
+      {
+        title: 'Tracciabilità',
+        text: 'Visibilità completa su ogni fase produttiva, con dati precisi e aggiornati per rispondere a richieste e contestazioni.',
+      },
+      {
+        title: 'Proattività',
+        text: 'Intervieni presto: fermi i difetti prima che si propaghino e previeni i malfunzionamenti.',
+      },
+    ],
     claim: 'Il difetto diventa valore.',
     claimLink: 'Scopri l’impatto ambientale',
     claimText:
       'BrainTex è una soluzione concreta per guidare il cambiamento verso un’industria più sostenibile: meno scarti, meno rilavorazioni, più valore da ogni metro prodotto.',
+    doorsEyebrow: 'Non solo aziende',
+    doorsTitle: 'C’è una porta anche per te.',
+    doors: [
+      {
+        key: 'careers',
+        title: 'Lavora con noi',
+        text: 'Ti piace trovare quello che gli altri non vedono? Mandaci la tua candidatura.',
+      },
+      {
+        key: 'about',
+        title: 'Università e istituzioni',
+        text: 'Chi siamo, da dove veniamo e i riconoscimenti ricevuti.',
+      },
+      {
+        key: 'press',
+        title: 'Stampa',
+        text: 'Articoli, interviste e premi: cosa dicono di BrainTex.',
+      },
+    ] as const,
     more: 'Vai',
     ctaTitle: 'Collabora con noi!',
     ctaText:
@@ -162,6 +201,7 @@ const t = {
     problemTitle: 'Traditional inspection struggles to keep up.',
     problemText: [
       'The textile industry still relies on traditional inspection methods, which struggle to meet ever higher quality standards.',
+      'If your company faces this challenge every day, BrainTex is the answer.',
     ],
     eyeEyebrow: 'The expert eye, multiplied',
     eyeTitle: 'BrainTex flags. The operator decides.',
@@ -203,11 +243,49 @@ const t = {
     infoReport: 'See a sample report',
     infoDash: 'And the dashboard',
     infoDemo: 'Ask for a closer look',
-    trialLink: 'Set your own rules and try the tablet',
+    benefitsEyebrow: 'Benefits',
+    benefitsTitle: 'Complete, constant, measurable control.',
+    benefits: [
+      {
+        title: 'Integration',
+        text: 'One system for the whole production chain: connected machines for complete, constant control.',
+      },
+      {
+        title: 'Efficiency',
+        text: 'Automated inspection replaces costly sampling or outsourced checks: faster, more accurate results with fewer resources.',
+      },
+      {
+        title: 'Traceability',
+        text: 'Full visibility on every production stage, with precise, up-to-date data to answer requests and disputes.',
+      },
+      {
+        title: 'Proactivity',
+        text: 'Act early: stop defects before they spread and prevent malfunctions.',
+      },
+    ],
     claim: 'Defects become value.',
     claimLink: 'See the environmental impact',
     claimText:
       'BrainTex is a concrete way to lead the shift towards a more sustainable industry: less waste, less rework, more value from every metre produced.',
+    doorsEyebrow: 'Not only companies',
+    doorsTitle: 'There’s a door for you too.',
+    doors: [
+      {
+        key: 'careers',
+        title: 'Careers',
+        text: 'Do you enjoy finding what others miss? Send us your application.',
+      },
+      {
+        key: 'about',
+        title: 'Universities & institutions',
+        text: 'Who we are, where we come from and the awards we have received.',
+      },
+      {
+        key: 'press',
+        title: 'Press',
+        text: 'Articles, interviews and awards: what people say about BrainTex.',
+      },
+    ] as const,
     more: 'Go',
     ctaTitle: 'Let’s work together!',
     ctaText:
@@ -268,14 +346,9 @@ const jsonLd = {
           <a class="btn btn--ghost" href={href('contact', lang)}>{t.ctaSecondary}</a>
         </div>
       </div>
-      <div class="hero__demo">
-        <FabricScanner lang={lang} rich={false} />
-        {IS_FULL_EDITION && <a class="hero__trial" href={href('trial', lang)}>{t.trialLink} →</a>}
-      </div>
+      <FabricScanner lang={lang} />
     </div>
   </section>
-
-  {IS_FULL_EDITION && <RoleTours lang={lang} />}
 
   <section class="section section--raised" id="per-chi">
     <div class="wrap">
@@ -301,12 +374,14 @@ const jsonLd = {
     </div>
   </section>
 
+  {IS_FULL_EDITION && <RoleTours lang={lang} />}
+
   <section class="section">
     <div class="wrap split problem">
       <div data-reveal>
         <p class="eyebrow">{t.problemEyebrow}</p>
         <h2>{t.problemTitle}</h2>
-        {t.problemText.map((p) => <p class="lead">{p}</p>)}
+        {(IS_FULL_EDITION ? t.problemText : t.problemText.slice(0, 1)).map((p) => <p class="lead">{p}</p>)}
       </div>
       <div class="problem__img" data-reveal="1">
         <InspectionScene label={t.problemImg} />
@@ -396,6 +471,30 @@ const jsonLd = {
     </div>
   </section>
 
+  {
+    IS_FULL_EDITION && (
+  <section class="section section--raised">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.benefitsEyebrow}</p>
+        <h2>{t.benefitsTitle}</h2>
+      </div>
+      <ul class="grid grid--4 plain">
+        {
+          t.benefits.map((b, i) => (
+            <li class="card" data-reveal={String(i + 1)}>
+              <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+    )
+  }
+
   <section class="section claim">
     <div class="wrap" data-reveal>
       <p class="claim__title">{t.claim}</p>
@@ -403,6 +502,34 @@ const jsonLd = {
       <a class="btn btn--ghost" href={href('sustainability', lang)}>{t.claimLink}</a>
     </div>
   </section>
+
+  {
+    IS_FULL_EDITION && (
+  <section class="section section--raised">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.doorsEyebrow}</p>
+        <h2>{t.doorsTitle}</h2>
+      </div>
+      <ul class="grid grid--3 plain">
+        {
+          t.doors.map((d, i) => (
+            <li data-reveal={String(i + 1)}>
+              <a class="card door" href={href(d.key, lang)}>
+                <h3>{d.title}</h3>
+                <p>{d.text}</p>
+                <span class="card__more" aria-hidden="true">
+                  {t.more} <span class="arrow" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+    )
+  }
 
   <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
 </Base>
@@ -413,17 +540,6 @@ const jsonLd = {
     background:
       radial-gradient(50rem 30rem at 90% 10%, rgb(53 210 243 / 0.14), transparent 60%),
       radial-gradient(40rem 30rem at 0% 100%, rgb(48 160 22 / 0.1), transparent 60%);
-  }
-
-  .hero__demo {
-    display: grid;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-
-  .hero__trial {
-    justify-self: end;
-    font-size: 0.9rem;
   }
 
   .hero__grid {
@@ -663,6 +779,10 @@ const jsonLd = {
 
   .claim .lead {
     margin-inline: auto;
+  }
+
+  .door {
+    height: 100%;
   }
 
   .arrow {
