@@ -1,0 +1,186 @@
+---
+// Scelta delle funzioni (solo versione completa, decisione 01/12/2026): per ogni funzione il visitatore dice sì o no.
+// Le scelte restano nel browser e arrivano a BrainTex solo con il riepilogo inviato dal form, con una riga di codici
+// in formato fisso per l'analisi (quali funzioni sono ritenute primarie). Elenco in src/data/features.ts.
+import { FEATURE_GROUPS } from '../../data/features';
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    hint: 'Spunta le funzioni che ti servono. Non ci sono risposte giuste: ci aiuta a capire cosa conta davvero per te.',
+    all: 'Tutte',
+    none: 'Nessuna',
+    groupActions: 'Seleziona in {group}',
+    chosen: 'Funzioni scelte',
+    chosenOf: '{n} su {tot}',
+    codes: 'Codici',
+    summaryTitle: 'Le funzioni che ti servono',
+  },
+  en: {
+    hint: 'Tick the features you need. There are no right answers: it helps us understand what really matters to you.',
+    all: 'All',
+    none: 'None',
+    groupActions: 'Select in {group}',
+    chosen: 'Features chosen',
+    chosenOf: '{n} of {tot}',
+    codes: 'Codes',
+    summaryTitle: 'The features you need',
+  },
+}[lang];
+
+const total = FEATURE_GROUPS.reduce((a, g) => a + g.features.length, 0);
+const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitle: t.summaryTitle, total });
+---
+
+<form class="features card" data-features={texts} novalidate>
+  <p class="features__hint">{t.hint}</p>
+  <div class="features__groups">
+    {
+      FEATURE_GROUPS.map((g) => (
+        <fieldset class="fgroup" data-fgroup>
+          <legend>{g.name[lang]}</legend>
+          <div class="fgroup__actions" role="group" aria-label={t.groupActions.replace('{group}', g.name[lang])}>
+            <button type="button" data-fgroup-all>
+              {t.all}
+            </button>
+            <button type="button" data-fgroup-none>
+              {t.none}
+            </button>
+          </div>
+          <ul class="plain">
+            {g.features.map((f) => (
+              <li>
+                <label class="fitem">
+                  <input type="checkbox" name="feature" value={f.code} data-name={f.name[lang]} />
+                  <span>{f.name[lang]}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ))
+    }
+  </div>
+  <p class="features__count" aria-live="polite">
+    {t.chosen}: <strong data-features-count>{t.chosenOf.replace('{n}', '0').replace('{tot}', String(total))}</strong>
+  </p>
+</form>
+
+<style>
+  .features__hint {
+    margin: 0 0 1.25rem;
+    color: var(--text-muted);
+  }
+
+  .features__groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+  }
+
+  .fgroup {
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+  }
+
+  .fgroup legend {
+    padding: 0 0.35rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .fgroup__actions {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .fgroup__actions button {
+    min-height: 2.25rem;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .fgroup__actions button:hover {
+    color: var(--text);
+  }
+
+  .fitem {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .fitem input {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.1rem;
+    accent-color: var(--accent);
+  }
+
+  .features button:focus-visible,
+  .fitem input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .features__count {
+    margin: 1.25rem 0 0;
+  }
+</style>
+
+<script>
+  import { setPlan } from '../../lib/plan-state';
+
+  const form = document.querySelector<HTMLFormElement>('[data-features]');
+  if (form) {
+    const T = JSON.parse(form.dataset.features ?? '{}') as { chosenOf: string; codes: string; summaryTitle: string; total: number };
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="feature"]')];
+
+    const update = () => {
+      const on = boxes.filter((b) => b.checked);
+      form.querySelector('[data-features-count]')!.textContent = T.chosenOf.replace('{n}', String(on.length)).replace('{tot}', String(T.total));
+      // Nel riepilogo: la riga dei codici (formato fisso, per l'analisi) e poi le funzioni per nome.
+      setPlan({
+        features: {
+          title: T.summaryTitle,
+          lines: on.length
+            ? [{ label: T.codes, value: on.map((b) => b.value).join(', ') }, ...on.map((b) => ({ label: b.dataset.name ?? b.value, value: b.value }))]
+            : [],
+        },
+      });
+    };
+
+    form.querySelectorAll<HTMLElement>('[data-fgroup]').forEach((g) => {
+      const set = (v: boolean) => {
+        g.querySelectorAll<HTMLInputElement>('input[name="feature"]').forEach((b) => (b.checked = v));
+        update();
+      };
+      g.querySelector('[data-fgroup-all]')!.addEventListener('click', () => set(true));
+      g.querySelector('[data-fgroup-none]')!.addEventListener('click', () => set(false));
+    });
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+  }
+</script>

@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import FactorySim from '../components/factory/FactorySim.astro';
 import LineConfigurator from '../components/plan/LineConfigurator.astro';
+import FeaturePicker from '../components/plan/FeaturePicker.astro';
 import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
 import PlanSummary from '../components/plan/PlanSummary.astro';
 import { EVENTS, TOUR } from '../data/factory';
@@ -36,9 +37,13 @@ const t = {
     jumpLabel: 'In questa pagina',
     jumps: [
       ['configura', 'Configura la tua linea'],
+      ['funzioni', 'Scegli le funzioni'],
       ['calcolatore', 'Fai i conti'],
       ['riepilogo', 'Il tuo riepilogo'],
     ],
+    featuresEyebrow: 'Le funzioni',
+    featuresTitle: 'Cosa ti serve davvero?',
+    featuresLead: 'Scegli le funzioni che vorresti nel tuo BrainTex. Le tue scelte finiscono nel riepilogo, se decidi di mandarcelo.',
     configEyebrow: 'La tua linea',
     configTitle: 'Dalla simulazione alla tua azienda.',
     configLead: 'Scegli le fasi e le postazioni che hai: vedi dove lavora BrainTex e cosa ricevi in ognuna.',
@@ -69,9 +74,13 @@ const t = {
     jumpLabel: 'On this page',
     jumps: [
       ['configura', 'Configure your line'],
+      ['funzioni', 'Choose the features'],
       ['calcolatore', 'Do the maths'],
       ['riepilogo', 'Your summary'],
     ],
+    featuresEyebrow: 'The features',
+    featuresTitle: 'What do you really need?',
+    featuresLead: 'Choose the features you would like in your BrainTex. Your choices go into the summary, if you decide to send it to us.',
     configEyebrow: 'Your line',
     configTitle: 'From the simulation to your company.',
     configLead: 'Choose the stages and stations you have: see where BrainTex works and what you get at each one.',
@@ -165,6 +174,17 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
         <p class="lead">{t.configLead}</p>
       </div>
       <LineConfigurator lang={lang} />
+    </div>
+  </section>
+
+  <section class="section section--surface" id="funzioni">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.featuresEyebrow}</p>
+        <h2>{t.featuresTitle}</h2>
+        <p class="lead">{t.featuresLead}</p>
+      </div>
+      <FeaturePicker lang={lang} />
     </div>
   </section>
 

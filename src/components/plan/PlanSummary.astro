@@ -161,7 +161,7 @@ const texts = JSON.stringify({ date: t.date, intro: t.intro, disclaimer: t.discl
     root.querySelector<HTMLElement>('[data-summary-date]')!.textContent = `${T.date} ${today}`;
 
     const render = (s: PlanState) => {
-      const sections = [s.config, s.inputs, s.results].filter((x) => x && x.lines.length) as NonNullable<PlanState['config']>[];
+      const sections = [s.config, s.features, s.inputs, s.results].filter((x) => x && x.lines.length) as NonNullable<PlanState['config']>[];
       emptyEl.hidden = sections.length > 0;
       sectionsEl.replaceChildren(
         ...sections.map((sec) => {
