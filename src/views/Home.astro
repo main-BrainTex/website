@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import InspectionScene from '../components/InspectionScene.astro';
 import FabricScanner from '../components/FabricScanner.astro';
 import CtaBand from '../components/CtaBand.astro';
-import HomeStory from '../components/HomeStory.astro';
 import RoleTours from '../components/RoleTours.astro';
 import { IS_FULL_EDITION, SITE } from '../config';
 import { canonical, href, isPublished, type Lang } from '../i18n';
@@ -103,26 +102,6 @@ const t = {
     infoReport: 'Guarda un report di esempio',
     infoDash: 'E il cruscotto',
     infoDemo: 'Chiedi di vederlo da vicino',
-    benefitsEyebrow: 'I vantaggi',
-    benefitsTitle: 'Un controllo completo, costante, misurabile.',
-    benefits: [
-      {
-        title: 'Integrabilità',
-        text: 'Un unico sistema per tutta la filiera produttiva: macchine interconnesse per un controllo completo e costante.',
-      },
-      {
-        title: 'Efficienza',
-        text: 'L’ispezione automatica sostituisce campionamenti costosi o controlli esterni: risultati più rapidi e precisi, con meno risorse.',
-      },
-      {
-        title: 'Tracciabilità',
-        text: 'Visibilità completa su ogni fase produttiva, con dati precisi e aggiornati per rispondere a richieste e contestazioni.',
-      },
-      {
-        title: 'Proattività',
-        text: 'Intervieni presto: fermi i difetti prima che si propaghino e previeni i malfunzionamenti.',
-      },
-    ],
     claim: 'Il difetto diventa valore.',
     claimLink: 'Scopri l’impatto ambientale',
     claimText:
@@ -222,26 +201,6 @@ const t = {
     infoReport: 'See a sample report',
     infoDash: 'And the dashboard',
     infoDemo: 'Ask for a closer look',
-    benefitsEyebrow: 'Benefits',
-    benefitsTitle: 'Complete, constant, measurable control.',
-    benefits: [
-      {
-        title: 'Integration',
-        text: 'One system for the whole production chain: connected machines for complete, constant control.',
-      },
-      {
-        title: 'Efficiency',
-        text: 'Automated inspection replaces costly sampling or outsourced checks: faster, more accurate results with fewer resources.',
-      },
-      {
-        title: 'Traceability',
-        text: 'Full visibility on every production stage, with precise, up-to-date data to answer requests and disputes.',
-      },
-      {
-        title: 'Proactivity',
-        text: 'Act early: stop defects before they spread and prevent malfunctions.',
-      },
-    ],
     claim: 'Defects become value.',
     claimLink: 'See the environmental impact',
     claimText:
@@ -414,8 +373,6 @@ const jsonLd = {
     </div>
   </section>
 
-  {IS_FULL_EDITION && <HomeStory lang={lang} />}
-
   <section class="section" id="informazioni">
     <div class="wrap split">
       <div data-reveal>
@@ -439,30 +396,6 @@ const jsonLd = {
       </div>
     </div>
   </section>
-
-  {
-    IS_FULL_EDITION && (
-  <section class="section section--raised">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.benefitsEyebrow}</p>
-        <h2>{t.benefitsTitle}</h2>
-      </div>
-      <ul class="grid grid--4 plain">
-        {
-          t.benefits.map((b, i) => (
-            <li class="card" data-reveal={String(i + 1)}>
-              <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{b.title}</h3>
-              <p>{b.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-    )
-  }
 
   <section class="section claim">
     <div class="wrap" data-reveal>

@@ -1,7 +1,6 @@
 ---
 // Racconto a scorrimento della home: quattro eventi lungo la filiera, ciascuno con il finale
 // "senza" e "con BrainTex". Esempio illustrativo, nessun dato reale. Solo CSS/SVG e poco JS.
-import { IS_FULL_EDITION } from '../config';
 import { href, type Lang } from '../i18n';
 
 interface Props {
@@ -15,8 +14,6 @@ const t = {
     title: 'Lo stesso difetto, due finali diversi.',
     lead: 'Senza controllo, un difetto viaggia verso valle e costa di più a ogni fase. Scorri la giornata e confronta.',
     note: 'Esempio illustrativo: eventi e conseguenze sono semplificati.',
-    enter: 'Apri il simulatore',
-    demo: 'Esplora la simulazione completa',
     ask: 'Chiedi di vederlo da vicino',
     modeLabel: 'Mostra il finale',
     without: 'Senza BrainTex',
@@ -81,8 +78,6 @@ const t = {
     title: 'The same defect, two different endings.',
     lead: 'Without inspection, a defect travels downstream and costs more at every stage. Scroll through the day and compare.',
     note: 'Illustrative example: events and consequences are simplified.',
-    enter: 'Open the simulator',
-    demo: 'Explore the full simulation',
     ask: 'Ask for a closer look',
     modeLabel: 'Show the ending',
     without: 'Without BrainTex',
@@ -202,16 +197,7 @@ const t = {
     </div>
 
     <div class="actions story__actions">
-      {
-        IS_FULL_EDITION ? (
-          <>
-            <a class="btn" href={href('simulator', lang)}>{t.enter}</a>
-            <a class="btn btn--ghost" href={`${href('simulator', lang)}#demo`}>{t.demo}</a>
-          </>
-        ) : (
-          <a class="btn" href={`${href('contact', lang)}?chi=cliente&tema=demo`}>{t.ask}</a>
-        )
-      }
+      <a class="btn" href={`${href('contact', lang)}?chi=cliente&tema=demo`}>{t.ask}</a>
     </div>
   </div>
 </section>
