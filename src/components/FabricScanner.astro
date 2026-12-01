@@ -2,20 +2,14 @@
 // Illustrazione interattiva: la pezza avanza (da sola e con lo scroll) sotto una linea di scansione.
 // Il sistema conta tutti i difetti; per ogni classe si sceglie se filtrarla, mostrarla sul tablet o farla allarmare.
 // Simulazione illustrativa con dati inventati: nessun dato reale.
-// Versione pubblica (e home della completa, rich={false}): solo le due viste e il tablet.
-// Classi, regole di allarme e scheda della pezza ci sono solo nella versione completa (pagina Prova BrainTex).
+// Versione pubblica: solo le due viste e il tablet; classi, regole di allarme e scheda della pezza sono riservate.
 import { IS_FULL_EDITION } from '../config';
 import type { Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
-  /** Versione completa con regole per classe, allarmi e scheda della pezza (ignorato nella versione pubblica). */
-  rich?: boolean;
-  /** Pannello delle regole già aperto. */
-  open?: boolean;
 }
-const { lang, rich: richProp = true, open = false } = Astro.props;
-const rich = IS_FULL_EDITION && richProp;
+const { lang } = Astro.props;
 
 const KINDS = ['stain', 'pull', 'knot', 'weft', 'hole'] as const;
 // Impostazione iniziale di ogni classe: i nodini sono contati ma non disturbano l'operatore.
@@ -102,10 +96,10 @@ const slots = [
   { x: 54, y: 90 },
 ];
 
-const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich && { alarm: t.alarm }) });
+const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(IS_FULL_EDITION && { alarm: t.alarm }) });
 ---
 
-<figure class="scanner" aria-label={t.label} data-scanner data-rich={rich ? '' : undefined} data-lang={lang} data-texts={texts}>
+<figure class="scanner" aria-label={t.label} data-scanner data-lang={lang} data-texts={texts}>
   <div class="scanner__window">
     <div class="scanner__fabric" data-fabric></div>
     {
@@ -130,7 +124,7 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich &&
 
     <div class="tablet" data-tablet>
       <p class="tablet__title">{t.tablet}</p>
-      {rich && <p class="tablet__alarm" data-alarm role="status" aria-live="polite"></p>}
+      {IS_FULL_EDITION && <p class="tablet__alarm" data-alarm role="status" aria-live="polite"></p>}
       <ol class="tablet__list" data-tablet-list>
         <li class="tablet__empty">{t.tabletEmpty}</li>
       </ol>
@@ -141,7 +135,7 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich &&
     <span><strong data-meters>0,0</strong> <small>{t.meters}</small></span>
     <span><strong data-total>0</strong> <small>{t.total}</small></span>
     {
-      rich && (
+      IS_FULL_EDITION && (
         <>
           <span><strong data-filtered>0</strong> <small>{t.filtered}</small></span>
           <span><strong data-alarms>0</strong> <small>{t.alarms}</small></span>
@@ -151,9 +145,9 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich &&
   </figcaption>
 
   {
-    rich && (
+    IS_FULL_EDITION && (
       <>
-  <details class="panel" open={open}>
+  <details class="panel">
     <summary>{t.classesTitle}</summary>
     <div class="panel__body">
       <p>{t.classesText}</p>
@@ -727,8 +721,6 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich &&
     const totalEl = out('total');
     const filteredEl = out('filtered');
     const alarmsEl = out('alarms');
-    // Regole, allarmi e contatori riservati: tolti in build dalla versione pubblica, spenti a runtime nella variante ridotta.
-    const rich = __FULL_EDITION__ && root.hasAttribute('data-rich');
     const texts = JSON.parse(root.dataset.texts ?? '{}') as {
       kinds: Record<Kind, string>;
       alarm?: string;
@@ -779,7 +771,7 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich &&
         ...(shown.length
           ? shown.map((row) => {
               const li = document.createElement('li');
-              if (__FULL_EDITION__ && rich && row.alarm) li.className = 'is-alarm';
+              if (__FULL_EDITION__ && row.alarm) li.className = 'is-alarm';
               li.textContent = row.text;
               return li;
             })
@@ -796,7 +788,7 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich &&
       while (history.length && history[0].at < at - RULE_METRES) history.shift();
 
       let alarm = false;
-      if (__FULL_EDITION__ && rich) {
+      if (__FULL_EDITION__) {
         const mode = modeOf(d.kind);
         if (mode === 'filter') {
           filtered += 1;
@@ -807,7 +799,7 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich &&
         alarm = mode === 'alarm' && repeated;
       }
       d.el.classList.add('is-found');
-      if (__FULL_EDITION__ && rich && alarm) {
+      if (__FULL_EDITION__ && alarm) {
         d.el.classList.add('is-alarm');
         if (performance.now() > alarmUntil) alarms += 1;
         alarmUntil = performance.now() + ALARM_SECONDS * 1000;
@@ -837,14 +829,14 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(rich &&
         d.wasBelow = below;
         d.el.style.transform = `translateY(${y}px)`;
       }
-      if (__FULL_EDITION__ && rich && alarmUntil && performance.now() > alarmUntil) {
+      if (__FULL_EDITION__ && alarmUntil && performance.now() > alarmUntil) {
         alarmUntil = 0;
         alarmEl!.textContent = '';
         tablet.classList.remove('is-alarm');
       }
       metersEl.textContent = fmt(offset / PX_PER_METRE);
       totalEl.textContent = String(total);
-      if (__FULL_EDITION__ && rich) {
+      if (__FULL_EDITION__) {
         filteredEl.textContent = String(filtered);
         alarmsEl.textContent = String(alarms);
       }
