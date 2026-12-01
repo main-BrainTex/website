@@ -1,21 +1,18 @@
 ---
-// Tablet dell'operatore nella pagina Prova BrainTex (solo versione completa): il visitatore conferma, corregge la
-// gravità o scarta segnalazioni di esempio, aggiunge un commento e vede BrainTex che impara dalle sue scelte.
-// Rispetta le regole impostate nello scanner (classi filtrate o in allarme) e passa le scelte al report della pezza.
-// Schemi disegnati, dati inventati.
-import { SEVERITY_NAMES, type Severity } from '../../data/samples';
-import { withBase, type Lang } from '../../i18n';
+// Prova del tablet dell'operatore (solo versione completa): il visitatore conferma o scarta segnalazioni
+// di esempio, corregge la gravità e vede BrainTex che impara dalle sue scelte. Schemi disegnati, dati inventati.
+import { SEVERITY_NAMES, type Severity } from '../data/samples';
+import { withBase, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 
-// kind = classe corrispondente nello scanner (per applicare le regole filtra / mostra / allarma).
-type Item = { sketch: string; group: string; kind?: string; name: Record<Lang, string>; sev: Severity; at: number; hint?: Record<Lang, string> };
+type Item = { sketch: string; group: string; name: Record<Lang, string>; sev: Severity; at: number; hint?: Record<Lang, string> };
 
 const ITEMS: Item[] = [
-  { sketch: 'difetto-buco', group: 'buco', kind: 'hole', name: { it: 'Buco', en: 'Hole' }, sev: 'major', at: 3.2 },
+  { sketch: 'difetto-buco', group: 'buco', name: { it: 'Buco', en: 'Hole' }, sev: 'major', at: 3.2 },
   {
     sketch: 'esempio-disegno-righe',
     group: 'righe',
@@ -24,12 +21,12 @@ const ITEMS: Item[] = [
     at: 7.8,
     hint: { it: 'Guarda bene: le righe si ripetono a passo regolare.', en: 'Look closely: the stripes repeat at a regular pitch.' },
   },
-  { sketch: 'difetto-nodo', group: 'nodo', kind: 'knot', name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', at: 12.5 },
+  { sketch: 'difetto-nodo', group: 'nodo', name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', at: 12.5 },
   { sketch: 'esempio-disegno-righe', group: 'righe', name: { it: 'Barratura', en: 'Barré' }, sev: 'medium', at: 18.1 },
-  { sketch: 'difetto-macchia', group: 'macchia', kind: 'stain', name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', at: 24.6 },
-  { sketch: 'difetto-nodo', group: 'nodo', kind: 'knot', name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', at: 31.0 },
-  { sketch: 'difetto-macchia', group: 'macchia', kind: 'stain', name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', at: 37.4 },
-  { sketch: 'difetto-trama-mancante', group: 'trama', kind: 'weft', name: { it: 'Trama mancante', en: 'Missing weft' }, sev: 'continuous', at: 44.9 },
+  { sketch: 'difetto-macchia', group: 'macchia', name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', at: 24.6 },
+  { sketch: 'difetto-nodo', group: 'nodo', name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', at: 31.0 },
+  { sketch: 'difetto-macchia', group: 'macchia', name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', at: 37.4 },
+  { sketch: 'difetto-trama-mancante', group: 'trama', name: { it: 'Trama mancante', en: 'Missing weft' }, sev: 'continuous', at: 44.9 },
 ];
 const SEVS = Object.keys(SEVERITY_NAMES) as Severity[];
 
@@ -40,8 +37,6 @@ const t = {
     at: 'a {m} m',
     proposal: 'BrainTex propone',
     severity: 'Gravità',
-    comment: 'Commento (facoltativo)',
-    commentPlaceholder: 'Es. da rammendare, avvisare la tessitura',
     confirm: 'Confermo',
     reject: 'Non è un difetto',
     alt: 'Schema del tratto di tessuto segnalato',
@@ -57,12 +52,9 @@ const t = {
     logReject: '{m} m · {name}: scartato',
     logAutoReject: '{m} m · {name}: non segnalato, come hai insegnato',
     logAutoSev: '{m} m · {name}: gravità {sev}, come hai insegnato',
-    logFiltered: '{m} m · {name}: contato ma non mostrato, come da tue regole',
-    logAlarm: 'Allarme: {name}, come da tue regole.',
     machine: 'Difetto continuo: BrainTex avvisa anche la macchina.',
-    done: 'Rotolo finito.',
-    doneText: 'Il report di questa pezza è pronto, costruito dalle tue scelte.',
-    toReport: 'Vai al report della pezza',
+    done: 'Rotolo di prova finito.',
+    doneText: 'Nel reparto succede lo stesso, ogni giorno: le scelte di chi controlla insegnano a BrainTex il tuo tessuto e il tuo capitolato, e il sapere resta in azienda.',
     restart: 'Ricomincia',
     note: 'Esempio illustrativo con schemi disegnati e dati inventati.',
   },
@@ -72,8 +64,6 @@ const t = {
     at: 'at {m} m',
     proposal: 'BrainTex suggests',
     severity: 'Severity',
-    comment: 'Comment (optional)',
-    commentPlaceholder: 'E.g. to mend, tell the weaving room',
     confirm: 'Confirm',
     reject: 'Not a defect',
     alt: 'Sketch of the flagged stretch of fabric',
@@ -89,19 +79,16 @@ const t = {
     logReject: '{m} m · {name}: dismissed',
     logAutoReject: '{m} m · {name}: not flagged, as you taught it',
     logAutoSev: '{m} m · {name}: severity {sev}, as you taught it',
-    logFiltered: '{m} m · {name}: counted but not shown, as your rules say',
-    logAlarm: 'Alarm: {name}, as your rules say.',
     machine: 'Continuous defect: BrainTex alerts the machine too.',
-    done: 'Roll finished.',
-    doneText: 'The report for this piece is ready, built from your choices.',
-    toReport: 'Go to the piece report',
+    done: 'Sample roll finished.',
+    doneText: 'The same happens in the department, every day: the choices of the inspectors teach BrainTex your fabric and your specification, and the know-how stays in the company.',
     restart: 'Start again',
     note: 'Illustrative example with drawn sketches and invented data.',
   },
 }[lang];
 
 const data = JSON.stringify({
-  items: ITEMS.map((i) => ({ ...i, name: i.name[lang], hint: i.hint?.[lang] ?? '', kind: i.kind ?? '', src: withBase(`/schemi/${i.sketch}.svg`) })),
+  items: ITEMS.map((i) => ({ ...i, name: i.name[lang], hint: i.hint?.[lang] ?? '', src: withBase(`/schemi/${i.sketch}.svg`) })),
   sevs: Object.fromEntries(SEVS.map((s) => [s, SEVERITY_NAMES[s][lang]])),
   t: {
     at: t.at,
@@ -111,8 +98,6 @@ const data = JSON.stringify({
     logReject: t.logReject,
     logAutoReject: t.logAutoReject,
     logAutoSev: t.logAutoSev,
-    logFiltered: t.logFiltered,
-    logAlarm: t.logAlarm,
     machine: t.machine,
     locale: lang === 'it' ? 'it-IT' : 'en-GB',
   },
@@ -145,10 +130,6 @@ const first = ITEMS[0];
             ))
           }
         </fieldset>
-        <label class="trial__comment">
-          <span>{t.comment}</span>
-          <input type="text" maxlength="120" placeholder={t.commentPlaceholder} data-trial-comment />
-        </label>
         <div class="trial__actions">
           <button type="button" class="btn" data-trial-confirm>{t.confirm}</button>
           <button type="button" class="btn btn--ghost" data-trial-reject>{t.reject}</button>
@@ -158,10 +139,7 @@ const first = ITEMS[0];
     <div class="trial__done" data-trial-done hidden>
       <p class="trial__done-title">{t.done}</p>
       <p>{t.doneText}</p>
-      <div class="trial__actions">
-        <a class="btn" href="#report-pezza">{t.toReport}</a>
-        <button type="button" class="btn btn--ghost" data-trial-restart>{t.restart}</button>
-      </div>
+      <button type="button" class="btn btn--ghost" data-trial-restart>{t.restart}</button>
     </div>
     <p class="trial__log-title">{t.log}</p>
     <ol class="plain trial__log" data-trial-log aria-live="polite"></ol>
@@ -261,7 +239,7 @@ const first = ITEMS[0];
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin: 0.75rem 0;
+    margin: 0.75rem 0 1rem;
     padding: 0;
     border: 0;
   }
@@ -299,34 +277,6 @@ const first = ITEMS[0];
   }
 
   .trial__sev input:focus-visible + span {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .trial__comment {
-    display: grid;
-    gap: 0.3rem;
-    margin-bottom: 1rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  .trial__comment input {
-    min-height: 2.5rem;
-    padding: 0.4rem 0.7rem;
-    border: 1px solid rgb(169 196 214 / 0.45);
-    border-radius: var(--radius-sm);
-    background: var(--bg);
-    color: var(--text);
-    font: inherit;
-    font-weight: 400;
-  }
-
-  .trial__comment input::placeholder {
-    color: var(--text-muted);
-  }
-
-  .trial__comment input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -414,36 +364,23 @@ const first = ITEMS[0];
 </style>
 
 <script>
-  import type { Severity } from '../../data/samples';
-  import { demo, type Decision } from '../../lib/demo-state';
-
-  type Item = { sketch: string; group: string; kind: string; name: string; sev: Severity; at: number; hint: string; src: string };
+  type Item = { sketch: string; group: string; name: string; sev: string; at: number; hint: string; src: string };
 
   const root = document.querySelector<HTMLElement>('[data-trial]');
   if (root) {
     const D = JSON.parse(root.dataset.trial ?? '{}') as {
       items: Item[];
-      sevs: Record<Severity, string>;
+      sevs: Record<string, string>;
       t: Record<string, string>;
     };
     const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const fmt = (n: number) => n.toLocaleString(D.t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
-    const sevName = (s: Severity) => D.sevs[s].toLowerCase();
-    const comment = q<HTMLInputElement>('[data-trial-comment]');
-    // Regola impostata nello scanner della stessa pagina per questa classe (se c'è).
-    const ruleOf = (kind: string) =>
-      (kind && document.querySelector<HTMLInputElement>(`[data-scanner] input[data-kind="${kind}"]:checked`)?.value) || 'show';
 
     let index = 0;
     let rejected = new Set<string>();
-    let learnedSev = new Map<string, Severity>();
-    let decisions: Decision[] = [];
-    let currentLearned = false;
+    let learnedSev = new Map<string, string>();
     const counts = { confirmed: 0, rejected: 0, auto: 0 };
-
-    const publish = (done = false) =>
-      demo.set({ decisions: [...decisions], rejected: [...rejected], learnedSev: Object.fromEntries(learnedSev), done });
 
     const log = (text: string, cls = '') => {
       const li = document.createElement('li');
@@ -454,41 +391,29 @@ const first = ITEMS[0];
       while (list.children.length > 6) list.lastElementChild!.remove();
     };
     const rules = () => {
-      const nameOf = (g: string) => D.items.find((i) => i.group === g)!.name;
       const items = [
-        ...[...rejected].map((g) => fill(D.t.ruleReject, { name: nameOf(g) })),
-        ...[...learnedSev].map(([g, s]) => fill(D.t.ruleSev, { name: nameOf(g), sev: sevName(s) })),
+        ...[...rejected].map((g) => fill(D.t.ruleReject, { name: D.items.find((i) => i.group === g)!.name })),
+        ...[...learnedSev].map(([g, s]) => fill(D.t.ruleSev, { name: D.items.find((i) => i.group === g)!.name, sev: D.sevs[s].toLowerCase() })),
       ];
       q('[data-trial-rules]').replaceChildren(...items.map((x) => Object.assign(document.createElement('li'), { textContent: x })));
       q('[data-trial-empty]').hidden = items.length > 0;
       for (const [k, v] of Object.entries(counts)) q(`[data-trial-count="${k}"]`).textContent = String(v);
     };
-    const record = (it: Item, sev: Severity, outcome: Decision['outcome'], extra: Partial<Decision> = {}) =>
-      decisions.push({ at: it.at, group: it.group, name: it.name, sev, outcome, comment: '', learned: false, alarm: false, ...extra });
 
-    // Mostra la prossima segnalazione; quelle filtrate dalle regole o già "imparate" le gestisce da solo.
+    // Mostra la prossima segnalazione; quelle già "imparate" le gestisce da solo.
     const next = () => {
       while (index < D.items.length) {
         const it = D.items[index];
-        if (ruleOf(it.kind) === 'filter') {
-          counts.auto += 1;
-          record(it, it.sev, 'filtered');
-          log(fill(D.t.logFiltered, { m: fmt(it.at), name: it.name }), 'is-auto');
-          index += 1;
-          continue;
-        }
         if (rejected.has(it.group)) {
           counts.auto += 1;
-          record(it, it.sev, 'auto-rejected');
           log(fill(D.t.logAutoReject, { m: fmt(it.at), name: it.name }), 'is-auto');
           index += 1;
           continue;
         }
-        currentLearned = learnedSev.has(it.group);
         const sev = learnedSev.get(it.group) ?? it.sev;
-        if (currentLearned) {
+        if (learnedSev.has(it.group)) {
           counts.auto += 1;
-          log(fill(D.t.logAutoSev, { m: fmt(it.at), name: it.name, sev: sevName(sev) }), 'is-auto');
+          log(fill(D.t.logAutoSev, { m: fmt(it.at), name: it.name, sev: D.sevs[sev].toLowerCase() }), 'is-auto');
         }
         q<HTMLImageElement>('[data-trial-img]').src = it.src;
         q('[data-trial-at]').textContent = fill(D.t.at, { m: fmt(it.at) });
@@ -496,36 +421,28 @@ const first = ITEMS[0];
         q('[data-trial-hint]').textContent = it.hint;
         q('[data-trial-hint]').hidden = !it.hint;
         root.querySelectorAll<HTMLInputElement>('input[name="trial-sev"]').forEach((r) => (r.checked = r.value === sev));
-        comment.value = '';
         q('[data-trial-card]').hidden = false;
         q('[data-trial-done]').hidden = true;
         rules();
-        publish();
         return;
       }
       q('[data-trial-card]').hidden = true;
       q('[data-trial-done]').hidden = false;
       rules();
-      publish(true);
     };
 
     const choose = (confirm: boolean) => {
       const it = D.items[index];
       if (!it) return;
-      const sev = (root.querySelector<HTMLInputElement>('input[name="trial-sev"]:checked')?.value ?? it.sev) as Severity;
-      const note = comment.value.trim();
+      const sev = root.querySelector<HTMLInputElement>('input[name="trial-sev"]:checked')?.value ?? it.sev;
       if (confirm) {
         counts.confirmed += 1;
-        const alarm = ruleOf(it.kind) === 'alarm';
         if (sev !== it.sev) learnedSev.set(it.group, sev);
-        record(it, sev, 'confirmed', { comment: note, learned: currentLearned && sev === learnedSev.get(it.group), alarm });
-        log(fill(D.t.logConfirm, { m: fmt(it.at), name: it.name, sev: sevName(sev) }));
-        if (alarm) log(fill(D.t.logAlarm, { name: it.name }), 'is-machine');
+        log(fill(D.t.logConfirm, { m: fmt(it.at), name: it.name, sev: D.sevs[sev].toLowerCase() }));
         if (sev === 'continuous') log(D.t.machine, 'is-machine');
       } else {
         counts.rejected += 1;
         rejected.add(it.group);
-        record(it, it.sev, 'rejected', { comment: note });
         log(fill(D.t.logReject, { m: fmt(it.at), name: it.name }));
       }
       index += 1;
@@ -538,7 +455,6 @@ const first = ITEMS[0];
       index = 0;
       rejected = new Set();
       learnedSev = new Map();
-      decisions = [];
       Object.assign(counts, { confirmed: 0, rejected: 0, auto: 0 });
       q('[data-trial-log]').replaceChildren();
       next();

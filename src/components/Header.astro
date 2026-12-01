@@ -10,7 +10,7 @@ const { lang, routeKey } = Astro.props;
 const t = UI[lang];
 const other = LANGS.find((l) => l !== lang)!;
 const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
-  { key: 'solution', items: ['product', 'trial', 'simulator', 'benefits', 'sustainability'] },
+  { key: 'solution', items: ['product', 'simulator', 'benefits', 'sustainability'] },
   { key: 'collab', items: ['partners', 'investors', 'careers'] },
   { key: 'company', items: ['about', 'press'] },
   { key: 'resources', items: ['glossary', 'faq'] },

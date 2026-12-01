@@ -7,7 +7,6 @@ export const LANGS: Lang[] = ['it', 'en'];
 export const ROUTES = {
   home: { it: '/', en: '/en' },
   product: { it: '/prodotto', en: '/en/product' },
-  trial: { it: '/prova', en: '/en/try' },
   simulator: { it: '/simulatore', en: '/en/simulator' },
   benefits: { it: '/benefici', en: '/en/benefits' },
   about: { it: '/chi-siamo', en: '/en/about' },
@@ -26,7 +25,7 @@ export const ROUTES = {
 export type RouteKey = keyof typeof ROUTES;
 
 /** Pagine solo nella versione completa (area riservata): nella versione pubblica non vengono generate. */
-export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['trial', 'simulator'];
+export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator'];
 
 /** true se la pagina esiste nell'edizione che si sta compilando. */
 export const isPublished = (key: RouteKey) => IS_FULL_EDITION || !FULL_ONLY_ROUTES.includes(key);
@@ -61,7 +60,6 @@ export const UI = {
     langSwitchLabel: 'Read in English',
     nav: {
       product: 'Prodotto',
-      trial: 'Prova BrainTex',
       simulator: 'Simulatore',
       benefits: 'Benefici',
       about: 'Chi siamo',
@@ -101,7 +99,6 @@ export const UI = {
     langSwitchLabel: 'Leggi in italiano',
     nav: {
       product: 'Product',
-      trial: 'Try BrainTex',
       simulator: 'Simulator',
       benefits: 'Benefits',
       about: 'About us',
