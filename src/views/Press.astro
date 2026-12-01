@@ -12,59 +12,86 @@ interface Props {
 }
 const { lang } = Astro.props;
 
-// Articoli approvati. Titoli riassunti dall'argomento di ciascun articolo; da verificare con le testate.
-// Non inserire l'articolo di Industria Italiana sul Premio MICS.
-const articles = [
+// Articoli approvati, raggruppati per riconoscimento (decisione 01/12/2026). Titoli riassunti dall'argomento di ciascun
+// articolo; da verificare con le testate. Non inserire l'articolo di Industria Italiana sul Premio MICS.
+type Article = { source: string; topic: { it: string; en: string }; url: string };
+const groups: { title: { it: string; en: string }; date?: string; articles: Article[] }[] = [
   {
-    source: 'Cliclavoro – Ministero del Lavoro',
-    topic: { it: 'Intervista: l’intelligenza artificiale al servizio del controllo qualità', en: 'Interview: artificial intelligence for quality control' },
+    title: { it: 'Intervista per il Ministero del Lavoro', en: 'Interview for the Italian Ministry of Labour' },
     date: '2026-11-05',
-    url: 'https://cliclavoro.gov.it/news/trend-interviste/braintex-lintelligenza-artificiale-al-servizio-del-controllo-qualita',
+    articles: [
+      {
+        source: 'Cliclavoro – Ministero del Lavoro',
+        topic: { it: 'L’intelligenza artificiale al servizio del controllo qualità', en: 'Artificial intelligence for quality control' },
+        url: 'https://cliclavoro.gov.it/news/trend-interviste/braintex-lintelligenza-artificiale-al-servizio-del-controllo-qualita',
+      },
+    ],
   },
   {
-    source: 'Forbes Italia',
-    topic: { it: 'Classifica Forbes Under 30 2026', en: 'Forbes Under 30 2026 list' },
-    url: 'https://forbes.it/classifiche-forbes/under-30/under-30-2026/',
+    title: { it: 'Forbes Under 30 2026', en: 'Forbes Under 30 2026' },
+    articles: [
+      { source: 'Forbes Italia', topic: { it: 'La classifica', en: 'The list' }, url: 'https://forbes.it/classifiche-forbes/under-30/under-30-2026/' },
+      {
+        source: 'I3P',
+        topic: { it: 'Le startup I3P selezionate', en: 'The I3P startups selected' },
+        url: 'https://www.i3p.it/news/tredici-startupper-i3p-frontiere-tecnologia-selezionati-forbes-under-30-2026',
+      },
+      {
+        source: 'Torino Cronaca',
+        topic: { it: 'I torinesi in classifica', en: 'Turin’s entries' },
+        url: 'https://www.torinocronaca.it/news/ultime-notizie/646104/dallo-spazio-alle-corsie-degli-ospedali-chi-sono-i-torinesi-nella-forbes-under-30-2026.html',
+      },
+    ],
   },
   {
-    source: 'I3P',
-    topic: { it: 'Le startup I3P selezionate da Forbes Under 30 2026', en: 'I3P startups selected by Forbes Under 30 2026' },
-    url: 'https://www.i3p.it/news/tredici-startupper-i3p-frontiere-tecnologia-selezionati-forbes-under-30-2026',
+    title: { it: 'Premio MICS Futuro Made in Italy', en: 'MICS Award Futuro Made in Italy' },
+    articles: [
+      {
+        source: 'StartupNews Italia',
+        topic: { it: 'I 10 vincitori', en: 'The 10 winners' },
+        url: 'https://www.startupnewsitalia.it/premio-mics-futuro-made-in-italy-i-10-vincitori-della-call-4-circular-startup/',
+      },
+      {
+        source: 'Il Denaro',
+        topic: { it: 'I progetti finalisti presentati a Napoli', en: 'Finalist projects presented in Naples' },
+        url: 'https://www.ildenaro.it/premio-mics-futuro-made-in-italy-presentati-a-napoli-i-progetti-finalisti/',
+      },
+    ],
   },
   {
-    source: 'Torino Cronaca',
-    topic: { it: 'I torinesi nella Forbes Under 30 2026', en: 'Turin’s entries in Forbes Under 30 2026' },
-    url: 'https://www.torinocronaca.it/news/ultime-notizie/646104/dallo-spazio-alle-corsie-degli-ospedali-chi-sono-i-torinesi-nella-forbes-under-30-2026.html',
+    title: { it: 'Start Cup Piemonte Valle d’Aosta e Premio Nazionale per l’Innovazione 2025', en: 'Start Cup Piemonte Valle d’Aosta and National Innovation Award 2025' },
+    articles: [
+      {
+        source: 'Regione Piemonte',
+        topic: { it: 'Start Cup: i finalisti premiati', en: 'Start Cup: finalists awarded' },
+        url: 'https://www.regione.piemonte.it/web/temi/fondi-progetti-europei/fondo-sociale-europeo-fse/start-cup-piemonte-valle-daosta-2025-premiati-finalisti',
+      },
+      {
+        source: 'I3P',
+        topic: { it: 'PNI: quattro startup I3P tra le migliori', en: 'PNI: four I3P startups among the best' },
+        url: 'https://www.i3p.it/en/news/four-i3p-startups-selected-among-best-young-companies-national-innovation-award-pni-2025',
+      },
+    ],
   },
   {
-    source: 'StartupNews Italia',
-    topic: { it: 'Premio MICS Futuro Made in Italy: i 10 vincitori', en: 'MICS Award Futuro Made in Italy: the 10 winners' },
-    url: 'https://www.startupnewsitalia.it/premio-mics-futuro-made-in-italy-i-10-vincitori-della-call-4-circular-startup/',
+    title: { it: 'Start Up Now 2025', en: 'Start Up Now 2025' },
+    articles: [
+      {
+        source: 'Fondazione Novara Sviluppo',
+        topic: { it: 'BrainTex vince Start Up Now', en: 'BrainTex wins Start Up Now' },
+        url: 'https://www.novarasviluppo.it/braintex-vince-startupnow-2025/',
+      },
+    ],
   },
   {
-    source: 'Il Denaro',
-    topic: { it: 'Premio MICS: i progetti finalisti presentati a Napoli', en: 'MICS Award: finalist projects presented in Naples' },
-    url: 'https://www.ildenaro.it/premio-mics-futuro-made-in-italy-presentati-a-napoli-i-progetti-finalisti/',
-  },
-  {
-    source: 'Fondazione Novara Sviluppo',
-    topic: { it: 'BrainTex vince Start Up Now 2025', en: 'BrainTex wins Start Up Now 2025' },
-    url: 'https://www.novarasviluppo.it/braintex-vince-startupnow-2025/',
-  },
-  {
-    source: 'I3P',
-    topic: { it: 'Quattro startup I3P tra le migliori del Premio Nazionale per l’Innovazione 2025', en: 'Four I3P startups among the best at the National Innovation Award 2025' },
-    url: 'https://www.i3p.it/en/news/four-i3p-startups-selected-among-best-young-companies-national-innovation-award-pni-2025',
-  },
-  {
-    source: 'Regione Piemonte',
-    topic: { it: 'Start Cup Piemonte Valle d’Aosta 2025: i finalisti premiati', en: 'Start Cup Piemonte Valle d’Aosta 2025: finalists awarded' },
-    url: 'https://www.regione.piemonte.it/web/temi/fondi-progetti-europei/fondo-sociale-europeo-fse/start-cup-piemonte-valle-daosta-2025-premiati-finalisti',
-  },
-  {
-    source: 'Notizia Oggi',
-    topic: { it: 'L’intelligenza artificiale nel tessile: Romagnano premia due giovani imprenditori', en: 'AI in textiles: Romagnano honours two young entrepreneurs' },
-    url: 'https://notiziaoggi.it/novarese/lintelligenza-artificiale-nel-tessile-romagnano-premia-due-giovani-imprenditori/',
+    title: { it: 'Il premio di Romagnano Sesia', en: 'The Romagnano Sesia award' },
+    articles: [
+      {
+        source: 'Notizia Oggi',
+        topic: { it: 'L’intelligenza artificiale nel tessile: Romagnano premia due giovani imprenditori', en: 'AI in textiles: Romagnano honours two young entrepreneurs' },
+        url: 'https://notiziaoggi.it/novarese/lintelligenza-artificiale-nel-tessile-romagnano-premia-due-giovani-imprenditori/',
+      },
+    ],
   },
 ];
 
@@ -76,7 +103,6 @@ const t = {
     eyebrow: 'Stampa',
     h1: 'Parlano di noi.',
     lead: 'Interviste, articoli e premi che raccontano BrainTex. Sei un giornalista? Scrivici dal modulo di contatto scegliendo “Stampa”.',
-    read: 'Leggi l’articolo',
     momentsEyebrow: 'Dal vivo',
     momentsTitle: 'Al Premio Nazionale per l’Innovazione 2025.',
     moments: [
@@ -104,7 +130,6 @@ const t = {
     eyebrow: 'Press',
     h1: 'In the press.',
     lead: 'Interviews, articles and awards about BrainTex (mostly in Italian). Are you a journalist? Write to us through the contact form choosing “Press”.',
-    read: 'Read the article',
     momentsEyebrow: 'In person',
     momentsTitle: 'At the 2025 National Innovation Award.',
     moments: [
@@ -154,16 +179,21 @@ const upcoming = EVENTS.filter((e) => e.end >= today).sort((a, b) => a.start.loc
     <div class="wrap">
       <ul class="grid grid--3 plain">
         {
-          articles.map((a, i) => (
-            <li data-reveal={String((i % 3) + 1)}>
-              <a class="card article" href={a.url} target="_blank" rel="noopener">
-                <span class="article__source">{a.source}</span>
-                <h2 class="article__title">{a.topic[lang]}</h2>
-                {a.date && <time datetime={a.date}>{fmt(a.date)}</time>}
-                <span class="card__more">
-                  {t.read} <span class="visually-hidden">{t.newTab}</span>
-                </span>
-              </a>
+          groups.map((g, i) => (
+            <li class="card award" data-reveal={String((i % 3) + 1)}>
+              <h2 class="award__title">{g.title[lang]}</h2>
+              {g.date && <time datetime={g.date}>{fmt(g.date)}</time>}
+              <ul class="plain award__links">
+                {g.articles.map((a) => (
+                  <li>
+                    <a href={a.url} target="_blank" rel="noopener">
+                      <span class="award__source">{a.source}</span>
+                      <span class="award__topic">{a.topic[lang]}</span>
+                      <span class="visually-hidden">{t.newTab}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </li>
           ))
         }
@@ -300,33 +330,53 @@ const upcoming = EVENTS.filter((e) => e.end >= today).sort((a, b) => a.start.loc
     margin: 0;
   }
 
-  .article {
+  .award {
     display: flex;
     flex-direction: column;
     height: 100%;
   }
 
-  .article__source {
-    font-size: 0.8rem;
+  .award__title {
+    margin-bottom: 0.4rem;
+    font-size: 1.2rem;
+  }
+
+  .award time {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .award__links {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .award__links a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+  }
+
+  .award__links a:hover,
+  .award__links a:focus-visible {
+    border-color: var(--accent);
+  }
+
+  .award__source {
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--cyan-300);
   }
 
-  .article__title {
-    margin-block: 0.75rem;
-    font-size: 1.2rem;
-  }
-
-  .article time {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-  }
-
-  .article .card__more {
-    margin-top: auto;
-    padding-top: 1rem;
+  .award__topic {
+    color: var(--text);
   }
 
   .moments {
