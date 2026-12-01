@@ -1,6 +1,8 @@
 ---
-// Prova del tablet dell'operatore (solo versione completa): il visitatore conferma o scarta segnalazioni
-// di esempio, corregge la gravità e vede BrainTex che impara dalle sue scelte. Schemi disegnati, dati inventati.
+// Prova del tablet dell'operatore (solo versione completa, decisione 01/12/2026): una piccola app che imita quella
+// del reparto, con dati inventati e schemi disegnati. Ispezione con posizione del difetto in arrivo e luce di allerta,
+// storico e archivio delle pezze, filtri, allarmi, categorie e capitolato, problema tecnico, tutorial.
+// Tutto gira nel browser; nessun dettaglio tecnico (niente soglie, telecamere o parametri dell'AI).
 import { SEVERITY_NAMES, type Severity } from '../data/samples';
 import { withBase, type Lang } from '../i18n';
 
@@ -9,257 +11,736 @@ interface Props {
 }
 const { lang } = Astro.props;
 
-type Item = { sketch: string; group: string; name: Record<Lang, string>; sev: Severity; at: number; hint?: Record<Lang, string> };
+type L = Record<Lang, string>;
+type Cat = { id: string; group: L; name: L; sev: Severity; alarm: boolean; sketch: string };
+// x = posizione sulla larghezza del tessuto (0 sinistra, 1 destra)
+type Signal = { cat: string; at: number; x: number; hint?: L };
 
-const ITEMS: Item[] = [
-  { sketch: 'difetto-buco', group: 'buco', name: { it: 'Buco', en: 'Hole' }, sev: 'major', at: 3.2 },
-  {
-    sketch: 'esempio-disegno-righe',
-    group: 'righe',
-    name: { it: 'Barratura', en: 'Barré' },
-    sev: 'medium',
-    at: 7.8,
-    hint: { it: 'Guarda bene: le righe si ripetono a passo regolare.', en: 'Look closely: the stripes repeat at a regular pitch.' },
-  },
-  { sketch: 'difetto-nodo', group: 'nodo', name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', at: 12.5 },
-  { sketch: 'esempio-disegno-righe', group: 'righe', name: { it: 'Barratura', en: 'Barré' }, sev: 'medium', at: 18.1 },
-  { sketch: 'difetto-macchia', group: 'macchia', name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', at: 24.6 },
-  { sketch: 'difetto-nodo', group: 'nodo', name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', at: 31.0 },
-  { sketch: 'difetto-macchia', group: 'macchia', name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', at: 37.4 },
-  { sketch: 'difetto-trama-mancante', group: 'trama', name: { it: 'Trama mancante', en: 'Missing weft' }, sev: 'continuous', at: 44.9 },
+const CATS: Cat[] = [
+  { id: 'buco', group: { it: 'Danni', en: 'Damage' }, name: { it: 'Buco', en: 'Hole' }, sev: 'major', alarm: true, sketch: 'difetto-buco' },
+  { id: 'trama', group: { it: 'Tessitura', en: 'Weaving' }, name: { it: 'Trama mancante', en: 'Missing weft' }, sev: 'continuous', alarm: true, sketch: 'difetto-trama-mancante' },
+  { id: 'righe', group: { it: 'Tessitura', en: 'Weaving' }, name: { it: 'Barratura', en: 'Barré' }, sev: 'medium', alarm: false, sketch: 'esempio-disegno-righe' },
+  { id: 'nodo', group: { it: 'Filato', en: 'Yarn' }, name: { it: 'Nodo', en: 'Knot' }, sev: 'minor', alarm: false, sketch: 'difetto-nodo' },
+  { id: 'macchia', group: { it: 'Finissaggio', en: 'Finishing' }, name: { it: 'Macchia', en: 'Stain' }, sev: 'medium', alarm: false, sketch: 'difetto-macchia' },
 ];
+
+const SIGNALS: Signal[] = [
+  { cat: 'buco', at: 3.2, x: 0.3 },
+  { cat: 'righe', at: 7.8, x: 0.55, hint: { it: 'Guarda bene: le righe si ripetono a passo regolare.', en: 'Look closely: the stripes repeat at a regular pitch.' } },
+  { cat: 'nodo', at: 12.5, x: 0.8 },
+  { cat: 'righe', at: 18.1, x: 0.4 },
+  { cat: 'macchia', at: 24.6, x: 0.15 },
+  { cat: 'nodo', at: 31.0, x: 0.6 },
+  { cat: 'macchia', at: 37.4, x: 0.7 },
+  { cat: 'trama', at: 44.9, x: 0.5 },
+];
+
+// Storico di esempio: le pezze più recenti si possono ancora salvare per intero.
+const HISTORY = [
+  { code: 'P-0412', when: { it: 'Oggi, 10:40', en: 'Today, 10:40' }, length: 52.4, defects: [['buco', 12.1], ['nodo', 30.5], ['macchia', 41.0]], saveable: true, comment: '' },
+  { code: 'P-0411', when: { it: 'Oggi, 09:55', en: 'Today, 09:55' }, length: 49.8, defects: [['nodo', 22.7]], saveable: true, comment: { it: 'Pezza pulita.', en: 'Clean piece.' } },
+  { code: 'P-0408', when: { it: 'Ieri, 17:20', en: 'Yesterday, 17:20' }, length: 50.6, defects: [['trama', 8.4], ['macchia', 19.2], ['nodo', 27.0], ['nodo', 33.3], ['buco', 46.8]], saveable: false, comment: '' },
+] as const;
+
 const SEVS = Object.keys(SEVERITY_NAMES) as Severity[];
 
 const t = {
   it: {
-    tablet: 'Tablet dell’operatore',
-    piece: 'Pezza di esempio',
-    at: 'a {m} m',
+    app: 'App BrainTex',
+    menu: 'Menu',
+    close: 'Chiudi il menu',
+    views: {
+      inspect: 'Ispezione',
+      history: 'Storico pezze',
+      archive: 'Archivio',
+      filters: 'Filtri',
+      alarms: 'Allarmi',
+      categories: 'Categorie e capitolato',
+      problem: 'Problema tecnico',
+      tutorial: 'Tutorial',
+    },
+    lamp: 'Luce di allerta',
+    lampOff: 'Luce spenta',
+    lampOn: 'Luce accesa: {name}',
+    piece: 'Pezza {code}',
+    meters: '{m} m ispezionati',
     proposal: 'BrainTex propone',
+    arriving: 'In arrivo a {m} m, {side}',
+    sides: ['a sinistra', 'al centro', 'a destra'],
+    widthLabel: 'Posizione sulla larghezza del tessuto',
     severity: 'Gravità',
+    comment: 'Commento (facoltativo)',
+    commentPlaceholder: 'Es. da rammendare, avvisare la tessitura',
     confirm: 'Confermo',
     reject: 'Non è un difetto',
     alt: 'Schema del tratto di tessuto segnalato',
-    log: 'Le tue scelte',
+    done: 'Pezza finita: è nello storico.',
+    nextPiece: 'Nuova pezza',
+    reset: 'Azzera la prova',
+    log: 'Ultime scelte',
+    historyText: 'Le pezze controllate, con difetti e commenti. Quelle recenti si possono salvare per intero.',
+    historyNow: 'Adesso',
+    defectsCount: '{n} difetti',
+    defectOne: '1 difetto',
+    saveable: 'Ancora salvabile',
+    notSaveable: 'Non più salvabile per intero',
+    open: 'Apri',
+    pieceComment: 'Commento alla pezza',
+    saveComment: 'Salva il commento',
+    commentSaved: 'Commento salvato.',
+    savePiece: 'Salva la pezza intera',
+    saved: 'Pezza salvata nell’archivio.',
+    archiveText: 'Le pezze salvate per intero: si rivedono metro per metro e si possono inviare a chi serve.',
+    archiveEmpty: 'Nessuna pezza salvata: salvala dallo storico.',
+    send: 'Invia',
+    sent: 'Esempio: in reparto la pezza parte verso chi scegli tu, come il cliente, il confezionista o il laboratorio.',
+    filtersText: 'Scegli cosa vedere sul tablet. BrainTex conta tutto comunque: nascondere una categoria non la fa sparire dal report.',
+    show: 'Mostra sul tablet',
+    alarmsText: 'Scegli per quali categorie si accende la luce sopra il tablet: così guardi il tablet solo quando serve.',
+    lightFor: 'Accendi la luce',
+    sound: 'Anche un avviso sonoro leggero',
+    categoriesText: 'Le categorie di difetto, raggruppate, con la gravità prevista dal capitolato del cliente attivo.',
+    activeClient: 'Cliente attivo: Cliente di esempio',
+    capitolato: 'Gravità da capitolato',
+    problemText: 'Qualcosa non va? Avvisa l’assistenza BrainTex direttamente da qui.',
+    problemType: 'Cosa succede',
+    problemTypes: ['Le immagini non sembrano nitide', 'Troppe o troppo poche segnalazioni', 'Il tablet non si aggiorna', 'Altro'],
+    problemNote: 'Descrivi in breve',
+    problemSend: 'Invia la segnalazione',
+    problemSent: 'Esempio: la segnalazione arriva all’assistenza BrainTex, che ti ricontatta.',
+    tutorialText: 'Brevi guide per le operazioni di ogni giorno.',
+    tutorials: [
+      { title: 'Confermare o scartare una segnalazione', steps: ['Guarda il punto indicato sul tessuto.', 'Se è un difetto, tocca Confermo.', 'Se non lo è, tocca Non è un difetto: BrainTex impara.'] },
+      { title: 'Correggere la gravità', steps: ['Prima di confermare, scegli la gravità giusta.', 'BrainTex se ne ricorda per le segnalazioni simili.'] },
+      { title: 'Vedere solo quello che serve', steps: ['Apri il menu e scegli Filtri.', 'Togli la spunta alle categorie che non vuoi vedere.', 'Il report le conterà comunque.'] },
+      { title: 'Accendere la luce per una categoria', steps: ['Apri il menu e scegli Allarmi.', 'Spunta le categorie importanti.', 'Quando arrivano, la luce sopra il tablet si accende.'] },
+      { title: 'Salvare una pezza intera', steps: ['Apri lo Storico pezze.', 'Scegli una pezza ancora salvabile.', 'Tocca Salva la pezza intera: la trovi nell’Archivio.'] },
+    ],
     learnedTitle: 'Cosa ha imparato BrainTex',
     learnedEmpty: 'Ancora niente: conferma, correggi o scarta le segnalazioni.',
     confirmed: 'confermate',
     rejected: 'scartate',
     auto: 'gestite da sole',
     ruleReject: '{name}: per te non è un difetto. Non la segnala più.',
-    ruleSev: '{name}: sul tuo capitolato è {sev}.',
+    ruleSev: '{name}: per te è {sev}.',
     logConfirm: '{m} m · {name}, {sev}: confermato',
     logReject: '{m} m · {name}: scartato',
     logAutoReject: '{m} m · {name}: non segnalato, come hai insegnato',
-    logAutoSev: '{m} m · {name}: gravità {sev}, come hai insegnato',
+    logFiltered: '{m} m · {name}: contato, non mostrato (filtri)',
+    logAlarm: 'Luce accesa: {name}.',
     machine: 'Difetto continuo: BrainTex avvisa anche la macchina.',
-    done: 'Rotolo di prova finito.',
-    doneText: 'Nel reparto succede lo stesso, ogni giorno: le scelte di chi controlla insegnano a BrainTex il tuo tessuto e il tuo capitolato, e il sapere resta in azienda.',
-    restart: 'Ricomincia',
-    note: 'Esempio illustrativo con schemi disegnati e dati inventati.',
+    note: 'Esempio illustrativo con schemi disegnati e dati inventati. L’app reale si adatta al reparto e al cliente.',
+    locale: 'it-IT',
   },
   en: {
-    tablet: 'Operator tablet',
-    piece: 'Sample piece',
-    at: 'at {m} m',
+    app: 'BrainTex app',
+    menu: 'Menu',
+    close: 'Close the menu',
+    views: {
+      inspect: 'Inspection',
+      history: 'Piece history',
+      archive: 'Archive',
+      filters: 'Filters',
+      alarms: 'Alarms',
+      categories: 'Categories and specification',
+      problem: 'Technical problem',
+      tutorial: 'Tutorials',
+    },
+    lamp: 'Alert light',
+    lampOff: 'Light off',
+    lampOn: 'Light on: {name}',
+    piece: 'Piece {code}',
+    meters: '{m} m inspected',
     proposal: 'BrainTex suggests',
+    arriving: 'Coming at {m} m, {side}',
+    sides: ['on the left', 'in the centre', 'on the right'],
+    widthLabel: 'Position across the fabric width',
     severity: 'Severity',
+    comment: 'Comment (optional)',
+    commentPlaceholder: 'E.g. to mend, tell the weaving room',
     confirm: 'Confirm',
     reject: 'Not a defect',
     alt: 'Sketch of the flagged stretch of fabric',
-    log: 'Your choices',
+    done: 'Piece finished: it is in the history.',
+    nextPiece: 'New piece',
+    reset: 'Reset the trial',
+    log: 'Latest choices',
+    historyText: 'The inspected pieces, with defects and comments. Recent ones can be saved in full.',
+    historyNow: 'Just now',
+    defectsCount: '{n} defects',
+    defectOne: '1 defect',
+    saveable: 'Still saveable',
+    notSaveable: 'Can no longer be saved in full',
+    open: 'Open',
+    pieceComment: 'Piece comment',
+    saveComment: 'Save the comment',
+    commentSaved: 'Comment saved.',
+    savePiece: 'Save the whole piece',
+    saved: 'Piece saved in the archive.',
+    archiveText: 'Pieces saved in full: they can be reviewed metre by metre and sent to whoever needs them.',
+    archiveEmpty: 'No pieces saved: save one from the history.',
+    send: 'Send',
+    sent: 'Example: on the floor the piece goes to whoever you choose, such as the customer, the garment maker or the lab.',
+    filtersText: 'Choose what to see on the tablet. BrainTex counts everything anyway: hiding a category does not remove it from the report.',
+    show: 'Show on the tablet',
+    alarmsText: 'Choose which categories turn on the light above the tablet: you only look at the tablet when needed.',
+    lightFor: 'Turn on the light',
+    sound: 'Also a soft sound alert',
+    categoriesText: 'Defect categories, grouped, with the severity set by the active customer’s specification.',
+    activeClient: 'Active customer: Sample customer',
+    capitolato: 'Specification severity',
+    problemText: 'Something wrong? Tell BrainTex support straight from here.',
+    problemType: 'What is happening',
+    problemTypes: ['Images do not look sharp', 'Too many or too few alerts', 'The tablet does not update', 'Other'],
+    problemNote: 'Describe it briefly',
+    problemSend: 'Send the report',
+    problemSent: 'Example: the report reaches BrainTex support, who get back to you.',
+    tutorialText: 'Short guides for everyday tasks.',
+    tutorials: [
+      { title: 'Confirm or dismiss an alert', steps: ['Look at the spot shown on the fabric.', 'If it is a defect, tap Confirm.', 'If it is not, tap Not a defect: BrainTex learns.'] },
+      { title: 'Correct the severity', steps: ['Before confirming, pick the right severity.', 'BrainTex remembers it for similar alerts.'] },
+      { title: 'See only what you need', steps: ['Open the menu and choose Filters.', 'Untick the categories you do not want to see.', 'The report still counts them.'] },
+      { title: 'Turn on the light for a category', steps: ['Open the menu and choose Alarms.', 'Tick the important categories.', 'When they come, the light above the tablet turns on.'] },
+      { title: 'Save a whole piece', steps: ['Open the Piece history.', 'Choose a piece that can still be saved.', 'Tap Save the whole piece: you will find it in the Archive.'] },
+    ],
     learnedTitle: 'What BrainTex has learnt',
     learnedEmpty: 'Nothing yet: confirm, correct or dismiss the alerts.',
     confirmed: 'confirmed',
     rejected: 'dismissed',
     auto: 'handled on its own',
     ruleReject: '{name}: not a defect for you. It no longer flags it.',
-    ruleSev: '{name}: in your specification it is {sev}.',
+    ruleSev: '{name}: for you it is {sev}.',
     logConfirm: '{m} m · {name}, {sev}: confirmed',
     logReject: '{m} m · {name}: dismissed',
     logAutoReject: '{m} m · {name}: not flagged, as you taught it',
-    logAutoSev: '{m} m · {name}: severity {sev}, as you taught it',
+    logFiltered: '{m} m · {name}: counted, not shown (filters)',
+    logAlarm: 'Light on: {name}.',
     machine: 'Continuous defect: BrainTex alerts the machine too.',
-    done: 'Sample roll finished.',
-    doneText: 'The same happens in the department, every day: the choices of the inspectors teach BrainTex your fabric and your specification, and the know-how stays in the company.',
-    restart: 'Start again',
-    note: 'Illustrative example with drawn sketches and invented data.',
+    note: 'Illustrative example with drawn sketches and invented data. The real app adapts to the department and the customer.',
+    locale: 'en-GB',
   },
 }[lang];
 
+type ViewKey = keyof typeof t.views;
+const VIEWS = Object.keys(t.views) as ViewKey[];
+const groups = [...new Set(CATS.map((c) => c.group[lang]))];
+
 const data = JSON.stringify({
-  items: ITEMS.map((i) => ({ ...i, name: i.name[lang], hint: i.hint?.[lang] ?? '', src: withBase(`/schemi/${i.sketch}.svg`) })),
+  cats: CATS.map((c) => ({ id: c.id, name: c.name[lang], sev: c.sev, alarm: c.alarm, src: withBase(`/schemi/${c.sketch}.svg`) })),
+  signals: SIGNALS.map((s) => ({ ...s, hint: s.hint?.[lang] ?? '' })),
+  history: HISTORY.map((h) => ({
+    code: h.code,
+    when: h.when[lang],
+    length: h.length,
+    defects: h.defects.map(([cat, at]) => ({ cat, at })),
+    saveable: h.saveable,
+    comment: typeof h.comment === 'string' ? h.comment : h.comment[lang],
+  })),
   sevs: Object.fromEntries(SEVS.map((s) => [s, SEVERITY_NAMES[s][lang]])),
   t: {
-    at: t.at,
+    piece: t.piece,
+    meters: t.meters,
+    arriving: t.arriving,
+    sides: t.sides,
+    lampOff: t.lampOff,
+    lampOn: t.lampOn,
+    historyNow: t.historyNow,
+    defectsCount: t.defectsCount,
+    defectOne: t.defectOne,
+    saveable: t.saveable,
+    notSaveable: t.notSaveable,
+    open: t.open,
+    savePiece: t.savePiece,
+    saved: t.saved,
+    send: t.send,
+    sent: t.sent,
+    commentSaved: t.commentSaved,
+    problemSent: t.problemSent,
     ruleReject: t.ruleReject,
     ruleSev: t.ruleSev,
     logConfirm: t.logConfirm,
     logReject: t.logReject,
     logAutoReject: t.logAutoReject,
-    logAutoSev: t.logAutoSev,
+    logFiltered: t.logFiltered,
+    logAlarm: t.logAlarm,
     machine: t.machine,
-    locale: lang === 'it' ? 'it-IT' : 'en-GB',
+    locale: t.locale,
   },
 });
-const first = ITEMS[0];
+const first = SIGNALS[0];
+const firstCat = CATS.find((c) => c.id === first.cat)!;
 ---
 
 <div class="trial" data-trial={data}>
-  <div class="trial__tablet">
-    <p class="trial__bar">
-      <span>{t.tablet}</span>
-      <span>{t.piece}</span>
-    </p>
-    <div class="trial__card" data-trial-card>
-      <img class="trial__img" src={withBase(`/schemi/${first.sketch}.svg`)} alt={t.alt} width="240" height="160" data-trial-img />
-      <div class="trial__body">
-        <p class="trial__at" data-trial-at>{t.at.replace('{m}', String(first.at).replace('.', lang === 'it' ? ',' : '.'))}</p>
-        <p class="trial__proposal">
-          {t.proposal}: <strong data-trial-name>{first.name[lang]}</strong>
-        </p>
-        <p class="trial__hint" data-trial-hint hidden></p>
-        <fieldset class="trial__sev">
-          <legend>{t.severity}</legend>
+  <div class="device">
+    <div class="lamp" data-lamp>
+      <span class="lamp__bulb" aria-hidden="true"></span>
+      <span class="lamp__label">{t.lamp}</span>
+      <span class="lamp__state" data-lamp-state role="status">{t.lampOff}</span>
+    </div>
+
+    <div class="app">
+      <header class="app__bar">
+        <button type="button" class="app__menu-btn" aria-expanded="false" aria-controls="tablet-menu" data-menu-btn>
+          <span aria-hidden="true">☰</span>
+          <span class="visually-hidden">{t.menu}</span>
+        </button>
+        <p class="app__title" data-view-title>{t.views.inspect}</p>
+        <p class="app__piece"><span data-piece-code></span> · <span data-piece-meters></span></p>
+      </header>
+
+      <nav class="app__menu" id="tablet-menu" aria-label={t.menu} data-menu hidden>
+        <ul class="plain">
           {
-            SEVS.map((s) => (
-              <label>
-                <input type="radio" name="trial-sev" value={s} checked={s === first.sev} />
-                <span>{SEVERITY_NAMES[s][lang]}</span>
-              </label>
+            VIEWS.map((v) => (
+              <li>
+                <button type="button" data-goto={v} aria-current={v === 'inspect' ? 'page' : undefined}>
+                  {t.views[v]}
+                </button>
+              </li>
             ))
           }
-        </fieldset>
-        <div class="trial__actions">
-          <button type="button" class="btn" data-trial-confirm>{t.confirm}</button>
-          <button type="button" class="btn btn--ghost" data-trial-reject>{t.reject}</button>
+        </ul>
+      </nav>
+
+      {/* Ispezione */}
+      <section class="view" data-view="inspect" aria-label={t.views.inspect}>
+        <div class="sig" data-sig>
+          <img class="sig__img" src={withBase(`/schemi/${firstCat.sketch}.svg`)} alt={t.alt} width="240" height="160" data-sig-img />
+          <div class="sig__body">
+            <p class="sig__where" data-sig-where></p>
+            <div class="width" role="img" aria-label={t.widthLabel}>
+              <span class="width__mark" data-sig-x></span>
+            </div>
+            <p class="sig__proposal">
+              {t.proposal}: <strong data-sig-name>{firstCat.name[lang]}</strong>
+            </p>
+            <p class="sig__hint" data-sig-hint hidden></p>
+            <fieldset class="sevs">
+              <legend>{t.severity}</legend>
+              {
+                SEVS.map((s) => (
+                  <label>
+                    <input type="radio" name="trial-sev" value={s} checked={s === firstCat.sev} />
+                    <span>{SEVERITY_NAMES[s][lang]}</span>
+                  </label>
+                ))
+              }
+            </fieldset>
+            <label class="field">
+              <span>{t.comment}</span>
+              <input type="text" maxlength="120" placeholder={t.commentPlaceholder} data-sig-comment />
+            </label>
+            <div class="actions">
+              <button type="button" class="btn" data-confirm>{t.confirm}</button>
+              <button type="button" class="btn btn--ghost" data-reject>{t.reject}</button>
+            </div>
+          </div>
         </div>
-      </div>
+        <div class="done" data-done hidden>
+          <p class="done__title">{t.done}</p>
+          <div class="actions">
+            <button type="button" class="btn" data-next-piece>{t.nextPiece}</button>
+            <button type="button" class="btn btn--ghost" data-reset>{t.reset}</button>
+          </div>
+        </div>
+        <p class="sub">{t.log}</p>
+        <ol class="plain log" data-log aria-live="polite"></ol>
+      </section>
+
+      {/* Storico */}
+      <section class="view" data-view="history" aria-label={t.views.history} hidden>
+        <p class="view__text">{t.historyText}</p>
+        <ul class="plain pieces" data-history></ul>
+        <div class="detail" data-detail hidden>
+          <p class="detail__title" data-detail-title></p>
+          <ul class="plain detail__defects" data-detail-defects></ul>
+          <label class="field">
+            <span>{t.pieceComment}</span>
+            <textarea rows="2" maxlength="200" data-detail-comment></textarea>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn btn--ghost" data-detail-save-comment>{t.saveComment}</button>
+            <button type="button" class="btn" data-detail-save-piece>{t.savePiece}</button>
+          </div>
+          <p class="toast" data-detail-toast role="status"></p>
+        </div>
+      </section>
+
+      {/* Archivio */}
+      <section class="view" data-view="archive" aria-label={t.views.archive} hidden>
+        <p class="view__text">{t.archiveText}</p>
+        <p class="view__text" data-archive-empty>{t.archiveEmpty}</p>
+        <ul class="plain pieces" data-archive></ul>
+        <p class="toast" data-archive-toast role="status"></p>
+      </section>
+
+      {/* Filtri */}
+      <section class="view" data-view="filters" aria-label={t.views.filters} hidden>
+        <p class="view__text">{t.filtersText}</p>
+        <ul class="plain toggles">
+          {
+            CATS.map((c) => (
+              <li>
+                <label>
+                  <input type="checkbox" data-filter={c.id} checked />
+                  <span>{c.name[lang]}</span>
+                  <span class="toggles__hint">{t.show}</span>
+                </label>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      {/* Allarmi */}
+      <section class="view" data-view="alarms" aria-label={t.views.alarms} hidden>
+        <p class="view__text">{t.alarmsText}</p>
+        <ul class="plain toggles">
+          {
+            CATS.map((c) => (
+              <li>
+                <label>
+                  <input type="checkbox" data-alarm={c.id} checked={c.alarm} />
+                  <span>{c.name[lang]}</span>
+                  <span class="toggles__hint">{t.lightFor}</span>
+                </label>
+              </li>
+            ))
+          }
+          <li class="toggles__extra">
+            <label>
+              <input type="checkbox" data-sound />
+              <span>{t.sound}</span>
+            </label>
+          </li>
+        </ul>
+      </section>
+
+      {/* Categorie e capitolato */}
+      <section class="view" data-view="categories" aria-label={t.views.categories} hidden>
+        <p class="view__text">{t.categoriesText}</p>
+        <p class="view__client">{t.activeClient}</p>
+        {
+          groups.map((g) => (
+            <div class="group">
+              <p class="group__name">{g}</p>
+              <ul class="plain">
+                {CATS.filter((c) => c.group[lang] === g).map((c) => (
+                  <li class="group__row">
+                    <label for={`cap-${c.id}`}>{c.name[lang]}</label>
+                    <select id={`cap-${c.id}`} data-cap={c.id} aria-label={`${t.capitolato}: ${c.name[lang]}`}>
+                      {SEVS.map((s) => (
+                        <option value={s} selected={s === c.sev}>
+                          {SEVERITY_NAMES[s][lang]}
+                        </option>
+                      ))}
+                    </select>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      {/* Problema tecnico */}
+      <section class="view" data-view="problem" aria-label={t.views.problem} hidden>
+        <p class="view__text">{t.problemText}</p>
+        <label class="field">
+          <span>{t.problemType}</span>
+          <select data-problem-type>
+            {t.problemTypes.map((p) => <option>{p}</option>)}
+          </select>
+        </label>
+        <label class="field">
+          <span>{t.problemNote}</span>
+          <textarea rows="3" maxlength="300" data-problem-note></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" class="btn" data-problem-send>{t.problemSend}</button>
+        </div>
+        <p class="toast" data-problem-toast role="status"></p>
+      </section>
+
+      {/* Tutorial */}
+      <section class="view" data-view="tutorial" aria-label={t.views.tutorial} hidden>
+        <p class="view__text">{t.tutorialText}</p>
+        {
+          t.tutorials.map((tu) => (
+            <details class="tut">
+              <summary>{tu.title}</summary>
+              <ol>
+                {tu.steps.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ol>
+            </details>
+          ))
+        }
+      </section>
     </div>
-    <div class="trial__done" data-trial-done hidden>
-      <p class="trial__done-title">{t.done}</p>
-      <p>{t.doneText}</p>
-      <button type="button" class="btn btn--ghost" data-trial-restart>{t.restart}</button>
-    </div>
-    <p class="trial__log-title">{t.log}</p>
-    <ol class="plain trial__log" data-trial-log aria-live="polite"></ol>
   </div>
 
-  <div class="trial__brain">
+  <div class="brain">
     <h3>{t.learnedTitle}</h3>
-    <dl class="trial__counts">
-      <div><dt data-trial-count="confirmed">0</dt><dd>{t.confirmed}</dd></div>
-      <div><dt data-trial-count="rejected">0</dt><dd>{t.rejected}</dd></div>
-      <div><dt data-trial-count="auto">0</dt><dd>{t.auto}</dd></div>
+    <dl class="counts">
+      <div><dt data-count="confirmed">0</dt><dd>{t.confirmed}</dd></div>
+      <div><dt data-count="rejected">0</dt><dd>{t.rejected}</dd></div>
+      <div><dt data-count="auto">0</dt><dd>{t.auto}</dd></div>
     </dl>
-    <p class="trial__empty" data-trial-empty>{t.learnedEmpty}</p>
-    <ul class="plain trial__rules" data-trial-rules aria-live="polite"></ul>
-    <p class="trial__note">{t.note}</p>
+    <p class="muted-sm" data-learned-empty>{t.learnedEmpty}</p>
+    <ul class="plain rules" data-rules aria-live="polite"></ul>
+    <p class="muted-sm">{t.note}</p>
   </div>
 </div>
 
 <style>
   .trial {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
     gap: clamp(1.5rem, 4vw, 3rem);
     align-items: start;
   }
 
-  @media (max-width: 56rem) {
+  @media (max-width: 60rem) {
     .trial {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  .trial__tablet {
-    padding: 1rem;
+  .device {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  /* Luce di allerta sopra il tablet */
+  .lamp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .lamp__bulb {
+    width: 5rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: #2a3d4d;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .lamp.is-on .lamp__bulb {
+    background: #ffc857;
+    box-shadow: 0 0 1.5rem 0.3rem rgb(255 200 87 / 0.55);
+  }
+
+  .lamp.is-on .lamp__state {
+    color: #ffc857;
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lamp__bulb {
+      transition: none;
+    }
+  }
+
+  .app {
+    position: relative;
+    min-height: 34rem;
+    padding: 0 1rem 1rem;
     border: 10px solid #0d1b27;
     border-radius: 1.5rem;
     background: var(--bg-deep);
     box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+    overflow: hidden;
   }
 
-  .trial__bar {
+  .app__bar {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin: 0 0 1rem;
-    font-size: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin: 0 -1rem 1rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: rgb(0 0 0 / 0.2);
+  }
+
+  .app__menu-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  .app__title {
+    margin: 0;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  }
+
+  .app__piece {
+    margin: 0 0 0 auto;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app__menu {
+    position: absolute;
+    inset: 3.8rem auto 0 0;
+    z-index: 2;
+    width: min(16rem, 80%);
+    padding: 0.75rem;
+    border-right: 1px solid var(--line);
+    background: #04243d;
+    box-shadow: 1rem 0 2rem rgb(0 0 0 / 0.4);
+  }
+
+  .app__menu[hidden] {
+    display: none;
+  }
+
+  .app__menu button {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .app__menu button[aria-current='page'] {
+    background: rgb(87 240 254 / 0.15);
+    font-weight: 700;
+  }
+
+  .trial button:focus-visible,
+  .trial input:focus-visible,
+  .trial select:focus-visible,
+  .trial textarea:focus-visible,
+  .trial summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .view[hidden] {
+    display: none;
+  }
+
+  .view__text,
+  .muted-sm {
+    font-size: 0.85rem;
     color: var(--text-muted);
   }
 
-  .trial__card {
+  .view__client {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  /* Ispezione */
+  .sig {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 1.25rem;
   }
 
-  .trial__card[hidden] {
+  .sig[hidden] {
     display: none;
   }
 
   @media (max-width: 34rem) {
-    .trial__card {
+    .sig {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  .trial__img {
+  .sig__img {
     width: 100%;
     height: auto;
     border: 2px solid var(--ok);
     border-radius: var(--radius-sm);
   }
 
-  .trial__body p {
+  .sig__body p {
     margin: 0 0 0.5rem;
   }
 
-  .trial__at {
+  .sig__where {
     font-size: 0.85rem;
     color: var(--text-muted);
   }
 
-  .trial__proposal strong {
+  .width {
+    position: relative;
+    height: 0.6rem;
+    margin-bottom: 0.75rem;
+    border-radius: 999px;
+    background: rgb(169 196 214 / 0.18);
+  }
+
+  .width__mark {
+    position: absolute;
+    top: -0.25rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-left: -0.55rem;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px var(--bg-deep);
+  }
+
+  .sig__proposal strong {
     font-size: 1.2rem;
   }
 
-  .trial__hint {
+  .sig__hint {
     padding-left: 0.75rem;
     border-left: 2px solid var(--accent);
     font-size: 0.85rem;
     color: var(--text-muted);
   }
 
-  .trial__sev {
+  .sevs {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin: 0.75rem 0 1rem;
+    margin: 0.75rem 0;
     padding: 0;
     border: 0;
   }
 
-  .trial__sev legend {
+  .sevs legend {
     margin-bottom: 0.4rem;
     font-size: 0.8rem;
     font-weight: 700;
   }
 
-  .trial__sev label {
+  .sevs label {
     position: relative;
   }
 
-  .trial__sev input {
+  .sevs input {
     position: absolute;
     opacity: 0;
   }
 
-  .trial__sev span {
+  .sevs span {
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
@@ -270,92 +751,268 @@ const first = ITEMS[0];
     cursor: pointer;
   }
 
-  .trial__sev input:checked + span {
+  .sevs input:checked + span {
     border-color: var(--accent);
     background: rgb(87 240 254 / 0.15);
     font-weight: 700;
   }
 
-  .trial__sev input:focus-visible + span {
+  .sevs input:focus-visible + span {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  .trial__actions {
+  .field {
+    display: grid;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .field input,
+  .field textarea,
+  .field select,
+  .group__row select {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+  }
+
+  .field input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
   }
 
-  .trial__done-title {
-    margin: 0 0 0.5rem;
-    font-size: 1.2rem;
+  .done[hidden],
+  .detail[hidden] {
+    display: none;
+  }
+
+  .done__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.15rem;
     font-weight: 700;
   }
 
-  .trial__log-title {
+  .sub {
     margin: 1.25rem 0 0.4rem;
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--text-muted);
   }
 
-  .trial__log {
+  .log {
     display: grid;
     gap: 0.3rem;
     font-size: 0.85rem;
   }
 
-  .trial__log li.is-auto {
+  .log :global(li.is-auto) {
     color: var(--ok);
   }
 
-  .trial__log li.is-machine {
+  .log :global(li.is-alarm) {
     color: #ffc857;
   }
 
-  .trial__brain {
+  /* Storico e archivio */
+  .pieces {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .pieces :global(li) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+  }
+
+  .pieces :global(.piece__meta) {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .pieces :global(.piece__badge) {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.72rem;
+  }
+
+  .pieces :global(.piece__badge.is-ok) {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  .pieces :global(button) {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .detail {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+  }
+
+  .detail__title {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+  }
+
+  .detail__defects {
+    display: grid;
+    gap: 0.2rem;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+  }
+
+  .toast {
+    min-height: 1.2em;
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ok);
+  }
+
+  /* Filtri, allarmi, categorie */
+  .toggles {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .toggles label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .toggles input {
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--accent);
+  }
+
+  .toggles__hint {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .toggles__extra {
+    margin-top: 0.5rem;
+  }
+
+  .group {
+    margin-bottom: 1rem;
+  }
+
+  .group__name {
+    margin: 0 0 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .group__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+
+  .tut {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .tut summary {
+    min-height: 2.25rem;
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tut ol {
+    margin: 0.5rem 0 0.25rem;
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+  }
+
+  /* Cosa ha imparato */
+  .brain {
     padding: 1.5rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
   }
 
-  .trial__brain h3 {
+  .brain h3 {
     margin: 0 0 1rem;
   }
 
-  .trial__counts {
+  .counts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
     margin: 0 0 1.25rem;
   }
 
-  .trial__counts dt {
+  .counts dt {
     font-size: 1.6rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
-  .trial__counts dd {
+  .counts dd {
     margin: 0;
     font-size: 0.8rem;
     color: var(--text-muted);
   }
 
-  .trial__empty,
-  .trial__note {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
-
-  .trial__rules {
+  .rules {
     display: grid;
     gap: 0.5rem;
   }
 
-  .trial__rules li {
+  .rules :global(li) {
     padding: 0.5rem 0.75rem;
     border-left: 2px solid var(--ok);
     background: rgb(156 237 64 / 0.08);
@@ -364,102 +1021,262 @@ const first = ITEMS[0];
 </style>
 
 <script>
-  type Item = { sketch: string; group: string; name: string; sev: string; at: number; hint: string; src: string };
+  type Sev = 'minor' | 'medium' | 'major' | 'continuous';
+  type Cat = { id: string; name: string; sev: Sev; alarm: boolean; src: string };
+  type Signal = { cat: string; at: number; x: number; hint: string };
+  type Piece = { code: string; when: string; length: number; defects: { cat: string; at: number }[]; saveable: boolean; comment: string };
 
-  const root = document.querySelector<HTMLElement>('[data-trial]');
-  if (root) {
+  // Solo versione completa: nella pubblica il codice viene tolto in build (costante __FULL_EDITION__).
+  const root = __FULL_EDITION__ ? document.querySelector<HTMLElement>('[data-trial]') : null;
+  if (__FULL_EDITION__ && root) {
     const D = JSON.parse(root.dataset.trial ?? '{}') as {
-      items: Item[];
-      sevs: Record<string, string>;
-      t: Record<string, string>;
+      cats: Cat[];
+      signals: Signal[];
+      history: Piece[];
+      sevs: Record<Sev, string>;
+      t: Record<string, string> & { sides: string[] };
     };
-    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-    const fmt = (n: number) => n.toLocaleString(D.t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const T = D.t;
+    const q = <E extends HTMLElement>(sel: string) => root.querySelector<E>(sel)!;
+    const qa = <E extends HTMLElement>(sel: string) => [...root.querySelectorAll<E>(sel)];
     const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+    const fmt = (n: number) => n.toLocaleString(T.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const cat = (id: string) => D.cats.find((c) => c.id === id)!;
+    const sevName = (s: Sev) => D.sevs[s].toLowerCase();
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(tag), props);
 
+    // ---- Stato --------------------------------------------------------------------------------------
+    let pieceNo = 413;
     let index = 0;
+    let decisions: { cat: string; at: number }[] = [];
     let rejected = new Set<string>();
-    let learnedSev = new Map<string, string>();
+    let learnedSev = new Map<string, Sev>();
     const counts = { confirmed: 0, rejected: 0, auto: 0 };
+    const history: Piece[] = D.history.map((p) => ({ ...p, defects: [...p.defects] }));
+    const archive: Piece[] = [];
+    let selected: Piece | null = null;
+    let lampTimer = 0;
 
+    const shown = (id: string) => q<HTMLInputElement>(`[data-filter="${id}"]`).checked;
+    const alarmed = (id: string) => q<HTMLInputElement>(`[data-alarm="${id}"]`).checked;
+    const capSev = (id: string) => q<HTMLSelectElement>(`[data-cap="${id}"]`).value as Sev;
+
+    // ---- Menu e viste -------------------------------------------------------------------------------
+    const menuBtn = q<HTMLButtonElement>('[data-menu-btn]');
+    const menu = q('[data-menu]');
+    const setMenu = (open: boolean) => {
+      menu.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', String(open));
+      if (open) menu.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
+    };
+    menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+    const goto = (view: string) => {
+      qa('[data-view]').forEach((v) => (v.hidden = v.dataset.view !== view));
+      qa<HTMLButtonElement>('[data-goto]').forEach((b) => (b.dataset.goto === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+      q('[data-view-title]').textContent = qa<HTMLButtonElement>('[data-goto]').find((b) => b.dataset.goto === view)!.textContent!.trim();
+      if (view === 'history') renderHistory();
+      if (view === 'archive') renderArchive();
+      setMenu(false);
+      menuBtn.focus();
+    };
+    qa<HTMLButtonElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => goto(b.dataset.goto!)));
+
+    // ---- Luce di allerta ----------------------------------------------------------------------------
+    const lamp = (name: string | null) => {
+      const box = q('[data-lamp]');
+      box.classList.toggle('is-on', !!name);
+      q('[data-lamp-state]').textContent = name ? fill(T.lampOn, { name }) : T.lampOff;
+      clearTimeout(lampTimer);
+      if (name) lampTimer = window.setTimeout(() => lamp(null), 4000);
+    };
+
+    // ---- Ispezione ----------------------------------------------------------------------------------
     const log = (text: string, cls = '') => {
-      const li = document.createElement('li');
-      li.textContent = text;
-      if (cls) li.className = cls;
-      const list = q('[data-trial-log]');
-      list.prepend(li);
+      const list = q('[data-log]');
+      list.prepend(el('li', { textContent: text, className: cls }));
       while (list.children.length > 6) list.lastElementChild!.remove();
     };
     const rules = () => {
       const items = [
-        ...[...rejected].map((g) => fill(D.t.ruleReject, { name: D.items.find((i) => i.group === g)!.name })),
-        ...[...learnedSev].map(([g, s]) => fill(D.t.ruleSev, { name: D.items.find((i) => i.group === g)!.name, sev: D.sevs[s].toLowerCase() })),
+        ...[...rejected].map((c) => fill(T.ruleReject, { name: cat(c).name })),
+        ...[...learnedSev].map(([c, s]) => fill(T.ruleSev, { name: cat(c).name, sev: sevName(s) })),
       ];
-      q('[data-trial-rules]').replaceChildren(...items.map((x) => Object.assign(document.createElement('li'), { textContent: x })));
-      q('[data-trial-empty]').hidden = items.length > 0;
-      for (const [k, v] of Object.entries(counts)) q(`[data-trial-count="${k}"]`).textContent = String(v);
+      q('[data-rules]').replaceChildren(...items.map((x) => el('li', { textContent: x })));
+      q('[data-learned-empty]').hidden = items.length > 0;
+      for (const [k, v] of Object.entries(counts)) q(`[data-count="${k}"]`).textContent = String(v);
+    };
+    const header = () => {
+      q('[data-piece-code]').textContent = fill(T.piece, { code: `P-0${pieceNo}` });
+      const at = D.signals[Math.min(index, D.signals.length - 1)]?.at ?? 0;
+      q('[data-piece-meters]').textContent = fill(T.meters, { m: fmt(index >= D.signals.length ? 50 : at) });
     };
 
-    // Mostra la prossima segnalazione; quelle già "imparate" le gestisce da solo.
     const next = () => {
-      while (index < D.items.length) {
-        const it = D.items[index];
-        if (rejected.has(it.group)) {
+      while (index < D.signals.length) {
+        const s = D.signals[index];
+        const c = cat(s.cat);
+        if (rejected.has(s.cat)) {
           counts.auto += 1;
-          log(fill(D.t.logAutoReject, { m: fmt(it.at), name: it.name }), 'is-auto');
+          log(fill(T.logAutoReject, { m: fmt(s.at), name: c.name }), 'is-auto');
           index += 1;
           continue;
         }
-        const sev = learnedSev.get(it.group) ?? it.sev;
-        if (learnedSev.has(it.group)) {
+        if (!shown(s.cat)) {
           counts.auto += 1;
-          log(fill(D.t.logAutoSev, { m: fmt(it.at), name: it.name, sev: D.sevs[sev].toLowerCase() }), 'is-auto');
+          decisions.push({ cat: s.cat, at: s.at });
+          log(fill(T.logFiltered, { m: fmt(s.at), name: c.name }), 'is-auto');
+          if (alarmed(s.cat)) lamp(c.name);
+          index += 1;
+          continue;
         }
-        q<HTMLImageElement>('[data-trial-img]').src = it.src;
-        q('[data-trial-at]').textContent = fill(D.t.at, { m: fmt(it.at) });
-        q('[data-trial-name]').textContent = it.name;
-        q('[data-trial-hint]').textContent = it.hint;
-        q('[data-trial-hint]').hidden = !it.hint;
-        root.querySelectorAll<HTMLInputElement>('input[name="trial-sev"]').forEach((r) => (r.checked = r.value === sev));
-        q('[data-trial-card]').hidden = false;
-        q('[data-trial-done]').hidden = true;
+        const sev = learnedSev.get(s.cat) ?? capSev(s.cat);
+        q<HTMLImageElement>('[data-sig-img]').src = c.src;
+        const side = T.sides[s.x < 0.34 ? 0 : s.x > 0.66 ? 2 : 1];
+        q('[data-sig-where]').textContent = fill(T.arriving, { m: fmt(s.at), side });
+        q('[data-sig-x]').style.left = `${s.x * 100}%`;
+        q('[data-sig-name]').textContent = c.name;
+        q('[data-sig-hint]').textContent = s.hint;
+        q('[data-sig-hint]').hidden = !s.hint;
+        qa<HTMLInputElement>('input[name="trial-sev"]').forEach((r) => (r.checked = r.value === sev));
+        q<HTMLInputElement>('[data-sig-comment]').value = '';
+        if (alarmed(s.cat)) {
+          lamp(c.name);
+          log(fill(T.logAlarm, { name: c.name }), 'is-alarm');
+        }
+        q('[data-sig]').hidden = false;
+        q('[data-done]').hidden = true;
+        header();
         rules();
         return;
       }
-      q('[data-trial-card]').hidden = true;
-      q('[data-trial-done]').hidden = false;
+      // Fine pezza: va nello storico, salvabile per intero.
+      history.unshift({
+        code: `P-0${pieceNo}`,
+        when: T.historyNow,
+        length: 50,
+        defects: [...decisions],
+        saveable: true,
+        comment: '',
+      });
+      q('[data-sig]').hidden = true;
+      q('[data-done]').hidden = false;
+      header();
       rules();
     };
 
     const choose = (confirm: boolean) => {
-      const it = D.items[index];
-      if (!it) return;
-      const sev = root.querySelector<HTMLInputElement>('input[name="trial-sev"]:checked')?.value ?? it.sev;
+      const s = D.signals[index];
+      if (!s) return;
+      const c = cat(s.cat);
+      const sev = (root.querySelector<HTMLInputElement>('input[name="trial-sev"]:checked')?.value ?? capSev(s.cat)) as Sev;
       if (confirm) {
         counts.confirmed += 1;
-        if (sev !== it.sev) learnedSev.set(it.group, sev);
-        log(fill(D.t.logConfirm, { m: fmt(it.at), name: it.name, sev: D.sevs[sev].toLowerCase() }));
-        if (sev === 'continuous') log(D.t.machine, 'is-machine');
+        decisions.push({ cat: s.cat, at: s.at });
+        if (sev !== capSev(s.cat)) learnedSev.set(s.cat, sev);
+        else learnedSev.delete(s.cat);
+        log(fill(T.logConfirm, { m: fmt(s.at), name: c.name, sev: sevName(sev) }));
+        if (sev === 'continuous') log(T.machine, 'is-alarm');
       } else {
         counts.rejected += 1;
-        rejected.add(it.group);
-        log(fill(D.t.logReject, { m: fmt(it.at), name: it.name }));
+        rejected.add(s.cat);
+        log(fill(T.logReject, { m: fmt(s.at), name: c.name }));
       }
       index += 1;
       next();
     };
+    q('[data-confirm]').addEventListener('click', () => choose(true));
+    q('[data-reject]').addEventListener('click', () => choose(false));
 
-    q('[data-trial-confirm]').addEventListener('click', () => choose(true));
-    q('[data-trial-reject]').addEventListener('click', () => choose(false));
-    q('[data-trial-restart]').addEventListener('click', () => {
+    // Nuova pezza: le regole e quello che BrainTex ha imparato restano.
+    q('[data-next-piece]').addEventListener('click', () => {
+      pieceNo += 1;
       index = 0;
+      decisions = [];
+      next();
+      q<HTMLButtonElement>('[data-confirm]').focus();
+    });
+    q('[data-reset]').addEventListener('click', () => {
+      pieceNo = 413;
+      index = 0;
+      decisions = [];
       rejected = new Set();
       learnedSev = new Map();
       Object.assign(counts, { confirmed: 0, rejected: 0, auto: 0 });
-      q('[data-trial-log]').replaceChildren();
+      history.splice(0, history.length, ...D.history.map((p) => ({ ...p, defects: [...p.defects] })));
+      archive.splice(0);
+      q('[data-log]').replaceChildren();
+      lamp(null);
       next();
-      q<HTMLButtonElement>('[data-trial-confirm]').focus();
+      q<HTMLButtonElement>('[data-confirm]').focus();
     });
+
+    // ---- Storico e archivio -------------------------------------------------------------------------
+    const pieceRow = (p: Piece, action: HTMLButtonElement) => {
+      const li = el('li');
+      const info = el('span');
+      info.append(el('strong', { textContent: p.code }), ' ', el('span', { className: 'piece__meta', textContent: `${p.when} · ${fmt(p.length)} m · ${(p.defects.length === 1 ? T.defectOne : fill(T.defectsCount, { n: String(p.defects.length) }))}` }));
+      li.append(info);
+      li.append(el('span', { className: `piece__badge${p.saveable ? ' is-ok' : ''}`, textContent: p.saveable ? T.saveable : T.notSaveable }));
+      li.append(action);
+      return li;
+    };
+    const renderHistory = () => {
+      q('[data-history]').replaceChildren(
+        ...history.map((p) => {
+          const b = el('button', { type: 'button', textContent: T.open });
+          b.setAttribute('aria-label', `${T.open} ${p.code}`);
+          b.addEventListener('click', () => openPiece(p));
+          return pieceRow(p, b);
+        }),
+      );
+    };
+    const openPiece = (p: Piece) => {
+      selected = p;
+      q('[data-detail]').hidden = false;
+      q('[data-detail-title]').textContent = `${p.code} · ${p.when}`;
+      q('[data-detail-defects]').replaceChildren(...p.defects.map((d) => el('li', { textContent: `${fmt(d.at)} m · ${cat(d.cat).name}` })));
+      q<HTMLTextAreaElement>('[data-detail-comment]').value = p.comment;
+      const save = q<HTMLButtonElement>('[data-detail-save-piece]');
+      save.hidden = !p.saveable || archive.includes(p);
+      q('[data-detail-toast]').textContent = '';
+      q<HTMLTextAreaElement>('[data-detail-comment]').focus();
+    };
+    q('[data-detail-save-comment]').addEventListener('click', () => {
+      if (!selected) return;
+      selected.comment = q<HTMLTextAreaElement>('[data-detail-comment]').value.trim();
+      q('[data-detail-toast]').textContent = T.commentSaved;
+    });
+    q('[data-detail-save-piece]').addEventListener('click', () => {
+      if (!selected || archive.includes(selected)) return;
+      archive.unshift(selected);
+      q<HTMLButtonElement>('[data-detail-save-piece]').hidden = true;
+      q('[data-detail-toast]').textContent = T.saved;
+    });
+    const renderArchive = () => {
+      q('[data-archive-empty]').hidden = archive.length > 0;
+      q('[data-archive-toast]').textContent = '';
+      q('[data-archive]').replaceChildren(
+        ...archive.map((p) => {
+          const b = el('button', { type: 'button', textContent: T.send });
+          b.setAttribute('aria-label', `${T.send} ${p.code}`);
+          b.addEventListener('click', () => (q('[data-archive-toast]').textContent = T.sent));
+          return pieceRow(p, b);
+        }),
+      );
+    };
+
+    // ---- Problema tecnico ---------------------------------------------------------------------------
+    q('[data-problem-send]').addEventListener('click', () => {
+      q('[data-problem-toast]').textContent = T.problemSent;
+      q<HTMLTextAreaElement>('[data-problem-note]').value = '';
+    });
+
     next();
   }
 </script>
