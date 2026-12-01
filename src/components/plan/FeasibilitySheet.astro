@@ -1,0 +1,230 @@
+---
+// Scheda per preparare l'analisi di fattibilità (solo versione completa, decisione 01/12/2026): il visitatore descrive
+// il suo reparto, tutto facoltativo. Chiede solo dati del cliente, nulla dell'hardware BrainTex. Le risposte restano
+// nel browser e arrivano a BrainTex solo con il riepilogo inviato dal form.
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Field =
+  | { id: string; kind: 'text' | 'area'; label: string; hint?: string }
+  | { id: string; kind: 'number'; label: string; unit: string }
+  | { id: string; kind: 'select'; label: string; options: string[] };
+
+const t = {
+  it: {
+    hint: 'Tutto facoltativo: rispondi a quello che sai, il resto lo vediamo insieme. Basta il ruolo delle persone, non servono nomi.',
+    summaryTitle: 'Il reparto, per il sopralluogo',
+    choose: 'Scegli…',
+    groups: [
+      {
+        legend: 'Il reparto',
+        fields: [
+          { id: 'luogo', kind: 'text', label: 'Dove si trova lo stabilimento', hint: 'Città o zona' },
+          { id: 'macchine', kind: 'area', label: 'Macchine su cui pensi di usare BrainTex', hint: 'Tipo, marca, quante: per esempio due telai e una specola' },
+          { id: 'altezza', kind: 'number', label: 'Altezza massima del tessuto', unit: 'cm' },
+          { id: 'velocita', kind: 'number', label: 'Velocità tipica di lavoro', unit: 'm/min' },
+          { id: 'turni', kind: 'select', label: 'Turni', options: ['Un turno', 'Due turni', 'Tre turni', 'Ciclo continuo'] },
+        ],
+      },
+      {
+        legend: 'I tessuti',
+        fields: [
+          { id: 'articoli', kind: 'area', label: 'Tessuti e articoli principali', hint: 'Fibre, armature, disegni, colori' },
+          { id: 'cambi', kind: 'select', label: 'Quanto spesso cambiate articolo', options: ['Raramente', 'Ogni settimana', 'Ogni giorno', 'Più volte al giorno'] },
+        ],
+      },
+      {
+        legend: 'Come lavorate oggi',
+        fields: [
+          { id: 'registro', kind: 'select', label: 'Dove annotate oggi i difetti', options: ['Su carta', 'Su un foglio elettronico', 'Nel gestionale', 'Non li annotiamo', 'Altro'] },
+          { id: 'gestionale', kind: 'text', label: 'Gestionale in uso', hint: 'ERP, MES o altro, se c’è' },
+          { id: 'rete', kind: 'select', label: 'C’è un collegamento di rete in reparto?', options: ['Sì', 'No', 'Da verificare'] },
+          { id: 'spazio', kind: 'select', label: 'C’è spazio sopra o vicino al tessuto per un’unità di ispezione?', options: ['Sì', 'No', 'Da verificare'] },
+          { id: 'referente', kind: 'text', label: 'Chi segue il progetto', hint: 'Il ruolo: per esempio responsabile qualità' },
+          { id: 'partenza', kind: 'select', label: 'Quando vorresti partire', options: ['Entro tre mesi', 'Tra tre e sei mesi', 'Entro un anno', 'Ancora da capire'] },
+          { id: 'note', kind: 'area', label: 'Altro che dovremmo sapere' },
+        ],
+      },
+    ] as { legend: string; fields: Field[] }[],
+  },
+  en: {
+    hint: 'Everything is optional: answer what you know, we will work out the rest together. Roles are enough, no names needed.',
+    summaryTitle: 'Your department, for the site visit',
+    choose: 'Choose…',
+    groups: [
+      {
+        legend: 'Your department',
+        fields: [
+          { id: 'luogo', kind: 'text', label: 'Where the plant is', hint: 'Town or area' },
+          { id: 'macchine', kind: 'area', label: 'Machines where you would use BrainTex', hint: 'Type, make, how many: for example two looms and an inspection frame' },
+          { id: 'altezza', kind: 'number', label: 'Maximum fabric width', unit: 'cm' },
+          { id: 'velocita', kind: 'number', label: 'Typical working speed', unit: 'm/min' },
+          { id: 'turni', kind: 'select', label: 'Shifts', options: ['One shift', 'Two shifts', 'Three shifts', 'Continuous'] },
+        ],
+      },
+      {
+        legend: 'Your fabrics',
+        fields: [
+          { id: 'articoli', kind: 'area', label: 'Main fabrics and articles', hint: 'Fibres, weaves, patterns, colours' },
+          { id: 'cambi', kind: 'select', label: 'How often you change article', options: ['Rarely', 'Every week', 'Every day', 'Several times a day'] },
+        ],
+      },
+      {
+        legend: 'How you work today',
+        fields: [
+          { id: 'registro', kind: 'select', label: 'Where you record defects today', options: ['On paper', 'In a spreadsheet', 'In the management system', 'We do not record them', 'Other'] },
+          { id: 'gestionale', kind: 'text', label: 'Management system in use', hint: 'ERP, MES or other, if any' },
+          { id: 'rete', kind: 'select', label: 'Is there a network connection in the department?', options: ['Yes', 'No', 'To be checked'] },
+          { id: 'spazio', kind: 'select', label: 'Is there room above or near the fabric for an inspection unit?', options: ['Yes', 'No', 'To be checked'] },
+          { id: 'referente', kind: 'text', label: 'Who leads the project', hint: 'The role: for example quality manager' },
+          { id: 'partenza', kind: 'select', label: 'When you would like to start', options: ['Within three months', 'In three to six months', 'Within a year', 'Not sure yet'] },
+          { id: 'note', kind: 'area', label: 'Anything else we should know' },
+        ],
+      },
+    ] as { legend: string; fields: Field[] }[],
+  },
+}[lang];
+
+const texts = JSON.stringify({ summaryTitle: t.summaryTitle });
+---
+
+<form class="site card" data-site-sheet={texts} novalidate>
+  <p class="site__hint">{t.hint}</p>
+  <div class="site__groups">
+    {
+      t.groups.map((g) => (
+        <fieldset class="site__group">
+          <legend>{g.legend}</legend>
+          {g.fields.map((f) => (
+            <div class={`site__field${f.kind === 'area' ? ' site__field--wide' : ''}`}>
+              <label for={`fs-${f.id}`}>
+                {f.label}
+                {f.kind === 'number' && <span class="site__unit"> ({f.unit})</span>}
+              </label>
+              {f.kind === 'text' && (
+                <input id={`fs-${f.id}`} type="text" maxlength="200" data-label={f.label} placeholder={f.hint} />
+              )}
+              {f.kind === 'area' && (
+                <textarea id={`fs-${f.id}`} rows="3" maxlength="600" data-label={f.label} placeholder={f.hint} />
+              )}
+              {f.kind === 'number' && (
+                <input id={`fs-${f.id}`} type="number" min="0" step="any" inputmode="decimal" data-label={f.label} data-unit={f.unit} />
+              )}
+              {f.kind === 'select' && (
+                <select id={`fs-${f.id}`} data-label={f.label}>
+                  <option value="">{t.choose}</option>
+                  {f.options.map((o) => (
+                    <option>{o}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+          ))}
+        </fieldset>
+      ))
+    }
+  </div>
+</form>
+
+<style>
+  .site__hint {
+    color: var(--text-muted);
+  }
+
+  .site__groups {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .site__group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .site__group legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .site__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .site__field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .site__field label {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .site__unit {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .site__field input,
+  .site__field select,
+  .site__field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .site__field textarea {
+    resize: vertical;
+  }
+
+  .site__field input:focus-visible,
+  .site__field select:focus-visible,
+  .site__field textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+</style>
+
+<script>
+  import { setPlan } from '../../lib/plan-state';
+
+  const form = document.querySelector<HTMLFormElement>('[data-site-sheet]');
+  if (form) {
+    const T = JSON.parse(form.dataset.siteSheet ?? '{}') as { summaryTitle: string };
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-label]')];
+
+    const update = () => {
+      setPlan({
+        site: {
+          title: T.summaryTitle,
+          lines: fields
+            .map((f) => ({ f, value: f.value.trim() }))
+            .filter(({ value }) => value !== '')
+            .map(({ f, value }) => ({ label: f.dataset.label ?? '', value: f.dataset.unit ? `${value} ${f.dataset.unit}` : value })),
+        },
+      });
+    };
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+  }
+</script>

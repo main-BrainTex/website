@@ -1,4 +1,4 @@
-// Stato condiviso, solo nel browser, tra configuratore della linea, scelta delle funzioni, calcolatore e riepilogo (versione completa).
+// Stato condiviso, solo nel browser, tra configuratore della linea, scelta delle funzioni, calcolatore, scheda del reparto e riepilogo (versione completa).
 // Nessun dato esce dalla pagina finché il visitatore non decide di inviarlo dal modulo di contatto.
 
 export interface PlanLine {
@@ -16,6 +16,7 @@ export interface PlanState {
   features?: PlanSection;
   inputs?: PlanSection;
   results?: PlanSection;
+  site?: PlanSection;
 }
 
 const state: PlanState = {};

@@ -1,5 +1,5 @@
 ---
-// Riepilogo di configuratore e calcolatore (versione completa): si stampa o si salva in PDF,
+// Riepilogo di configuratore, funzioni, calcolatore e scheda del reparto (versione completa): si stampa o si salva in PDF,
 // oppure si manda a BrainTex aprendo il modulo di contatto con il testo già scritto.
 import { href, type Lang } from '../../i18n';
 
@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const t = {
   it: {
     heading: 'Riepilogo BrainTex',
-    empty: 'Configura la tua linea e fai i conti qui sopra: il riepilogo si compone da solo.',
+    empty: 'Usa gli strumenti qui sopra, anche solo uno: il riepilogo si compone da solo.',
     date: 'Preparato il',
     disclaimer: 'Stima indicativa preparata sul sito di BrainTex con i dati inseriti dal visitatore: non è un’offerta né una promessa di risultato.',
     print: 'Stampa o salva in PDF',
@@ -22,7 +22,7 @@ const t = {
   },
   en: {
     heading: 'BrainTex summary',
-    empty: 'Configure your line and do the maths above: the summary builds itself.',
+    empty: 'Use the tools above, even just one: the summary builds itself.',
     date: 'Prepared on',
     disclaimer: 'Indicative estimate prepared on the BrainTex website with the visitor’s own data: it is neither an offer nor a promise of results.',
     print: 'Print or save as PDF',
@@ -162,7 +162,7 @@ const texts = JSON.stringify({ date: t.date, intro: t.intro, disclaimer: t.discl
     root.querySelector<HTMLElement>('[data-summary-date]')!.textContent = `${T.date} ${today}`;
 
     const render = (s: PlanState) => {
-      const sections = [s.config, s.features, s.inputs, s.results].filter((x) => x && x.lines.length) as NonNullable<PlanState['config']>[];
+      const sections = [s.config, s.features, s.inputs, s.results, s.site].filter((x) => x && x.lines.length) as NonNullable<PlanState['config']>[];
       emptyEl.hidden = sections.length > 0;
       sectionsEl.replaceChildren(
         ...sections.map((sec) => {

@@ -6,6 +6,7 @@ import FactorySim from '../components/factory/FactorySim.astro';
 import LineConfigurator from '../components/plan/LineConfigurator.astro';
 import FeaturePicker from '../components/plan/FeaturePicker.astro';
 import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
+import FeasibilitySheet from '../components/plan/FeasibilitySheet.astro';
 import PlanSummary from '../components/plan/PlanSummary.astro';
 import { EVENTS, TOUR } from '../data/factory';
 import { href, type Lang } from '../i18n';
@@ -39,6 +40,7 @@ const t = {
       ['configura', 'Configura la tua linea'],
       ['funzioni', 'Scegli le funzioni'],
       ['calcolatore', 'Fai i conti'],
+      ['fattibilita', 'Prepara il sopralluogo'],
       ['riepilogo', 'Il tuo riepilogo'],
     ],
     featuresEyebrow: 'Le funzioni',
@@ -50,6 +52,9 @@ const t = {
     calcEyebrow: 'Fai i conti',
     calcTitle: 'Quanto ti costa oggi la non qualità, e quanto vale cambiare?',
     calcLead: 'Parti dai tuoi numeri di oggi, aggiungi i miglioramenti che ti aspetti e dai un peso ai benefici che non stanno in una fattura.',
+    siteEyebrow: 'Prepara il sopralluogo',
+    siteTitle: 'Raccontaci il tuo reparto.',
+    siteLead: 'Il primo passo è l’analisi di fattibilità, con un sopralluogo. Se ci dici prima come lavorate, arriviamo già preparati e il tempo in reparto si usa meglio.',
     summaryEyebrow: 'Il tuo riepilogo',
     summaryTitle: 'Tutto in una pagina, da tenere o da mandarci.',
   },
@@ -76,6 +81,7 @@ const t = {
       ['configura', 'Configure your line'],
       ['funzioni', 'Choose the features'],
       ['calcolatore', 'Do the maths'],
+      ['fattibilita', 'Prepare the site visit'],
       ['riepilogo', 'Your summary'],
     ],
     featuresEyebrow: 'The features',
@@ -87,6 +93,9 @@ const t = {
     calcEyebrow: 'Do the maths',
     calcTitle: 'What does poor quality cost you today, and what is change worth?',
     calcLead: 'Start from today’s figures, add the improvements you expect and weigh the benefits that never appear on an invoice.',
+    siteEyebrow: 'Prepare the site visit',
+    siteTitle: 'Tell us about your department.',
+    siteLead: 'The first step is the feasibility study, with a site visit. If you tell us beforehand how you work, we arrive prepared and the time on the shop floor is better spent.',
     summaryEyebrow: 'Your summary',
     summaryTitle: 'Everything on one page, to keep or to send us.',
   },
@@ -199,7 +208,18 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
     </div>
   </section>
 
-  <section class="section" id="riepilogo">
+  <section class="section" id="fattibilita">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.siteEyebrow}</p>
+        <h2>{t.siteTitle}</h2>
+        <p class="lead">{t.siteLead}</p>
+      </div>
+      <FeasibilitySheet lang={lang} />
+    </div>
+  </section>
+
+  <section class="section section--surface" id="riepilogo">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <p class="eyebrow">{t.summaryEyebrow}</p>
