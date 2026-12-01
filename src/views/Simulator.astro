@@ -91,9 +91,7 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead}>
     <p class="factory-note">{t.note}</p>
     <nav class="jump" aria-label={t.jumpLabel}>
-      <ul class="plain">
-        {t.jumps.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
-      </ul>
+      {t.jumps.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
     </nav>
   </PageHero>
 
@@ -195,6 +193,29 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
 </Base>
 
 <style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .jump a:hover,
+  .jump a:focus-visible {
+    border-color: var(--accent);
+  }
+
   .factory-note {
     margin-top: 1rem;
     font-style: italic;

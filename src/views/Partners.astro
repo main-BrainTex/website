@@ -193,3 +193,31 @@ const t = {
     ))
   }
 </Base>
+
+<style>
+  .jump {
+    margin-top: 1.75rem;
+  }
+
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .jump a {
+    display: inline-block;
+    padding: 0.45rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .jump a:hover,
+  .jump a:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>
