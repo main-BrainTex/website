@@ -442,3 +442,33 @@ a.card:hover {
 [data-reveal='4'] {
   --reveal-delay: 0.32s;
 }
+
+/* Collegamenti rapidi alle sezioni, sotto il titolo della pagina */
+.jump {
+  margin-top: 1.75rem;
+}
+
+.jump ul,
+.jump ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.jump a:hover,
+.jump a:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
