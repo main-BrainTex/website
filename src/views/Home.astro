@@ -128,25 +128,6 @@ const t = {
     claimLink: 'Scopri l’impatto ambientale',
     claimText:
       'BrainTex è una soluzione concreta per guidare il cambiamento verso un’industria più sostenibile: meno scarti, meno rilavorazioni, più valore da ogni metro prodotto.',
-    doorsEyebrow: 'Non solo aziende',
-    doorsTitle: 'C’è una porta anche per te.',
-    doors: [
-      {
-        key: 'careers',
-        title: 'Lavora con noi',
-        text: 'Ti piace trovare quello che gli altri non vedono? Mandaci la tua candidatura.',
-      },
-      {
-        key: 'about',
-        title: 'Università e istituzioni',
-        text: 'Chi siamo, da dove veniamo e i riconoscimenti ricevuti.',
-      },
-      {
-        key: 'press',
-        title: 'Stampa',
-        text: 'Articoli, interviste e premi: cosa dicono di BrainTex.',
-      },
-    ] as const,
     more: 'Vai',
     ctaTitle: 'Collabora con noi!',
     ctaText:
@@ -267,25 +248,6 @@ const t = {
     claimLink: 'See the environmental impact',
     claimText:
       'BrainTex is a concrete way to lead the shift towards a more sustainable industry: less waste, less rework, more value from every metre produced.',
-    doorsEyebrow: 'Not only companies',
-    doorsTitle: 'There’s a door for you too.',
-    doors: [
-      {
-        key: 'careers',
-        title: 'Careers',
-        text: 'Do you enjoy finding what others miss? Send us your application.',
-      },
-      {
-        key: 'about',
-        title: 'Universities & institutions',
-        text: 'Who we are, where we come from and the awards we have received.',
-      },
-      {
-        key: 'press',
-        title: 'Press',
-        text: 'Articles, interviews and awards: what people say about BrainTex.',
-      },
-    ] as const,
     more: 'Go',
     ctaTitle: 'Let’s work together!',
     ctaText:
@@ -502,34 +464,6 @@ const jsonLd = {
       <a class="btn btn--ghost" href={href('sustainability', lang)}>{t.claimLink}</a>
     </div>
   </section>
-
-  {
-    IS_FULL_EDITION && (
-  <section class="section section--raised">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.doorsEyebrow}</p>
-        <h2>{t.doorsTitle}</h2>
-      </div>
-      <ul class="grid grid--3 plain">
-        {
-          t.doors.map((d, i) => (
-            <li data-reveal={String(i + 1)}>
-              <a class="card door" href={href(d.key, lang)}>
-                <h3>{d.title}</h3>
-                <p>{d.text}</p>
-                <span class="card__more" aria-hidden="true">
-                  {t.more} <span class="arrow" />
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-    )
-  }
 
   <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
 </Base>
