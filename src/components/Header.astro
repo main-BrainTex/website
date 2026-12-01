@@ -1,5 +1,6 @@
 ---
 import { href, isPublished, UI, LANGS, type Lang, type RouteKey } from '../i18n';
+import { IS_FULL_EDITION } from '../config';
 import Logo from './Logo.astro';
 
 interface Props {
@@ -15,7 +16,8 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
   { key: 'company', items: ['about', 'press'] },
   { key: 'resources', items: ['glossary', 'faq'] },
 ]
-  .map((g) => ({ ...g, items: g.items.filter(isPublished) }))
+  // Nella versione completa Investitori non sta nel menu ma solo nel footer (decisione 01/12/2026).
+  .map((g) => ({ ...g, items: g.items.filter((k) => isPublished(k) && !(IS_FULL_EDITION && k === 'investors')) }))
   .filter((g) => g.items.length > 0);
 ---
 

@@ -1,5 +1,5 @@
 ---
-import { formatAddress, IS_FULL_EDITION, RESERVED_URL, SITE } from '../config';
+import { formatAddress, IS_FULL_EDITION, PUBLIC_SITE_URL, RESERVED_URL, SITE } from '../config';
 import { href, isPublished, UI, type Lang, type RouteKey } from '../i18n';
 import Logo from './Logo.astro';
 import { Image } from 'astro:assets';
@@ -20,6 +20,8 @@ const links = (
 ).filter(isPublished);
 // Nella versione pubblica, link all'area riservata (versione completa), se configurata.
 const reservedUrl = IS_FULL_EDITION ? '' : RESERVED_URL;
+// Nella versione completa, link al sito pubblico (dove ci sono anche Chi siamo, Partner, Lavora con noi, Parlano di noi).
+const publicUrl = IS_FULL_EDITION ? `${PUBLIC_SITE_URL}${lang === 'en' ? 'en' : ''}` : '';
 const year = new Date().getFullYear();
 ---
 
@@ -38,6 +40,7 @@ const year = new Date().getFullYear();
         <ul class="site-footer__links">
           {links.map((key) => <li><a href={href(key, lang)}>{t.nav[key]}</a></li>)}
           {reservedUrl && <li><a class="site-footer__reserved" href={reservedUrl}>{f.reserved}</a></li>}
+          {publicUrl && <li><a class="site-footer__reserved" href={publicUrl}>{f.publicSite}</a></li>}
         </ul>
       </nav>
     </div>

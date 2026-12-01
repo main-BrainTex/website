@@ -1,21 +1,22 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { FULL_ONLY_ROUTES, LANGS, ROUTES } from './src/i18n.ts';
+import { FULL_ONLY_ROUTES, LANGS, PUBLIC_ONLY_ROUTES, ROUTES } from './src/i18n.ts';
 
 // BASE_PATH: '/website/' per l'anteprima su GitHub Pages, '/' alla radice di www.braintex.it.
 const base = process.env.BASE_PATH || '/';
 
-// EDITION=public compila la versione pubblica: le pagine riservate (src/full-pages) non vengono generate,
-// così il loro contenuto non finisce nei file pubblicati. Senza EDITION si compila la versione completa.
+// Pagine che esistono in una sola edizione, generate solo lì così il loro contenuto non finisce nell'altra:
+// src/full-pages solo nella versione completa (senza EDITION), src/public-pages solo nella pubblica (EDITION=public).
 /** @type {import('astro').AstroIntegration} */
-const fullOnlyPages = {
-  name: 'braintex-full-only-pages',
+const editionPages = {
+  name: 'braintex-edition-pages',
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
-      if (process.env.EDITION === 'public') return;
-      for (const key of FULL_ONLY_ROUTES) {
+      const isPublic = process.env.EDITION === 'public';
+      const [keys, dir] = isPublic ? [PUBLIC_ONLY_ROUTES, 'public-pages'] : [FULL_ONLY_ROUTES, 'full-pages'];
+      for (const key of keys) {
         for (const lang of LANGS) {
-          injectRoute({ pattern: ROUTES[key][lang], entrypoint: `./src/full-pages/${key}-${lang}.astro` });
+          injectRoute({ pattern: ROUTES[key][lang], entrypoint: `./src/${dir}/${key}-${lang}.astro` });
         }
       }
     },
@@ -25,7 +26,7 @@ const fullOnlyPages = {
 export default defineConfig({
   site: 'https://www.braintex.it',
   base,
-  integrations: [fullOnlyPages],
+  integrations: [editionPages],
   // URL senza slash finale e file .html (es. /privacypolicy-braintex), come sul sito attuale.
   trailingSlash: 'never',
   build: {

@@ -1,5 +1,5 @@
 // Rotte bilingui: italiano alla radice, inglese sotto /en.
-import { IS_FULL_EDITION, SITE } from './config';
+import { IS_FULL_EDITION, PUBLIC_SITE_URL, SITE } from './config';
 
 export type Lang = 'it' | 'en';
 export const LANGS: Lang[] = ['it', 'en'];
@@ -27,8 +27,15 @@ export type RouteKey = keyof typeof ROUTES;
 /** Pagine solo nella versione completa (area riservata): nella versione pubblica non vengono generate. */
 export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator'];
 
+/**
+ * Pagine solo nella versione pubblica (decisione 01/12/2026): nella completa, chi valuta BrainTex non ne ha bisogno.
+ * I collegamenti a queste pagine dalla completa portano al sito pubblico.
+ */
+export const PUBLIC_ONLY_ROUTES: readonly RouteKey[] = ['about', 'careers', 'partners', 'press'];
+
 /** true se la pagina esiste nell'edizione che si sta compilando. */
-export const isPublished = (key: RouteKey) => IS_FULL_EDITION || !FULL_ONLY_ROUTES.includes(key);
+export const isPublished = (key: RouteKey) =>
+  IS_FULL_EDITION ? !PUBLIC_ONLY_ROUTES.includes(key) : !FULL_ONLY_ROUTES.includes(key);
 
 /** Pagine generate nell'edizione corrente (menu, footer, sitemap). */
 export const PUBLISHED_ROUTES = (Object.keys(ROUTES) as RouteKey[]).filter(isPublished);
@@ -42,6 +49,8 @@ export function withBase(path: string): string {
 
 /** Link interno a una pagina nella lingua data. */
 export function href(key: RouteKey, lang: Lang): string {
+  // Nella completa, le pagine solo pubbliche si aprono sul sito pubblico.
+  if (IS_FULL_EDITION && PUBLIC_ONLY_ROUTES.includes(key)) return `${PUBLIC_SITE_URL}${ROUTES[key][lang].slice(1)}`;
   return withBase(ROUTES[key][lang]);
 }
 
@@ -88,6 +97,7 @@ export const UI = {
       cookiePrefs: 'Preferenze cookie',
       follow: 'Seguici su LinkedIn',
       reserved: 'Area riservata',
+      publicSite: 'Sito pubblico',
     },
   },
   en: {
@@ -127,6 +137,7 @@ export const UI = {
       cookiePrefs: 'Cookie preferences',
       follow: 'Follow us on LinkedIn',
       reserved: 'Reserved area',
+      publicSite: 'Public website',
     },
   },
 } as const;

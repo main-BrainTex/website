@@ -47,5 +47,11 @@ export const IS_FULL_EDITION = EDITION === 'full';
 /** Indirizzo dell'area riservata (versione completa), linkato dalla versione pubblica. Vuoto = nessun link. */
 export const RESERVED_URL = process.env.PUBLIC_RESERVED_URL ?? '';
 
+/**
+ * Indirizzo del sito pubblico, usato dalla versione completa per il link "Sito pubblico" e per le pagine
+ * che esistono solo nella pubblica (Chi siamo, Partner, Lavora con noi, Parlano di noi). Predefinito: www.braintex.it.
+ */
+export const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || `${SITE.origin}/`).replace(/\/?$/, '/');
+
 /** Indicizzabile dai motori solo il sito pubblico in produzione: la versione completa mai. */
 export const IS_INDEXABLE = IS_PRODUCTION && !IS_FULL_EDITION;
