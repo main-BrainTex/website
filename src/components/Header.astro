@@ -27,6 +27,14 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
       <Logo eager />
     </a>
 
+    {
+      !IS_FULL_EDITION && (
+        <a class="btn site-header__demo" href={`${href('contact', lang)}?chi=cliente&tema=demo`}>
+          <span><span class="site-header__demo-pre">{t.demoPre}</span><span class="site-header__demo-main">{t.demoMain}</span></span>
+        </a>
+      )
+    }
+
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
       <span class="nav-toggle__bars" aria-hidden="true"></span>
       <span class="visually-hidden">{t.menu}</span>
@@ -54,7 +62,12 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
           ))
         }
       </ul>
-      <a class="btn site-nav__cta" href={href('contact', lang)} aria-current={routeKey === 'contact' ? 'page' : undefined}>
+      {/* Nella pubblica il pulsante in evidenza è "Richiedi una demo" e Contatti diventa un collegamento semplice (decisione 01/12/2026). */}
+      <a
+        class:list={[IS_FULL_EDITION ? 'btn site-nav__cta' : 'site-nav__link']}
+        href={href('contact', lang)}
+        aria-current={routeKey === 'contact' ? 'page' : undefined}
+      >
         {t.nav.contact}
       </a>
       <a
@@ -96,8 +109,10 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
 
   .site-nav {
     display: flex;
+    order: 1;
     align-items: center;
     gap: 1.25rem;
+    margin-left: auto;
   }
 
   .site-nav__groups {
@@ -114,6 +129,7 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
 
   .nav-group__btn {
     display: flex;
+    white-space: nowrap;
     align-items: center;
     gap: 0.45rem;
     padding: 0.4rem 0;
@@ -170,7 +186,7 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
     display: block;
   }
 
-  @media (hover: hover) and (pointer: fine) and (min-width: 56.01rem) {
+  @media (hover: hover) and (pointer: fine) and (min-width: 62.01rem) {
     .nav-group:hover .nav-group__menu {
       display: block;
     }
@@ -205,6 +221,26 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
     min-height: 2.5rem;
     padding: 0.55rem 1.15rem;
     font-size: 0.95rem;
+  }
+
+  .site-nav__link {
+    padding: 0.4rem 0;
+    border-bottom: 2px solid transparent;
+    color: var(--text);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  .site-nav__link[aria-current='page'] {
+    border-bottom-color: var(--accent);
+  }
+
+  .site-header__demo {
+    order: 2;
+    min-height: 2.5rem;
+    padding: 0.55rem 1.15rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
   }
 
   .site-nav__lang {
@@ -256,9 +292,31 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
     top: 6px;
   }
 
-  @media (max-width: 56rem) {
+  @media (max-width: 62rem) {
     .nav-toggle {
       display: block;
+      order: 3;
+    }
+
+    .site-header__brand {
+      margin-right: auto;
+    }
+
+    .site-header__demo {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .site-nav__link {
+      padding-block: 0.85rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 1.1rem;
+    }
+
+    .site-nav__link[aria-current='page'] {
+      border-bottom-color: var(--line);
+      color: var(--accent);
     }
 
     .site-nav {
@@ -323,8 +381,24 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
     }
   }
 
+  /* Su telefono stretto il pulsante mostra solo "Demo"; il testo intero resta per gli screen reader */
+  @media (max-width: 30rem) {
+    .site-header__demo-pre {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .site-header__demo-main {
+      text-transform: capitalize;
+    }
+  }
+
   /* Senza JS il menu resta visibile e il pulsante sparisce; con JS si apre col pulsante */
-  @media (max-width: 56rem) and (scripting: none) {
+  @media (max-width: 62rem) and (scripting: none) {
     .nav-toggle {
       display: none;
     }
@@ -334,7 +408,7 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
     }
   }
 
-  @media (max-width: 56rem) and (scripting: enabled) {
+  @media (max-width: 62rem) and (scripting: enabled) {
     .site-nav:not(.is-open) {
       display: none;
     }

@@ -67,6 +67,8 @@ export const UI = {
     navGroups: { solution: 'Soluzione', collab: 'Collabora', company: 'Azienda', resources: 'Risorse' },
     langSwitch: 'English',
     langSwitchLabel: 'Read in English',
+    demoPre: 'Richiedi una ',
+    demoMain: 'demo',
     nav: {
       product: 'Prodotto',
       simulator: 'Simulatore',
@@ -107,6 +109,8 @@ export const UI = {
     navGroups: { solution: 'Solution', collab: 'Work with us', company: 'Company', resources: 'Resources' },
     langSwitch: 'Italiano',
     langSwitchLabel: 'Leggi in italiano',
+    demoPre: 'Request a ',
+    demoMain: 'demo',
     nav: {
       product: 'Product',
       simulator: 'Simulator',
