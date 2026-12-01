@@ -1,11 +1,15 @@
 ---
 // Modulo contatti unico per tutti i pubblici: il campo "Chi sei?" finisce nell'oggetto dell'email.
+import { IS_FULL_EDITION } from '../config';
 import { href, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+
+// Nella versione completa scrivono solo clienti e investitori: gli altri pubblici passano dal sito pubblico.
+const FULL_AUDIENCES = ['cliente', 'terzista', 'confezionista', 'investitore', 'altro'];
 
 const t = {
   it: {
@@ -215,7 +219,9 @@ const variants = JSON.stringify({
     <label for="cf-audience">{t.audience} <span class="req" aria-hidden="true">*</span></label>
     <select id="cf-audience" name="audience" required aria-describedby="cf-audience-err">
       <option value="">{t.choose}</option>
-      {Object.entries(t.audiences).map(([value, label]) => <option value={value}>{label}</option>)}
+      {Object.entries(t.audiences)
+        .filter(([value]) => !IS_FULL_EDITION || FULL_AUDIENCES.includes(value))
+        .map(([value, label]) => <option value={value}>{label}</option>)}
     </select>
     <p class="field__error" id="cf-audience-err" data-error={t.errors.audience}></p>
   </div>
@@ -230,46 +236,52 @@ const variants = JSON.stringify({
     <p class="field__error" id="cf-company-err" data-error={t.errors.company}></p>
   </div>
 
-  {/* Campi in più per i fornitori: compaiono solo scegliendo "Fornitore" */}
-  <div class="field field--wide" data-for="fornitore" hidden>
-    <label for="cf-supplier-category">{t.supplierCategory} <span class="req" aria-hidden="true">*</span></label>
-    <select id="cf-supplier-category" name="supplierCategory" required disabled aria-describedby="cf-supplier-category-err">
-      <option value="">{t.choose}</option>
-      {Object.values(t.supplierCategories).map((label) => <option>{label}</option>)}
-    </select>
-    <p class="field__error" id="cf-supplier-category-err" data-error={t.errors.supplierCategory}></p>
-  </div>
+  {
+    !IS_FULL_EDITION && (
+      <>
+      {/* Campi in più per i fornitori: compaiono solo scegliendo "Fornitore" */}
+      <div class="field field--wide" data-for="fornitore" hidden>
+        <label for="cf-supplier-category">{t.supplierCategory} <span class="req" aria-hidden="true">*</span></label>
+        <select id="cf-supplier-category" name="supplierCategory" required disabled aria-describedby="cf-supplier-category-err">
+          <option value="">{t.choose}</option>
+          {Object.values(t.supplierCategories).map((label) => <option>{label}</option>)}
+        </select>
+        <p class="field__error" id="cf-supplier-category-err" data-error={t.errors.supplierCategory}></p>
+      </div>
 
-  {/* Campi in più per le proposte di progetto */}
-  <div class="field" data-for="progetto" hidden>
-    <label for="cf-project-type">{t.projectType} <span class="req" aria-hidden="true">*</span></label>
-    <select id="cf-project-type" name="projectType" required disabled aria-describedby="cf-project-type-err">
-      <option value="">{t.choose}</option>
-      {t.projectTypes.map((label) => <option>{label}</option>)}
-    </select>
-    <p class="field__error" id="cf-project-type-err" data-error={t.errors.projectType}></p>
-  </div>
-  <div class="field" data-for="progetto" hidden>
-    <label for="cf-project-deadline">{t.projectDeadline} <span class="opt">({t.optional})</span></label>
-    <input id="cf-project-deadline" name="projectDeadline" type="date" disabled aria-describedby="cf-project-deadline-hint" />
-    <p class="field__hint" id="cf-project-deadline-hint">{t.projectDeadlineHint}</p>
-  </div>
+      {/* Campi in più per le proposte di progetto */}
+      <div class="field" data-for="progetto" hidden>
+        <label for="cf-project-type">{t.projectType} <span class="req" aria-hidden="true">*</span></label>
+        <select id="cf-project-type" name="projectType" required disabled aria-describedby="cf-project-type-err">
+          <option value="">{t.choose}</option>
+          {t.projectTypes.map((label) => <option>{label}</option>)}
+        </select>
+        <p class="field__error" id="cf-project-type-err" data-error={t.errors.projectType}></p>
+      </div>
+      <div class="field" data-for="progetto" hidden>
+        <label for="cf-project-deadline">{t.projectDeadline} <span class="opt">({t.optional})</span></label>
+        <input id="cf-project-deadline" name="projectDeadline" type="date" disabled aria-describedby="cf-project-deadline-hint" />
+        <p class="field__hint" id="cf-project-deadline-hint">{t.projectDeadlineHint}</p>
+      </div>
 
-  {/* Campi in più per agenti e rappresentanti */}
-  <div class="field" data-for="agente" hidden>
-    <label for="cf-agent-areas">{t.agentAreas} <span class="req" aria-hidden="true">*</span></label>
-    <input id="cf-agent-areas" name="agentAreas" type="text" required disabled maxlength="200" aria-describedby="cf-agent-areas-err" />
-    <p class="field__error" id="cf-agent-areas-err" data-error={t.errors.agentAreas}></p>
-  </div>
-  <div class="field" data-for="agente" hidden>
-    <label for="cf-agent-sectors">{t.agentSectors} <span class="opt">({t.optional})</span></label>
-    <input id="cf-agent-sectors" name="agentSectors" type="text" disabled maxlength="200" />
-  </div>
-  <div class="field field--wide" data-for="agente" hidden>
-    <label for="cf-agent-mandates">{t.agentMandates} <span class="opt">({t.optional})</span></label>
-    <input id="cf-agent-mandates" name="agentMandates" type="text" disabled maxlength="300" aria-describedby="cf-agent-mandates-hint" />
-    <p class="field__hint" id="cf-agent-mandates-hint">{t.agentMandatesHint}</p>
-  </div>
+      {/* Campi in più per agenti e rappresentanti */}
+      <div class="field" data-for="agente" hidden>
+        <label for="cf-agent-areas">{t.agentAreas} <span class="req" aria-hidden="true">*</span></label>
+        <input id="cf-agent-areas" name="agentAreas" type="text" required disabled maxlength="200" aria-describedby="cf-agent-areas-err" />
+        <p class="field__error" id="cf-agent-areas-err" data-error={t.errors.agentAreas}></p>
+      </div>
+      <div class="field" data-for="agente" hidden>
+        <label for="cf-agent-sectors">{t.agentSectors} <span class="opt">({t.optional})</span></label>
+        <input id="cf-agent-sectors" name="agentSectors" type="text" disabled maxlength="200" />
+      </div>
+      <div class="field field--wide" data-for="agente" hidden>
+        <label for="cf-agent-mandates">{t.agentMandates} <span class="opt">({t.optional})</span></label>
+        <input id="cf-agent-mandates" name="agentMandates" type="text" disabled maxlength="300" aria-describedby="cf-agent-mandates-hint" />
+        <p class="field__hint" id="cf-agent-mandates-hint">{t.agentMandatesHint}</p>
+      </div>
+      </>
+    )
+  }
 
   <div class="field field--wide">
     <label for="cf-link"><span data-link-label>{t.link}</span> <span class="opt">({t.optional})</span></label>
