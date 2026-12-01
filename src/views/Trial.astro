@@ -1,0 +1,171 @@
+---
+// Prova BrainTex (solo versione completa): una pezza, dall'inizio alla fine. Regole e ispezione nello scanner,
+// decisioni sul tablet, report costruito dalle scelte, passaggio a un nuovo articolo. Dati inventati.
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import FabricScanner from '../components/FabricScanner.astro';
+import PageHero from '../components/PageHero.astro';
+import NewArticle from '../components/demo/NewArticle.astro';
+import PieceReport from '../components/demo/PieceReport.astro';
+import TabletTrial from '../components/demo/TabletTrial.astro';
+import { href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    title: 'Prova BrainTex: una pezza, dall’inizio alla fine',
+    description: 'Imposti le regole, guardi l’ispezione, decidi dal tablet e ricevi il report della pezza: il lavoro di BrainTex passo per passo, con dati di esempio.',
+    eyebrow: 'Prova BrainTex',
+    h1: 'Una pezza, dall’inizio alla fine.',
+    lead: 'Imposti le regole, guardi l’ispezione, decidi dal tablet e ricevi il report: il lavoro di BrainTex passo per passo.',
+    note: 'Esempio illustrativo: tessuto, difetti e dati sono inventati.',
+    jumpLabel: 'I passi della prova',
+    steps: [
+      {
+        id: 'regole',
+        label: 'Le tue regole',
+        title: 'Imposta le regole e guarda l’ispezione.',
+        lead: 'Per ogni classe di difetto scegli se BrainTex la conta soltanto, la mostra sul tablet o fa scattare l’allarme. Le regole valgono anche nei passi successivi.',
+      },
+      {
+        id: 'tablet',
+        label: 'Il tablet',
+        title: 'Decidi dal tablet.',
+        lead: 'Conferma, correggi la gravità o scarta, e aggiungi un commento se serve: BrainTex impara dalle tue scelte. L’ultima parola è tua.',
+      },
+      {
+        id: 'report-pezza',
+        label: 'Il report',
+        title: 'Il report della tua pezza.',
+        lead: 'Si compone dalle scelte che hai fatto: mappa, elenco dei difetti, commenti e indicazioni.',
+      },
+      {
+        id: 'nuovo-articolo',
+        label: 'Un nuovo articolo',
+        title: 'Cambi articolo.',
+        lead: 'BrainTex impara il disegno nuovo e porta con sé le tue regole e il tuo capitolato.',
+      },
+    ],
+    step: 'Passo',
+    ctaTitle: 'Vuoi provarlo sul tuo tessuto?',
+    ctaText: 'Si parte da un’analisi di fattibilità, con un sopralluogo nel tuo reparto.',
+    ctaButton: 'Chiedi un’analisi di fattibilità',
+  },
+  en: {
+    title: 'Try BrainTex: one piece, from start to finish',
+    description: 'Set the rules, watch the inspection, decide on the tablet and get the piece report: BrainTex at work step by step, with sample data.',
+    eyebrow: 'Try BrainTex',
+    h1: 'One piece, from start to finish.',
+    lead: 'Set the rules, watch the inspection, decide on the tablet and get the report: BrainTex at work, step by step.',
+    note: 'Illustrative example: fabric, defects and data are invented.',
+    jumpLabel: 'The steps of the trial',
+    steps: [
+      {
+        id: 'regole',
+        label: 'Your rules',
+        title: 'Set the rules and watch the inspection.',
+        lead: 'For each defect class, choose whether BrainTex only counts it, shows it on the tablet or raises the alarm. The rules also apply in the next steps.',
+      },
+      {
+        id: 'tablet',
+        label: 'The tablet',
+        title: 'Decide on the tablet.',
+        lead: 'Confirm, correct the severity or dismiss, and add a comment if needed: BrainTex learns from your choices. The last word is yours.',
+      },
+      {
+        id: 'report-pezza',
+        label: 'The report',
+        title: 'Your piece report.',
+        lead: 'It is built from the choices you made: map, defect list, comments and suggestions.',
+      },
+      {
+        id: 'nuovo-articolo',
+        label: 'A new article',
+        title: 'Switch article.',
+        lead: 'BrainTex learns the new design and carries over your rules and your specification.',
+      },
+    ],
+    step: 'Step',
+    ctaTitle: 'Want to try it on your fabric?',
+    ctaText: 'It starts with a feasibility study, including a visit to your department.',
+    ctaButton: 'Ask for a feasibility study',
+  },
+}[lang];
+
+const [rules, tablet, report, article] = t.steps;
+---
+
+<Base lang={lang} routeKey="trial" title={t.title} description={t.description}>
+  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead}>
+    <p class="trial-note">{t.note}</p>
+    <nav class="jump" aria-label={t.jumpLabel}>
+      <ol class="plain">
+        {t.steps.map((s, i) => <li><a href={`#${s.id}`}>{i + 1}. {s.label}</a></li>)}
+      </ol>
+    </nav>
+  </PageHero>
+
+  <section class="section" id={rules.id}>
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.step} 1</p>
+        <h2>{rules.title}</h2>
+        <p class="lead">{rules.lead}</p>
+      </div>
+      <div class="trial-scanner">
+        <FabricScanner lang={lang} open />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--raised" id={tablet.id}>
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.step} 2</p>
+        <h2>{tablet.title}</h2>
+        <p class="lead">{tablet.lead}</p>
+      </div>
+      <TabletTrial lang={lang} />
+    </div>
+  </section>
+
+  <section class="section" id={report.id}>
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.step} 3</p>
+        <h2>{report.title}</h2>
+        <p class="lead">{report.lead}</p>
+      </div>
+      <PieceReport lang={lang} />
+    </div>
+  </section>
+
+  <section class="section section--raised" id={article.id}>
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.step} 4</p>
+        <h2>{article.title}</h2>
+        <p class="lead">{article.lead}</p>
+      </div>
+      <NewArticle lang={lang} />
+    </div>
+  </section>
+
+  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={`${href('contact', lang)}?chi=cliente&tema=fattibilita`} />
+</Base>
+
+<style>
+  .trial-note {
+    margin: 1rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .trial-scanner {
+    max-width: 48rem;
+  }
+</style>
