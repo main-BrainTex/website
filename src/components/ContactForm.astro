@@ -280,7 +280,7 @@ const variants = JSON.stringify({
 
   <div class="field field--wide">
     <label for="cf-message">{t.message} <span class="req" aria-hidden="true">*</span></label>
-    <textarea id="cf-message" name="message" rows="6" required minlength="10" maxlength="5000" aria-describedby="cf-message-hint cf-message-err"></textarea>
+    <textarea id="cf-message" name="message" rows="6" required minlength="10" maxlength="10000" aria-describedby="cf-message-hint cf-message-err"></textarea>
     <p class="field__hint" id="cf-message-hint">{t.messageHint}</p>
     <p class="field__error" id="cf-message-err" data-error={t.errors.message}></p>
   </div>
@@ -499,9 +499,18 @@ const variants = JSON.stringify({
     const topic = msg.topics[new URLSearchParams(location.search).get('tema') ?? ''];
     const messageField = form.elements.namedItem('message') as HTMLTextAreaElement;
     if (topic && !messageField.value) messageField.value = topic;
-    // Messaggio già scritto (?domanda=...): dall'assistente delle FAQ, dalle fiere o dal riepilogo del calcolatore.
+    // Messaggio già scritto (?domanda=...): dall'assistente delle FAQ o dalle fiere.
     const question = new URLSearchParams(location.search).get('domanda')?.slice(0, 4000);
     if (question && !messageField.value) messageField.value = question;
+    // Riepilogo del Simulatore (?riepilogo=1, solo versione completa): troppo lungo per l'indirizzo, arriva dalla memoria del browser e poi si cancella.
+    if (__FULL_EDITION__ && new URLSearchParams(location.search).has('riepilogo') && !messageField.value) {
+      try {
+        messageField.value = (localStorage.getItem('braintex-riepilogo') ?? '').slice(0, 10000);
+        localStorage.removeItem('braintex-riepilogo');
+      } catch {
+        // memoria del browser non disponibile: il visitatore scrive il messaggio
+      }
+    }
 
     // Campi e testi che dipendono da "Chi sei?": i campi nascosti sono disattivati, quindi non vengono né controllati né inviati.
     const variants = JSON.parse(form.dataset.variants ?? '{}') as Record<string, Record<string, string>>;
