@@ -62,7 +62,6 @@ const t = {
     problemTitle: 'Il controllo tradizionale fatica a stare al passo.',
     problemText: [
       'Il settore tessile si affida ancora a metodi di controllo tradizionali, che faticano a reggere standard di qualità sempre più alti.',
-      'Se la tua azienda vive questa difficoltà ogni giorno, BrainTex è la soluzione.',
     ],
     eyeEyebrow: 'L’occhio esperto, moltiplicato',
     eyeTitle: 'BrainTex segnala. L’operatore decide.',
@@ -182,7 +181,6 @@ const t = {
     problemTitle: 'Traditional inspection struggles to keep up.',
     problemText: [
       'The textile industry still relies on traditional inspection methods, which struggle to meet ever higher quality standards.',
-      'If your company faces this challenge every day, BrainTex is the answer.',
     ],
     eyeEyebrow: 'The expert eye, multiplied',
     eyeTitle: 'BrainTex flags. The operator decides.',
@@ -312,6 +310,9 @@ const jsonLd = {
     </div>
   </section>
 
+  {
+    /* Nella versione riservata chi entra conosce già BrainTex: "Per chi è" e "Perché BrainTex" restano solo nella pubblica. */
+    !IS_FULL_EDITION && (
   <section class="section section--raised" id="per-chi">
     <div class="wrap">
       <div class="section-head" data-reveal>
@@ -335,21 +336,27 @@ const jsonLd = {
       </ul>
     </div>
   </section>
+    )
+  }
 
   {IS_FULL_EDITION && <RoleTours lang={lang} />}
 
+  {
+    !IS_FULL_EDITION && (
   <section class="section">
     <div class="wrap split problem">
       <div data-reveal>
         <p class="eyebrow">{t.problemEyebrow}</p>
         <h2>{t.problemTitle}</h2>
-        {(IS_FULL_EDITION ? t.problemText : t.problemText.slice(0, 1)).map((p) => <p class="lead">{p}</p>)}
+        {t.problemText.map((p) => <p class="lead">{p}</p>)}
       </div>
       <div class="problem__img" data-reveal="1">
         <InspectionScene label={t.problemImg} />
       </div>
     </div>
   </section>
+    )
+  }
 
 
   <section class="section section--raised">
