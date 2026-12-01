@@ -1,9 +1,10 @@
 ---
-// Calcolatore economico (solo versione completa, decisione 30/11/2026): stima in euro calcolata nel browser
-// con i dati che inserisce il visitatore. Effetti predefiniti solo dai numeri pubblicabili (scarti e rilavorazioni
-// −50%, controllo circa 2,5 volte più veloce); gli altri partono da zero e li stima il visitatore.
+// Calcolatore del valore (solo versione completa, decisioni 30/11 e 01/12/2026). Tre parti, tutte con i dati
+// del visitatore, calcolate nel browser:
+// 1) quanto costa oggi la non qualità (scarti, rilavorazioni, controllo, contestazioni, fermi);
+// 2) i miglioramenti che il visitatore si aspetta, voce per voce (campi vuoti: nessuna ipotesi sulle prestazioni di BrainTex);
+// 3) i benefici indiretti, con un peso da 1 a 5 e, se vuole, una stima in euro: quelli non quantificati restano visibili.
 // Nessun prezzo di BrainTex: il rientro compare solo se il visitatore inserisce un suo investimento.
-import { STATS } from '../../config';
 import type { Lang } from '../../i18n';
 
 interface Props {
@@ -11,191 +12,262 @@ interface Props {
 }
 const { lang } = Astro.props;
 
-type Field = { name: string; label: string; unit: string; value: number | ''; min: number; max: number; step: number; hint?: string };
+type Field = { name: string; label: string; unit: string; value: number | ''; max: number; step: number };
+type Item = { key: string; label: string; costLabel: string };
+type Indirect = { key: string; label: string; text: string };
 
 const it = {
-  groups: [
-    {
-      title: 'La tua produzione',
-      fields: [
-        { name: 'meters', label: 'Metri prodotti o controllati all’anno', unit: 'm', value: 1_000_000, min: 0, max: 100_000_000, step: 1000 },
-        { name: 'value', label: 'Valore medio del tessuto', unit: '€/m', value: 12, min: 0, max: 500, step: 0.1 },
-        { name: 'scrap', label: 'Scarti e seconde scelte', unit: '% dei metri', value: 3, min: 0, max: 50, step: 0.1 },
-        { name: 'rework', label: 'Metri rilavorati', unit: '% dei metri', value: 2, min: 0, max: 50, step: 0.1 },
-        { name: 'reworkCost', label: 'Costo medio di una rilavorazione', unit: '€/m', value: 3, min: 0, max: 200, step: 0.1 },
-      ],
-    },
-    {
-      title: 'Il controllo',
-      fields: [
-        { name: 'hours', label: 'Ore di controllo manuale all’anno', unit: 'ore', value: 4000, min: 0, max: 500_000, step: 10 },
-        { name: 'hourCost', label: 'Costo orario del controllo', unit: '€/ora', value: 30, min: 0, max: 500, step: 0.5 },
-      ],
-    },
-    {
-      title: 'Contestazioni e fermi',
-      fields: [
-        { name: 'claims', label: 'Contestazioni all’anno', unit: '', value: 12, min: 0, max: 10_000, step: 1 },
-        { name: 'claimCost', label: 'Costo medio di una contestazione', unit: '€', value: 1500, min: 0, max: 1_000_000, step: 10 },
-        { name: 'downtime', label: 'Ore di fermo macchina per guasti all’anno', unit: 'ore', value: 100, min: 0, max: 100_000, step: 1 },
-        { name: 'downtimeCost', label: 'Costo di un’ora di fermo', unit: '€/ora', value: 200, min: 0, max: 100_000, step: 10 },
-      ],
-    },
-  ] as { title: string; fields: Field[] }[],
-  effectsTitle: 'Gli effetti di BrainTex',
-  effectsText: 'Partono dai numeri che pubblichiamo; dove non ne abbiamo, partono da zero e li stimi tu.',
-  effects: [
-    { name: 'scrapCut', label: 'Scarti e seconde scelte in meno', unit: '%', value: STATS.wasteReductionPercent, min: 0, max: 80, step: 1, hint: `Dato BrainTex: oltre il ${STATS.wasteReductionPercent}%.` },
-    { name: 'reworkCut', label: 'Rilavorazioni in meno', unit: '%', value: STATS.wasteReductionPercent, min: 0, max: 80, step: 1, hint: `Dato BrainTex: oltre il ${STATS.wasteReductionPercent}%.` },
-    { name: 'speed', label: 'Velocità del controllo rispetto a quella manuale', unit: 'volte', value: STATS.speedVsManual, min: 1, max: STATS.speedVsManual, step: 0.1, hint: `Dato BrainTex: circa ${String(STATS.speedVsManual).replace('.', ',')} volte.` },
-    { name: 'claimsCut', label: 'Contestazioni in meno', unit: '%', value: 0, min: 0, max: 90, step: 1, hint: 'La tua stima: il report di ogni pezza aiuta a evitarle e a chiuderle.' },
-    { name: 'downtimeCut', label: 'Fermi per guasti in meno', unit: '%', value: 0, min: 0, max: 90, step: 1, hint: 'La tua stima: i difetti ripetuti segnalano usura e tarature.' },
+  todayTitle: 'Oggi: quanto ti costa la non qualità',
+  todayText: 'I tuoi numeri di un anno. I valori di partenza sono solo un esempio: sostituiscili con i tuoi.',
+  today: [
+    { name: 'meters', label: 'Metri prodotti o controllati all’anno', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
+    { name: 'value', label: 'Valore medio del tessuto', unit: '€/m', value: 12, max: 500, step: 0.1 },
+    { name: 'scrap', label: 'Scarti e seconde scelte', unit: '% dei metri', value: 3, max: 50, step: 0.1 },
+    { name: 'rework', label: 'Metri rilavorati', unit: '% dei metri', value: 2, max: 50, step: 0.1 },
+    { name: 'reworkCost', label: 'Costo medio di una rilavorazione', unit: '€/m', value: 3, max: 200, step: 0.1 },
+    { name: 'hours', label: 'Ore di controllo manuale all’anno', unit: 'ore', value: 4000, max: 500_000, step: 10 },
+    { name: 'hourCost', label: 'Costo orario del controllo', unit: '€/ora', value: 30, max: 500, step: 0.5 },
+    { name: 'claims', label: 'Contestazioni all’anno', unit: '', value: 12, max: 10_000, step: 1 },
+    { name: 'claimCost', label: 'Costo medio di una contestazione', unit: '€', value: 1500, max: 1_000_000, step: 10 },
+    { name: 'downtime', label: 'Ore di fermo macchina per guasti all’anno', unit: 'ore', value: 100, max: 100_000, step: 1 },
+    { name: 'downtimeCost', label: 'Costo di un’ora di fermo', unit: '€/ora', value: 200, max: 100_000, step: 10 },
   ] as Field[],
+  gainTitle: 'Con BrainTex: i miglioramenti che ti aspetti',
+  gainText: 'Per ogni voce indica di quanto pensi di ridurre il costo di oggi. Le stime sono tue: il calcolatore non ne contiene.',
+  gainPlaceholder: 'la tua stima',
+  items: [
+    { key: 'scrap', label: 'Scarti e seconde scelte', costLabel: 'Scarti e seconde scelte' },
+    { key: 'rework', label: 'Rilavorazioni', costLabel: 'Rilavorazioni' },
+    { key: 'inspection', label: 'Tempo di controllo', costLabel: 'Controllo manuale' },
+    { key: 'claims', label: 'Contestazioni', costLabel: 'Contestazioni' },
+    { key: 'downtime', label: 'Fermi per guasti', costLabel: 'Fermi per guasti' },
+  ] as Item[],
+  less: 'in meno',
+  indirectTitle: 'I benefici che non stanno in una fattura',
+  indirectText: 'Valgono anche se non si misurano facilmente. Indica quanto contano per te e, se vuoi, dai loro un valore annuo.',
+  weight: 'Quanto conta',
+  weightLabels: ['Poco', '', '', '', 'Moltissimo'],
+  indirectValue: 'Valore annuo (facoltativo)',
+  perYearUnit: '€/anno',
+  indirect: [
+    { key: 'reputation', label: 'Reputazione e fiducia dei clienti', text: 'Una qualità costante e documentata, pezza per pezza.' },
+    { key: 'loyalty', label: 'Clienti fidelizzati e nuove commesse', text: 'Chi riceve tessuto senza sorprese torna, e ne parla.' },
+    { key: 'people', label: 'Benessere degli operatori', text: 'Meno fatica alla vista e meno tensione: più continuità nel reparto.' },
+    { key: 'knowhow', label: 'Il sapere che resta in azienda', text: 'L’esperienza di chi controlla non se ne va con chi va in pensione.' },
+    { key: 'management', label: 'Tempo della direzione e della qualità', text: 'Meno emergenze, meno riunioni sulle contestazioni.' },
+    { key: 'decisions', label: 'Decisioni basate sui dati', text: 'Processo, manutenzione e fornitori valutati con dati, non a sensazione.' },
+    { key: 'compliance', label: 'Sostenibilità e nuove norme', text: 'Meno spreco e dati utili per il passaporto digitale di prodotto.' },
+    { key: 'supplychain', label: 'Rapporto con la filiera', text: 'Mappe e report che viaggiano con la pezza verso chi la confeziona.' },
+  ] as Indirect[],
   investTitle: 'Il tuo investimento (facoltativo)',
-  investText: 'Se hai già un’idea dell’investimento, inseriscila per stimare il rientro.',
+  investText: 'Se hai già un’idea dell’investimento, inseriscila per stimare il rientro sul valore che hai quantificato.',
   invest: [
-    { name: 'invest', label: 'Investimento iniziale', unit: '€', value: '', min: 0, max: 100_000_000, step: 100 },
-    { name: 'yearly', label: 'Costi annui (assistenza, canone)', unit: '€/anno', value: '', min: 0, max: 100_000_000, step: 100 },
+    { name: 'invest', label: 'Investimento iniziale', unit: '€', value: '', max: 100_000_000, step: 100 },
+    { name: 'yearly', label: 'Costi annui (assistenza, canone)', unit: '€/anno', value: '', max: 100_000_000, step: 100 },
   ] as Field[],
-  resultsTitle: 'La stima',
-  total: 'Risparmio stimato all’anno',
-  rows: {
-    scrap: 'Scarti e seconde scelte',
-    rework: 'Rilavorazioni',
-    inspection: 'Tempo di controllo',
-    claims: 'Contestazioni',
-    downtime: 'Fermi macchina',
-  },
-  barsLabel: 'Risparmio per voce',
+  resultsTitle: 'Il quadro',
+  costToday: 'La non qualità oggi ti costa',
+  perYear: 'all’anno',
+  costBars: 'Costo di oggi per voce',
+  valueTitle: 'Il valore che ti aspetti',
+  measurable: 'Misurabile, dalle tue stime',
+  indirectQuantified: 'Indiretto, che hai quantificato',
+  totalValue: 'Valore annuo stimato',
+  gainEmpty: 'Inserisci le tue stime di miglioramento per vedere il valore misurabile.',
+  unquantified: 'E poi, senza un prezzo',
+  unquantifiedText: 'Benefici che per te contano e che non hai tradotto in euro: valgono comunque.',
+  profile: 'Quanto contano per te i benefici indiretti',
+  profileEmpty: 'Indica quanto contano i benefici indiretti per vedere il tuo profilo.',
   metersSaved: 'metri non più scartati all’anno',
   hoursFreed: 'ore di controllo liberate all’anno',
   payback: 'mesi per rientrare dell’investimento',
   net3: 'saldo a tre anni',
-  noPayback: 'Con questi valori i costi annui superano il risparmio.',
-  note: 'Stima indicativa, calcolata nel tuo browser con i valori che inserisci: non è un’offerta né una promessa di risultato. I dati non vengono inviati a nessuno finché non decidi tu di mandarci il riepilogo.',
-  sampleNote: 'I valori di partenza sono solo un esempio: sostituiscili con i tuoi.',
+  noPayback: 'Con questi valori i costi annui superano il valore quantificato.',
+  note: 'Stima indicativa, calcolata nel tuo browser con i valori che inserisci tu: non è un’offerta né una promessa di risultato. I dati non vengono inviati a nessuno finché non decidi tu di mandarci il riepilogo.',
   summaryInputs: 'I tuoi dati',
-  summaryResults: 'La stima',
+  summaryResults: 'Il quadro',
+  summaryWeight: 'peso {w} su 5',
   locale: 'it-IT',
 };
 
 const en: typeof it = {
-  groups: [
-    {
-      title: 'Your production',
-      fields: [
-        { name: 'meters', label: 'Metres produced or inspected per year', unit: 'm', value: 1_000_000, min: 0, max: 100_000_000, step: 1000 },
-        { name: 'value', label: 'Average fabric value', unit: '€/m', value: 12, min: 0, max: 500, step: 0.1 },
-        { name: 'scrap', label: 'Waste and seconds', unit: '% of metres', value: 3, min: 0, max: 50, step: 0.1 },
-        { name: 'rework', label: 'Reworked metres', unit: '% of metres', value: 2, min: 0, max: 50, step: 0.1 },
-        { name: 'reworkCost', label: 'Average rework cost', unit: '€/m', value: 3, min: 0, max: 200, step: 0.1 },
-      ],
-    },
-    {
-      title: 'Inspection',
-      fields: [
-        { name: 'hours', label: 'Manual inspection hours per year', unit: 'hours', value: 4000, min: 0, max: 500_000, step: 10 },
-        { name: 'hourCost', label: 'Hourly inspection cost', unit: '€/hour', value: 30, min: 0, max: 500, step: 0.5 },
-      ],
-    },
-    {
-      title: 'Claims and downtime',
-      fields: [
-        { name: 'claims', label: 'Claims per year', unit: '', value: 12, min: 0, max: 10_000, step: 1 },
-        { name: 'claimCost', label: 'Average cost of a claim', unit: '€', value: 1500, min: 0, max: 1_000_000, step: 10 },
-        { name: 'downtime', label: 'Machine downtime hours from breakdowns per year', unit: 'hours', value: 100, min: 0, max: 100_000, step: 1 },
-        { name: 'downtimeCost', label: 'Cost of one hour of downtime', unit: '€/hour', value: 200, min: 0, max: 100_000, step: 10 },
-      ],
-    },
+  todayTitle: 'Today: what poor quality costs you',
+  todayText: 'Your figures for one year. The starting values are only an example: replace them with your own.',
+  today: [
+    { name: 'meters', label: 'Metres produced or inspected per year', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
+    { name: 'value', label: 'Average fabric value', unit: '€/m', value: 12, max: 500, step: 0.1 },
+    { name: 'scrap', label: 'Waste and seconds', unit: '% of metres', value: 3, max: 50, step: 0.1 },
+    { name: 'rework', label: 'Reworked metres', unit: '% of metres', value: 2, max: 50, step: 0.1 },
+    { name: 'reworkCost', label: 'Average rework cost', unit: '€/m', value: 3, max: 200, step: 0.1 },
+    { name: 'hours', label: 'Manual inspection hours per year', unit: 'hours', value: 4000, max: 500_000, step: 10 },
+    { name: 'hourCost', label: 'Hourly inspection cost', unit: '€/hour', value: 30, max: 500, step: 0.5 },
+    { name: 'claims', label: 'Claims per year', unit: '', value: 12, max: 10_000, step: 1 },
+    { name: 'claimCost', label: 'Average cost of a claim', unit: '€', value: 1500, max: 1_000_000, step: 10 },
+    { name: 'downtime', label: 'Machine downtime hours from breakdowns per year', unit: 'hours', value: 100, max: 100_000, step: 1 },
+    { name: 'downtimeCost', label: 'Cost of one hour of downtime', unit: '€/hour', value: 200, max: 100_000, step: 10 },
   ],
-  effectsTitle: 'The effects of BrainTex',
-  effectsText: 'They start from the figures we publish; where we have none, they start from zero and you estimate them.',
-  effects: [
-    { name: 'scrapCut', label: 'Less waste and seconds', unit: '%', value: STATS.wasteReductionPercent, min: 0, max: 80, step: 1, hint: `BrainTex figure: over ${STATS.wasteReductionPercent}%.` },
-    { name: 'reworkCut', label: 'Less rework', unit: '%', value: STATS.wasteReductionPercent, min: 0, max: 80, step: 1, hint: `BrainTex figure: over ${STATS.wasteReductionPercent}%.` },
-    { name: 'speed', label: 'Inspection speed compared with manual', unit: 'times', value: STATS.speedVsManual, min: 1, max: STATS.speedVsManual, step: 0.1, hint: `BrainTex figure: about ${STATS.speedVsManual} times.` },
-    { name: 'claimsCut', label: 'Fewer claims', unit: '%', value: 0, min: 0, max: 90, step: 1, hint: 'Your estimate: the report of every piece helps avoid and settle them.' },
-    { name: 'downtimeCut', label: 'Less downtime from breakdowns', unit: '%', value: 0, min: 0, max: 90, step: 1, hint: 'Your estimate: repeated defects reveal wear and calibration issues.' },
+  gainTitle: 'With BrainTex: the improvements you expect',
+  gainText: 'For each item, say how much you expect to cut today’s cost. The estimates are yours: the calculator contains none.',
+  gainPlaceholder: 'your estimate',
+  items: [
+    { key: 'scrap', label: 'Waste and seconds', costLabel: 'Waste and seconds' },
+    { key: 'rework', label: 'Rework', costLabel: 'Rework' },
+    { key: 'inspection', label: 'Inspection time', costLabel: 'Manual inspection' },
+    { key: 'claims', label: 'Claims', costLabel: 'Claims' },
+    { key: 'downtime', label: 'Downtime from breakdowns', costLabel: 'Downtime from breakdowns' },
+  ],
+  less: 'less',
+  indirectTitle: 'The benefits that never appear on an invoice',
+  indirectText: 'They count even if they are hard to measure. Say how much they matter to you and, if you like, give them an annual value.',
+  weight: 'How much it matters',
+  weightLabels: ['A little', '', '', '', 'A lot'],
+  indirectValue: 'Annual value (optional)',
+  perYearUnit: '€/year',
+  indirect: [
+    { key: 'reputation', label: 'Reputation and customer trust', text: 'Consistent, documented quality, piece by piece.' },
+    { key: 'loyalty', label: 'Loyal customers and new orders', text: 'Those who receive fabric without surprises come back, and talk about it.' },
+    { key: 'people', label: 'Operators’ well-being', text: 'Less eye strain and less pressure: more continuity in the department.' },
+    { key: 'knowhow', label: 'Know-how that stays in the company', text: 'Inspectors’ experience does not leave when they retire.' },
+    { key: 'management', label: 'Management and quality time', text: 'Fewer emergencies, fewer meetings about claims.' },
+    { key: 'decisions', label: 'Data-driven decisions', text: 'Process, maintenance and suppliers assessed with data, not gut feeling.' },
+    { key: 'compliance', label: 'Sustainability and new regulations', text: 'Less waste and data useful for the digital product passport.' },
+    { key: 'supplychain', label: 'Supply-chain relationships', text: 'Maps and reports travel with the piece to whoever makes it up.' },
   ],
   investTitle: 'Your investment (optional)',
-  investText: 'If you already have an idea of the investment, enter it to estimate the payback.',
+  investText: 'If you already have an idea of the investment, enter it to estimate the payback on the value you quantified.',
   invest: [
-    { name: 'invest', label: 'Initial investment', unit: '€', value: '', min: 0, max: 100_000_000, step: 100 },
-    { name: 'yearly', label: 'Annual costs (support, subscription)', unit: '€/year', value: '', min: 0, max: 100_000_000, step: 100 },
+    { name: 'invest', label: 'Initial investment', unit: '€', value: '', max: 100_000_000, step: 100 },
+    { name: 'yearly', label: 'Annual costs (support, subscription)', unit: '€/year', value: '', max: 100_000_000, step: 100 },
   ],
-  resultsTitle: 'The estimate',
-  total: 'Estimated savings per year',
-  rows: {
-    scrap: 'Waste and seconds',
-    rework: 'Rework',
-    inspection: 'Inspection time',
-    claims: 'Claims',
-    downtime: 'Machine downtime',
-  },
-  barsLabel: 'Savings by item',
+  resultsTitle: 'The picture',
+  costToday: 'Poor quality costs you today',
+  perYear: 'per year',
+  costBars: 'Today’s cost by item',
+  valueTitle: 'The value you expect',
+  measurable: 'Measurable, from your estimates',
+  indirectQuantified: 'Indirect, that you quantified',
+  totalValue: 'Estimated annual value',
+  gainEmpty: 'Enter your improvement estimates to see the measurable value.',
+  unquantified: 'And then, without a price',
+  unquantifiedText: 'Benefits that matter to you and that you did not put into euros: they still count.',
+  profile: 'How much the indirect benefits matter to you',
+  profileEmpty: 'Say how much the indirect benefits matter to see your profile.',
   metersSaved: 'metres no longer scrapped per year',
   hoursFreed: 'inspection hours freed per year',
   payback: 'months to recover the investment',
   net3: 'three-year balance',
-  noPayback: 'With these values, annual costs exceed the savings.',
+  noPayback: 'With these values, annual costs exceed the quantified value.',
   note: 'Indicative estimate, calculated in your browser with the values you enter: it is neither an offer nor a promise of results. The data are not sent to anyone until you decide to send us the summary.',
-  sampleNote: 'The starting values are only an example: replace them with your own.',
   summaryInputs: 'Your data',
-  summaryResults: 'The estimate',
+  summaryResults: 'The picture',
+  summaryWeight: 'weight {w} of 5',
   locale: 'en-GB',
 };
 
 const t = { it, en }[lang];
-const ROWS = ['scrap', 'rework', 'inspection', 'claims', 'downtime'] as const;
+const id = (name: string) => `calc-${name}`;
 const labels = JSON.stringify({
-  rows: t.rows,
-  total: t.total,
+  items: Object.fromEntries(t.items.map((i) => [i.key, i.costLabel])),
+  indirect: Object.fromEntries(t.indirect.map((i) => [i.key, i.label])),
+  costToday: t.costToday,
+  measurable: t.measurable,
+  indirectQuantified: t.indirectQuantified,
+  totalValue: t.totalValue,
+  unquantified: t.unquantified,
   metersSaved: t.metersSaved,
   hoursFreed: t.hoursFreed,
   payback: t.payback,
   net3: t.net3,
   summaryInputs: t.summaryInputs,
   summaryResults: t.summaryResults,
+  summaryWeight: t.summaryWeight,
   locale: t.locale,
 });
-const id = (name: string) => `calc-${name}`;
 ---
 
 <form class="ecalc card" data-ecalc={labels} novalidate>
   <div class="ecalc__inputs">
-    <p class="ecalc__sample">{t.sampleNote}</p>
-    {
-      t.groups.map((g) => (
-        <fieldset>
-          <legend>{g.title}</legend>
-          {g.fields.map((f) => (
-            <div class="ecalc__field">
-              <label for={id(f.name)}>{f.label}</label>
-              <span class="ecalc__unit">
-                <input id={id(f.name)} type="number" name={f.name} value={f.value} min={f.min} max={f.max} step={f.step} inputmode="decimal" data-label={f.label} data-unit={f.unit} />
-                <span aria-hidden="true">{f.unit}</span>
-              </span>
-            </div>
-          ))}
-        </fieldset>
-      ))
-    }
     <fieldset>
-      <legend>{t.effectsTitle}</legend>
-      <p class="ecalc__hint">{t.effectsText}</p>
+      <legend>{t.todayTitle}</legend>
+      <p class="ecalc__hint">{t.todayText}</p>
       {
-        t.effects.map((f) => (
-          <div class="ecalc__field ecalc__field--range">
+        t.today.map((f) => (
+          <div class="ecalc__field">
             <label for={id(f.name)}>{f.label}</label>
             <span class="ecalc__unit">
-              <input id={id(f.name)} type="range" name={f.name} value={f.value} min={f.min} max={f.max} step={f.step} aria-describedby={`${id(f.name)}-hint`} data-label={f.label} data-unit={f.unit} />
-              <output for={id(f.name)} data-range-out={f.name} />
+              <input id={id(f.name)} type="number" name={f.name} value={f.value} min="0" max={f.max} step={f.step} inputmode="decimal" data-label={f.label} data-unit={f.unit} />
+              <span aria-hidden="true">{f.unit}</span>
             </span>
-            <p class="ecalc__hint" id={`${id(f.name)}-hint`}>{f.hint}</p>
           </div>
         ))
       }
     </fieldset>
+
+    <fieldset>
+      <legend>{t.gainTitle}</legend>
+      <p class="ecalc__hint">{t.gainText}</p>
+      {
+        t.items.map((i) => (
+          <div class="ecalc__field">
+            <label for={id(`gain-${i.key}`)}>{i.label}</label>
+            <span class="ecalc__unit">
+              <input
+                id={id(`gain-${i.key}`)}
+                type="number"
+                name={`gain-${i.key}`}
+                min="0"
+                max="100"
+                step="1"
+                inputmode="decimal"
+                placeholder={t.gainPlaceholder}
+                data-label={`${i.label} ${t.less}`}
+                data-unit="%"
+              />
+              <span aria-hidden="true">% {t.less}</span>
+            </span>
+          </div>
+        ))
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>{t.indirectTitle}</legend>
+      <p class="ecalc__hint">{t.indirectText}</p>
+      <ul class="plain indirect">
+        {
+          t.indirect.map((i) => (
+            <li class="indirect__item">
+              <fieldset class="indirect__weight">
+                <legend>
+                  <span class="indirect__name">{i.label}</span>
+                  <span class="indirect__text">{i.text}</span>
+                  <span class="visually-hidden">{t.weight}</span>
+                </legend>
+                <span class="indirect__scale">
+                  {[1, 2, 3, 4, 5].map((w) => (
+                    <label>
+                      <input type="radio" name={`w-${i.key}`} value={w} />
+                      <span>
+                        {w}
+                        {t.weightLabels[w - 1] && <span class="visually-hidden"> ({t.weightLabels[w - 1]})</span>}
+                      </span>
+                    </label>
+                  ))}
+                </span>
+              </fieldset>
+              <div class="indirect__value">
+                <label for={id(`v-${i.key}`)}>{t.indirectValue}</label>
+                <span class="ecalc__unit">
+                  <input id={id(`v-${i.key}`)} type="number" name={`v-${i.key}`} min="0" max="100000000" step="100" inputmode="decimal" data-label={i.label} data-unit={t.perYearUnit} />
+                  <span aria-hidden="true">{t.perYearUnit}</span>
+                </span>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </fieldset>
+
     <fieldset>
       <legend>{t.investTitle}</legend>
       <p class="ecalc__hint">{t.investText}</p>
@@ -204,7 +276,7 @@ const id = (name: string) => `calc-${name}`;
           <div class="ecalc__field">
             <label for={id(f.name)}>{f.label}</label>
             <span class="ecalc__unit">
-              <input id={id(f.name)} type="number" name={f.name} value={f.value} min={f.min} max={f.max} step={f.step} inputmode="decimal" data-label={f.label} data-unit={f.unit} />
+              <input id={id(f.name)} type="number" name={f.name} value={f.value} min="0" max={f.max} step={f.step} inputmode="decimal" data-label={f.label} data-unit={f.unit} />
               <span aria-hidden="true">{f.unit}</span>
             </span>
           </div>
@@ -213,25 +285,55 @@ const id = (name: string) => `calc-${name}`;
     </fieldset>
   </div>
 
-  <div class="ecalc__results" aria-live="polite">
+  <div class="ecalc__results" aria-live="polite" tabindex="0" role="region" aria-label={t.resultsTitle}>
     <h3>{t.resultsTitle}</h3>
-    <p class="ecalc__total">
-      <span>{t.total}</span>
-      <strong data-out="total">–</strong>
+
+    <p class="ecalc__big">
+      <span>{t.costToday}</span>
+      <strong data-out="costTotal">–</strong>
+      <span>{t.perYear}</span>
     </p>
-    <ul class="plain bars" aria-label={t.barsLabel}>
+    <ul class="plain bars" aria-label={t.costBars}>
       {
-        ROWS.map((r) => (
+        t.items.map((i) => (
           <li class="bars__row">
-            <span class="bars__label">{t.rows[r]}</span>
-            <span class="bars__value" data-out={r}>–</span>
+            <span class="bars__label">{i.costLabel}</span>
+            <span class="bars__value" data-out={`cost-${i.key}`}>–</span>
             <span class="bars__track" aria-hidden="true">
-              <span class="bars__bar" data-bar={r} />
+              <span class="bars__bar" data-bar={`cost-${i.key}`} />
             </span>
           </li>
         ))
       }
     </ul>
+
+    <h4 class="ecalc__sub">{t.valueTitle}</h4>
+    <dl class="ecalc__value">
+      <div>
+        <dt>{t.measurable}</dt>
+        <dd data-out="measurable">–</dd>
+      </div>
+      <div>
+        <dt>{t.indirectQuantified}</dt>
+        <dd data-out="indirectQuantified">–</dd>
+      </div>
+      <div class="ecalc__value-total">
+        <dt>{t.totalValue}</dt>
+        <dd data-out="totalValue">–</dd>
+      </div>
+    </dl>
+    <p class="ecalc__hint" data-gain-empty>{t.gainEmpty}</p>
+
+    <div class="ecalc__unq" data-unq hidden>
+      <p class="ecalc__unq-title">{t.unquantified}</p>
+      <p class="ecalc__hint">{t.unquantifiedText}</p>
+      <ul class="plain chips" data-unq-list></ul>
+    </div>
+
+    <h4 class="ecalc__sub">{t.profile}</h4>
+    <p class="ecalc__hint" data-profile-empty>{t.profileEmpty}</p>
+    <ul class="plain profile" data-profile></ul>
+
     <dl class="ecalc__facts">
       <div>
         <dt data-out="metersSaved">–</dt>
@@ -269,21 +371,16 @@ const id = (name: string) => `calc-${name}`;
     }
   }
 
-  fieldset {
-    margin: 0 0 1.75rem;
+  .ecalc__inputs > fieldset {
+    margin: 0 0 2rem;
     padding: 0;
     border: 0;
   }
 
-  legend {
-    margin-bottom: 0.75rem;
+  .ecalc__inputs > fieldset > legend {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
     font-weight: 700;
-  }
-
-  .ecalc__sample {
-    margin: 0 0 1.25rem;
-    font-style: italic;
-    color: var(--text-muted);
   }
 
   .ecalc__field {
@@ -313,7 +410,7 @@ const id = (name: string) => `calc-${name}`;
     color: var(--text-muted);
   }
 
-  .ecalc__unit input[type='number'] {
+  .ecalc__unit input {
     flex: 1;
     min-width: 0;
     min-height: 2.75rem;
@@ -327,48 +424,127 @@ const id = (name: string) => `calc-${name}`;
     font-variant-numeric: tabular-nums;
   }
 
-  .ecalc__unit input[type='range'] {
-    flex: 1;
-    min-width: 0;
-    min-height: 2.75rem;
-    accent-color: var(--accent);
+  .ecalc__unit input::placeholder {
+    color: var(--text-muted);
   }
 
-  .ecalc__unit output {
-    min-width: 4.5rem;
-    text-align: right;
-    font-weight: 700;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ecalc__unit input:focus-visible {
+  .ecalc input:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  .ecalc__field--range .ecalc__hint {
-    grid-column: 1 / -1;
+  .ecalc__hint {
+    margin: 0 0 0.75rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
   }
 
-  .ecalc__hint {
+  .indirect {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .indirect__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+    gap: 0.75rem 1rem;
+    align-items: end;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  @media (max-width: 34rem) {
+    .indirect__item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .indirect__weight {
+    min-width: 0;
     margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .indirect__weight legend {
+    display: grid;
+    gap: 0.15rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .indirect__name {
+    font-weight: 700;
+  }
+
+  .indirect__text {
     font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .indirect__scale {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .indirect__scale label {
+    position: relative;
+  }
+
+  .indirect__scale input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .indirect__scale label > span {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .indirect__scale input:checked + span {
+    border-color: var(--accent);
+    background: rgb(87 240 254 / 0.18);
+    font-weight: 700;
+  }
+
+  .indirect__scale input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .indirect__value {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 
   .ecalc__results {
     position: sticky;
     top: 5.5rem;
+    max-height: calc(100vh - 6.5rem);
+    overflow-y: auto;
     padding: 1.5rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--bg-deep);
   }
 
+  .ecalc__results:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   @media (max-width: 60rem) {
     .ecalc__results {
       position: static;
+      max-height: none;
     }
   }
 
@@ -376,15 +552,21 @@ const id = (name: string) => `calc-${name}`;
     margin: 0 0 1rem;
   }
 
-  .ecalc__total {
+  .ecalc__sub {
+    margin: 1.75rem 0 0.75rem;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .ecalc__big {
     display: grid;
-    gap: 0.2rem;
-    margin: 0 0 1.5rem;
+    gap: 0.15rem;
+    margin: 0 0 1.25rem;
     color: var(--text-muted);
   }
 
-  .ecalc__total strong {
-    font-size: clamp(2rem, 4vw, 2.75rem);
+  .ecalc__big strong {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
     line-height: 1.1;
     color: var(--text);
     font-variant-numeric: tabular-nums;
@@ -392,8 +574,7 @@ const id = (name: string) => `calc-${name}`;
 
   .bars {
     display: grid;
-    gap: 0.9rem;
-    margin-bottom: 1.5rem;
+    gap: 0.8rem;
   }
 
   .bars__row {
@@ -420,7 +601,7 @@ const id = (name: string) => `calc-${name}`;
     width: 0;
     height: 100%;
     border-radius: 0 4px 4px 0;
-    background: var(--accent);
+    background: #ff8a65;
     transition: width 0.3s var(--ease);
   }
 
@@ -430,15 +611,101 @@ const id = (name: string) => `calc-${name}`;
     }
   }
 
+  .ecalc__value {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0 0 0.75rem;
+  }
+
+  .ecalc__value div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+  }
+
+  .ecalc__value dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ecalc__value .ecalc__value-total {
+    border: 0;
+    font-size: 1.1rem;
+  }
+
+  .ecalc__value-total dd {
+    color: var(--ok);
+  }
+
+  .ecalc__unq {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border: 1px dashed var(--ok);
+    border-radius: var(--radius-sm);
+  }
+
+  .ecalc__unq[hidden] {
+    display: none;
+  }
+
+  .ecalc__unq-title {
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+    color: var(--ok);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .chips :global(li) {
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.82rem;
+  }
+
+  .profile {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .profile :global(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .profile :global(.profile__track) {
+    grid-column: 1 / -1;
+    height: 0.4rem;
+    border-radius: 0 4px 4px 0;
+    background: rgb(169 196 214 / 0.12);
+  }
+
+  .profile :global(.profile__bar) {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--ok);
+  }
+
   .ecalc__facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-    margin: 0 0 1rem;
+    margin: 1.75rem 0 1rem;
   }
 
   .ecalc__facts dt {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
@@ -465,85 +732,117 @@ const id = (name: string) => `calc-${name}`;
 
   const form = document.querySelector<HTMLFormElement>('[data-ecalc]');
   if (form) {
-    const L = JSON.parse(form.dataset.ecalc ?? '{}') as {
-      rows: Record<string, string>;
-      total: string;
-      metersSaved: string;
-      hoursFreed: string;
-      payback: string;
-      net3: string;
-      summaryInputs: string;
-      summaryResults: string;
-      locale: string;
+    const L = JSON.parse(form.dataset.ecalc ?? '{}') as Record<string, string> & {
+      items: Record<string, string>;
+      indirect: Record<string, string>;
     };
     const eur = new Intl.NumberFormat(L.locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
     const num = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 0 });
     const dec = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 1 });
-    const inputs = [...form.querySelectorAll<HTMLInputElement>('input')];
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
+    // Valore di un campo, limitato ai suoi estremi; vuoto = 0.
     const v = (name: string) => {
-      const el = form.elements.namedItem(name) as HTMLInputElement;
-      const n = el.valueAsNumber;
-      return Number.isFinite(n) ? Math.min(Math.max(n, Number(el.min) || 0), Number(el.max) || n) : 0;
+      const el = field(name);
+      const n = el?.valueAsNumber ?? NaN;
+      return Number.isFinite(n) ? Math.min(Math.max(n, 0), Number(el!.max) || n) : 0;
     };
     const out = (name: string, text: string) => {
       const el = form.querySelector<HTMLElement>(`[data-out="${name}"]`);
       if (el) el.textContent = text;
     };
+    const li = (text: string) => Object.assign(document.createElement('li'), { textContent: text });
 
     const update = () => {
+      // 1) Costo di oggi
       const scrapM = (v('meters') * v('scrap')) / 100;
       const reworkM = (v('meters') * v('rework')) / 100;
-      const metersSaved = (scrapM * v('scrapCut')) / 100;
-      const hoursFreed = v('hours') * (1 - 1 / Math.max(1, v('speed')));
-      const rows: Record<string, number> = {
-        scrap: metersSaved * v('value'),
-        rework: ((reworkM * v('reworkCut')) / 100) * v('reworkCost'),
-        inspection: hoursFreed * v('hourCost'),
-        claims: ((v('claims') * v('claimsCut')) / 100) * v('claimCost'),
-        downtime: ((v('downtime') * v('downtimeCut')) / 100) * v('downtimeCost'),
+      const cost: Record<string, number> = {
+        scrap: scrapM * v('value'),
+        rework: reworkM * v('reworkCost'),
+        inspection: v('hours') * v('hourCost'),
+        claims: v('claims') * v('claimCost'),
+        downtime: v('downtime') * v('downtimeCost'),
       };
-      const total = Object.values(rows).reduce((a, b) => a + b, 0);
-      const max = Math.max(...Object.values(rows), 1);
-
-      out('total', eur.format(total));
-      for (const [k, x] of Object.entries(rows)) {
-        out(k, eur.format(x));
-        const bar = form.querySelector<HTMLElement>(`[data-bar="${k}"]`);
-        if (bar) bar.style.width = `${(x / max) * 100}%`;
+      const costTotal = Object.values(cost).reduce((a, b) => a + b, 0);
+      out('costTotal', eur.format(costTotal));
+      const max = Math.max(...Object.values(cost), 1);
+      for (const [k, c] of Object.entries(cost)) {
+        out(`cost-${k}`, eur.format(c));
+        const bar = form.querySelector<HTMLElement>(`[data-bar="cost-${k}"]`);
+        if (bar) bar.style.width = `${(c / max) * 100}%`;
       }
+
+      // 2) Miglioramenti stimati dal visitatore
+      const gainPct = (k: string) => v(`gain-${k}`) / 100;
+      const measurable = Object.entries(cost).reduce((a, [k, c]) => a + c * gainPct(k), 0);
+      const anyGain = Object.keys(cost).some((k) => field(`gain-${k}`)?.value !== '');
+
+      // 3) Benefici indiretti: peso e valore facoltativo
+      const indirect = Object.keys(L.indirect).map((k) => ({
+        key: k,
+        weight: Number(form.querySelector<HTMLInputElement>(`input[name="w-${k}"]:checked`)?.value ?? 0),
+        value: v(`v-${k}`),
+      }));
+      const indirectQuantified = indirect.reduce((a, i) => a + i.value, 0);
+      const unquantified = indirect.filter((i) => i.weight >= 3 && !i.value).sort((a, b) => b.weight - a.weight);
+      const rated = indirect.filter((i) => i.weight > 0).sort((a, b) => b.weight - a.weight);
+      const totalValue = measurable + indirectQuantified;
+
+      out('measurable', eur.format(measurable));
+      out('indirectQuantified', eur.format(indirectQuantified));
+      out('totalValue', eur.format(totalValue));
+      form.querySelector<HTMLElement>('[data-gain-empty]')!.hidden = anyGain;
+      form.querySelector<HTMLElement>('[data-unq]')!.hidden = unquantified.length === 0;
+      form.querySelector('[data-unq-list]')!.replaceChildren(...unquantified.map((i) => li(L.indirect[i.key])));
+      form.querySelector<HTMLElement>('[data-profile-empty]')!.hidden = rated.length > 0;
+      form.querySelector('[data-profile]')!.replaceChildren(
+        ...rated.map((i) => {
+          const row = li(L.indirect[i.key]);
+          row.append(Object.assign(document.createElement('span'), { textContent: `${i.weight}/5` }));
+          const track = Object.assign(document.createElement('span'), { className: 'profile__track' });
+          const bar = Object.assign(document.createElement('span'), { className: 'profile__bar' });
+          bar.style.width = `${i.weight * 20}%`;
+          track.append(bar);
+          row.append(track);
+          return row;
+        }),
+      );
+
+      const metersSaved = scrapM * gainPct('scrap');
+      const hoursFreed = v('hours') * gainPct('inspection');
       out('metersSaved', num.format(metersSaved));
       out('hoursFreed', num.format(hoursFreed));
 
       const invest = v('invest');
-      const net = total - v('yearly');
+      const net = totalValue - v('yearly');
       const hasInvest = invest > 0;
       const months = hasInvest && net > 0 ? (invest / net) * 12 : null;
-      form.querySelectorAll<HTMLElement>('[data-invest-only]').forEach((el) => (el.hidden = !hasInvest || months === null));
+      form.querySelectorAll<HTMLElement>('[data-invest-only]').forEach((el) => (el.hidden = months === null));
       form.querySelector<HTMLElement>('[data-no-payback]')!.hidden = !(hasInvest && net <= 0);
       if (months !== null) {
         out('payback', dec.format(months));
         out('net3', eur.format(net * 3 - invest));
       }
 
-      // Cursori: valore accanto alla barra
-      form.querySelectorAll<HTMLOutputElement>('[data-range-out]').forEach((o) => {
-        const el = form.elements.namedItem(o.dataset.rangeOut!) as HTMLInputElement;
-        o.textContent = `${dec.format(el.valueAsNumber)} ${el.dataset.unit ?? ''}`.trim();
-      });
-
-      // Riepilogo
+      // Riepilogo: dati inseriti, pesi dei benefici indiretti, quadro dei costi e del valore
+      const inputs = [...form.querySelectorAll<HTMLInputElement>('input[type="number"]')].filter((el) => el.value !== '');
       setPlan({
         inputs: {
           title: L.summaryInputs,
-          lines: inputs
-            .filter((el) => el.value !== '')
-            .map((el) => ({ label: el.dataset.label ?? el.name, value: `${dec.format(el.valueAsNumber)} ${el.dataset.unit ?? ''}`.trim() })),
+          lines: [
+            ...inputs.map((el) => ({ label: el.dataset.label ?? el.name, value: `${dec.format(el.valueAsNumber)} ${el.dataset.unit ?? ''}`.trim() })),
+            ...rated.map((i) => ({ label: L.indirect[i.key], value: L.summaryWeight.replace('{w}', String(i.weight)) })),
+          ],
         },
         results: {
           title: L.summaryResults,
           lines: [
-            { label: L.total, value: eur.format(total) },
-            ...Object.entries(rows).map(([k, x]) => ({ label: L.rows[k], value: eur.format(x) })),
+            { label: L.costToday, value: eur.format(costTotal) },
+            ...Object.entries(cost).map(([k, c]) => ({ label: L.items[k], value: eur.format(c) })),
+            { label: L.measurable, value: eur.format(measurable) },
+            { label: L.indirectQuantified, value: eur.format(indirectQuantified) },
+            { label: L.totalValue, value: eur.format(totalValue) },
+            ...(unquantified.length ? [{ label: L.unquantified, value: unquantified.map((i) => L.indirect[i.key]).join(', ') }] : []),
             { label: L.metersSaved, value: num.format(metersSaved) },
             { label: L.hoursFreed, value: num.format(hoursFreed) },
             ...(months !== null
@@ -558,6 +857,7 @@ const id = (name: string) => `calc-${name}`;
     };
 
     form.addEventListener('input', update);
+    form.addEventListener('change', update);
     form.addEventListener('submit', (e) => e.preventDefault());
     update();
   }
