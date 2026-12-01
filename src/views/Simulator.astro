@@ -6,6 +6,7 @@ import FactorySim from '../components/factory/FactorySim.astro';
 import LineConfigurator from '../components/plan/LineConfigurator.astro';
 import FeaturePicker from '../components/plan/FeaturePicker.astro';
 import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
+import FoldSection from '../components/FoldSection.astro';
 import FeasibilitySheet from '../components/plan/FeasibilitySheet.astro';
 import PlanSummary from '../components/plan/PlanSummary.astro';
 import { EVENTS, TOUR } from '../data/factory';
@@ -55,6 +56,8 @@ const t = {
     siteEyebrow: 'Prepara il sopralluogo',
     siteTitle: 'Raccontaci il tuo reparto.',
     siteLead: 'Il primo passo è l’analisi di fattibilità, con un sopralluogo. Se ci dici prima come lavorate, arriviamo già preparati e il tempo in reparto si usa meglio.',
+    featuresStatus: { plan: 'features' as const, one: '1 funzione scelta', many: '{n} funzioni scelte' },
+    siteStatus: { plan: 'site' as const, one: '1 risposta', many: '{n} risposte' },
     summaryEyebrow: 'Il tuo riepilogo',
     summaryTitle: 'Tutto in una pagina, da tenere o da mandarci.',
   },
@@ -96,6 +99,8 @@ const t = {
     siteEyebrow: 'Prepare the site visit',
     siteTitle: 'Tell us about your department.',
     siteLead: 'The first step is the feasibility study, with a site visit. If you tell us beforehand how you work, we arrive prepared and the time on the shop floor is better spent.',
+    featuresStatus: { plan: 'features' as const, one: '1 feature chosen', many: '{n} features chosen' },
+    siteStatus: { plan: 'site' as const, one: '1 answer', many: '{n} answers' },
     summaryEyebrow: 'Your summary',
     summaryTitle: 'Everything on one page, to keep or to send us.',
   },
@@ -175,49 +180,21 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
     </div>
   </section>
 
-  <section class="section" id="configura">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.configEyebrow}</p>
-        <h2>{t.configTitle}</h2>
-        <p class="lead">{t.configLead}</p>
-      </div>
-      <LineConfigurator lang={lang} />
-    </div>
-  </section>
+  <FoldSection lang={lang} id="configura" eyebrow={t.configEyebrow} title={t.configTitle} lead={t.configLead}>
+    <LineConfigurator lang={lang} />
+  </FoldSection>
 
-  <section class="section section--surface" id="funzioni">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.featuresEyebrow}</p>
-        <h2>{t.featuresTitle}</h2>
-        <p class="lead">{t.featuresLead}</p>
-      </div>
-      <FeaturePicker lang={lang} />
-    </div>
-  </section>
+  <FoldSection lang={lang} id="funzioni" class="section--surface" eyebrow={t.featuresEyebrow} title={t.featuresTitle} lead={t.featuresLead} status={t.featuresStatus}>
+    <FeaturePicker lang={lang} />
+  </FoldSection>
 
-  <section class="section section--raised" id="calcolatore">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.calcEyebrow}</p>
-        <h2>{t.calcTitle}</h2>
-        <p class="lead">{t.calcLead}</p>
-      </div>
-      <BenefitCalculator lang={lang} />
-    </div>
-  </section>
+  <FoldSection lang={lang} id="calcolatore" class="section--raised" eyebrow={t.calcEyebrow} title={t.calcTitle} lead={t.calcLead}>
+    <BenefitCalculator lang={lang} />
+  </FoldSection>
 
-  <section class="section" id="fattibilita">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.siteEyebrow}</p>
-        <h2>{t.siteTitle}</h2>
-        <p class="lead">{t.siteLead}</p>
-      </div>
-      <FeasibilitySheet lang={lang} />
-    </div>
-  </section>
+  <FoldSection lang={lang} id="fattibilita" eyebrow={t.siteEyebrow} title={t.siteTitle} lead={t.siteLead} status={t.siteStatus}>
+    <FeasibilitySheet lang={lang} />
+  </FoldSection>
 
   <section class="section section--surface" id="riepilogo">
     <div class="wrap">

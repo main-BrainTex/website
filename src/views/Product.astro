@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
+import FoldSection from '../components/FoldSection.astro';
 import { Image } from 'astro:assets';
 import imgTessuto from '../assets/fabric/tessuto.png';
 import imgMappa from '../assets/fabric/mappa-di-calore.png';
@@ -400,70 +401,44 @@ const t = {
     </div>
   </section>
 
-  <section class="section section--raised">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.featEyebrow}</p>
-        <h2>{t.featTitle}</h2>
-      </div>
-      <ul class="grid grid--4 plain">
-        {
-          t.features.map((f, i) => (
-            <li class="card" data-reveal={String(i + 1)}>
-              <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <FoldSection lang={lang} class="section--raised" eyebrow={t.featEyebrow} title={t.featTitle}>
+    <ul class="grid grid--4 plain">
+      {
+        t.features.map((f, i) => (
+          <li class="card" data-reveal={String(i + 1)}>
+            <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </FoldSection>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.outEyebrow}</p>
-        <h2>{t.outTitle}</h2>
-      </div>
-      <ul class="grid grid--3 plain">
-        {
-          t.outputs.map((o, i) => (
-            <li class="card" data-reveal={String(i + 1)}>
-              <h3>{o.title}</h3>
-              <p>{o.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <FoldSection lang={lang} eyebrow={t.outEyebrow} title={t.outTitle}>
+    <ul class="grid grid--3 plain">
+      {
+        t.outputs.map((o, i) => (
+          <li class="card" data-reveal={String(i + 1)}>
+            <h3>{o.title}</h3>
+            <p>{o.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </FoldSection>
 
   {
     IS_FULL_EDITION && (
       <>
-  <section id="report" class="section section--raised">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.reportEyebrow}</p>
-        <h2>{t.reportTitle}</h2>
-        <p class="lead">{t.reportText}</p>
-      </div>
-      <SampleReport lang={lang} />
-      <SampleTwin lang={lang} />
-    </div>
-  </section>
+  <FoldSection lang={lang} id="report" class="section--raised" eyebrow={t.reportEyebrow} title={t.reportTitle} lead={t.reportText}>
+    <SampleReport lang={lang} />
+    <SampleTwin lang={lang} />
+  </FoldSection>
 
-  <section id="cruscotto" class="section">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.dashEyebrow}</p>
-        <h2>{t.dashTitle}</h2>
-        <p class="lead">{t.dashText}</p>
-      </div>
-      <SampleDashboard lang={lang} />
-    </div>
-  </section>
+  <FoldSection lang={lang} id="cruscotto" eyebrow={t.dashEyebrow} title={t.dashTitle} lead={t.dashText}>
+    <SampleDashboard lang={lang} />
+  </FoldSection>
       </>
     )
   }
@@ -471,126 +446,92 @@ const t = {
   {
     IS_FULL_EDITION && (
       <>
-  <section id="come-ragiona" class="section section--surface">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.howEyebrow}</p>
-        <h2>{t.howTitle}</h2>
-      </div>
-      <ul class="grid grid--3 plain">
-        {
-          t.concepts.map((k, i) => (
-            <li class="card" data-reveal={String((i % 3) + 1)}>
-              <h3>{k.title}</h3>
-              <p>{k.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="glossary-link" data-reveal>
-        <p>{t.glossaryText}</p>
-        <a href={href('glossary', lang)}>{t.glossaryLink} →</a>
-      </div>
+  <FoldSection lang={lang} id="come-ragiona" class="section--surface" eyebrow={t.howEyebrow} title={t.howTitle}>
+    <ul class="grid grid--3 plain">
+      {
+        t.concepts.map((k, i) => (
+          <li class="card" data-reveal={String((i % 3) + 1)}>
+            <h3>{k.title}</h3>
+            <p>{k.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="glossary-link" data-reveal>
+      <p>{t.glossaryText}</p>
+      <a href={href('glossary', lang)}>{t.glossaryLink} →</a>
     </div>
-  </section>
+  </FoldSection>
 
-  <section id="prova" class="section">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.trialEyebrow}</p>
-        <h2>{t.trialTitle}</h2>
-        <p class="lead">{t.trialLead}</p>
-      </div>
-      <TabletTrial lang={lang} />
-      <p class="trial-link"><a href={`${href('simulator', lang)}#funzioni`}>{t.trialFeatures} →</a></p>
-    </div>
-  </section>
+  <FoldSection lang={lang} id="prova" eyebrow={t.trialEyebrow} title={t.trialTitle} lead={t.trialLead}>
+    <TabletTrial lang={lang} />
+    <p class="trial-link"><a href={`${href('simulator', lang)}#funzioni`}>{t.trialFeatures} →</a></p>
+  </FoldSection>
       </>
     )
   }
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.phasesEyebrow}</p>
-        <h2>{t.phasesTitle}</h2>
-        <p class="lead">{t.phasesText}</p>
-      </div>
-      <ol class="phases plain">
-        {
-          t.phases.map((ph, i) => (
-            <li class="card" data-reveal={String(i + 1)}>
-              <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{ph.title}</h3>
-              <p>{ph.text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  <FoldSection lang={lang} eyebrow={t.phasesEyebrow} title={t.phasesTitle} lead={t.phasesText}>
+    <ol class="phases plain">
+      {
+        t.phases.map((ph, i) => (
+          <li class="card" data-reveal={String(i + 1)}>
+            <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{ph.title}</h3>
+            <p>{ph.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </FoldSection>
 
-  <section id="conto-terzi" class="section section--raised">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.qcEyebrow}</p>
-        <h2>{t.qcTitle}</h2>
-        <p class="lead">{t.qcText}</p>
-      </div>
-      <ul class="grid grid--4 plain">
-        {
-          t.qc.map((item, i) => (
-            <li class="card" data-reveal={String(i + 1)}>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="qc-cta" data-reveal>
-        <a class="btn btn--ghost" href={`${href('contact', lang)}?chi=terzista`}>{t.qcCta}</a>
-      </p>
-    </div>
-  </section>
+  <FoldSection lang={lang} id="conto-terzi" class="section--raised" eyebrow={t.qcEyebrow} title={t.qcTitle} lead={t.qcText}>
+    <ul class="grid grid--4 plain">
+      {
+        t.qc.map((item, i) => (
+          <li class="card" data-reveal={String(i + 1)}>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="qc-cta" data-reveal>
+      <a class="btn btn--ghost" href={`${href('contact', lang)}?chi=terzista`}>{t.qcCta}</a>
+    </p>
+  </FoldSection>
 
-  <section id="come-lavoriamo" class="section">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.workEyebrow}</p>
-        <h2>{t.workTitle}</h2>
-        <p class="lead">{t.workText}</p>
+  <FoldSection lang={lang} id="come-lavoriamo" eyebrow={t.workEyebrow} title={t.workTitle} lead={t.workText}>
+    <ol class="work plain">
+      {
+        t.work.map((w, i) => (
+          <li class="card" data-reveal={String((i % 3) + 1)}>
+            <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+            {IS_FULL_EDITION && (
+              <p class="work__need">
+                <strong>{t.needLabel}</strong> {t.needs[i]}
+                {i === 0 && (
+                  <>
+                    {' '}
+                    <a href={`${href('simulator', lang)}#fattibilita`}>{t.needLink}</a>
+                  </>
+                )}
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+    <div class="custom" data-reveal>
+      <div>
+        <h3>{t.customTitle}</h3>
+        <p>{t.customText}</p>
       </div>
-      <ol class="work plain">
-        {
-          t.work.map((w, i) => (
-            <li class="card" data-reveal={String((i % 3) + 1)}>
-              <span class="card__num">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{w.title}</h3>
-              <p>{w.text}</p>
-              {IS_FULL_EDITION && (
-                <p class="work__need">
-                  <strong>{t.needLabel}</strong> {t.needs[i]}
-                  {i === 0 && (
-                    <>
-                      {' '}
-                      <a href={`${href('simulator', lang)}#fattibilita`}>{t.needLink}</a>
-                    </>
-                  )}
-                </p>
-              )}
-            </li>
-          ))
-        }
-      </ol>
-      <div class="custom" data-reveal>
-        <div>
-          <h3>{t.customTitle}</h3>
-          <p>{t.customText}</p>
-        </div>
-        <a class="btn btn--ghost" href={`${href('contact', lang)}?chi=cliente&tema=fattibilita`}>{t.customCta}</a>
-      </div>
+      <a class="btn btn--ghost" href={`${href('contact', lang)}?chi=cliente&tema=fattibilita`}>{t.customCta}</a>
     </div>
-  </section>
+  </FoldSection>
 
   <section class="section">
     <div class="wrap">

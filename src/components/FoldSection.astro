@@ -1,0 +1,238 @@
+---
+// Sezione apribile (decisione 01/12/2026): nella versione completa si mostra chiusa, con titolo, una riga di
+// descrizione ed eventualmente lo stato di ciò che il visitatore ha già fatto; si apre con un clic o arrivando
+// da un collegamento alla sezione. Nella versione pubblica è una sezione normale, sempre aperta.
+import { IS_FULL_EDITION } from '../config';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  id?: string;
+  class?: string;
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  /** Stato da mostrare a sezione chiusa, letto dal riepilogo del Simulatore. */
+  status?: { plan: 'features' | 'site'; one: string; many: string };
+}
+const { lang, id, class: cls = '', eyebrow, title, lead, status } = Astro.props;
+
+const t = { it: { open: 'Apri', close: 'Chiudi' }, en: { open: 'Open', close: 'Close' } }[lang];
+---
+
+{
+  IS_FULL_EDITION ? (
+    <section id={id} class="section fold-section">
+      <div class="wrap">
+        <details
+          class="fold"
+          data-fold
+          data-plan={status?.plan}
+          data-status-one={status?.one}
+          data-status-many={status?.many}
+        >
+          <summary class="fold__summary">
+            <span class="fold__text">
+              {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+              <h2 class="fold__title">{title}</h2>
+              {lead && <span class="lead fold__lead">{lead}</span>}
+            </span>
+            <span class="fold__side">
+              {status && <span class="fold__status" data-fold-status hidden />}
+              <span class="fold__toggle" aria-hidden="true">
+                <span class="fold__open">{t.open}</span>
+                <span class="fold__close">{t.close}</span>
+                <span class="fold__caret" />
+              </span>
+            </span>
+          </summary>
+          <div class="fold__body">
+            <slot />
+          </div>
+        </details>
+      </div>
+    </section>
+  ) : (
+    <section id={id} class:list={['section', cls]}>
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+          <h2>{title}</h2>
+          {lead && <p class="lead">{lead}</p>}
+        </div>
+        <slot />
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .fold-section {
+    padding-block: clamp(0.5rem, 1.5vw, 0.85rem);
+  }
+
+  .fold {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .fold[open] {
+    background: transparent;
+  }
+
+  .fold__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 3vw, 2rem);
+    list-style: none;
+    cursor: pointer;
+    border-radius: var(--radius);
+  }
+
+  .fold__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fold__summary:hover .fold__toggle {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .fold__summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .fold__text {
+    flex: 1 1 28rem;
+    min-width: 0;
+  }
+
+  .fold__text .eyebrow {
+    margin-bottom: 0.5rem;
+  }
+
+  .fold__title {
+    margin: 0;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+  }
+
+  .fold__lead {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .fold__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .fold__status {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--green-300);
+    border-radius: 999px;
+    color: var(--green-300);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .fold__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: border-color 0.2s var(--ease);
+  }
+
+  .fold__caret {
+    width: 0.45em;
+    height: 0.45em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-0.15em) rotate(45deg);
+    transition: transform 0.2s var(--ease);
+  }
+
+  .fold__close,
+  .fold[open] .fold__open {
+    display: none;
+  }
+
+  .fold[open] .fold__close {
+    display: inline;
+  }
+
+  .fold[open] .fold__caret {
+    transform: translateY(0.1em) rotate(-135deg);
+  }
+
+  .fold__body {
+    padding: clamp(1rem, 3vw, 2rem) clamp(1.1rem, 3vw, 2rem) clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fold__caret,
+    .fold__toggle {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { onPlan, type PlanState } from '../lib/plan-state';
+
+  if (__FULL_EDITION__) {
+    const folds = [...document.querySelectorAll<HTMLDetailsElement>('details[data-fold]')];
+    if (folds.length) {
+      // Un collegamento a una sezione (o a qualcosa dentro) la apre: salti "In questa pagina", percorsi, link da altre pagine.
+      // Arrivando con l'indirizzo il browser ha già provato a scorrere, ma la sezione era chiusa (e il suo contenuto
+      // nascosto): dopo l'apertura si scorre di nuovo. Con un clic lo scorrimento lo fa il browser, dopo l'apertura.
+      const openFor = (hash: string, scroll: boolean) => {
+        if (hash.length < 2) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        const fold = el.querySelector<HTMLDetailsElement>('details[data-fold]') ?? el.closest<HTMLDetailsElement>('details[data-fold]');
+        if (!fold || fold.open) return;
+        fold.open = true;
+        if (scroll) el.scrollIntoView();
+      };
+      openFor(location.hash, true);
+      addEventListener('hashchange', () => openFor(location.hash, true));
+      document.addEventListener('click', (e) => {
+        const a = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+        if (a && a.pathname === location.pathname) openFor(a.hash, false);
+      });
+
+      // Stato visibile anche a sezione chiusa: quante scelte o risposte ci sono già.
+      const count: Record<string, (s: PlanState) => number> = {
+        features: (s) => Math.max(0, (s.features?.lines.length ?? 0) - 1),
+        site: (s) => s.site?.lines.length ?? 0,
+      };
+      const withStatus = folds.filter((f) => f.dataset.plan && count[f.dataset.plan]);
+      if (withStatus.length) {
+        onPlan((s) => {
+          for (const f of withStatus) {
+            const n = count[f.dataset.plan!](s);
+            const el = f.querySelector<HTMLElement>('[data-fold-status]');
+            if (!el) continue;
+            el.hidden = n === 0;
+            el.textContent = (n === 1 ? f.dataset.statusOne! : f.dataset.statusMany!).replace('{n}', String(n));
+          }
+        });
+      }
+    }
+  }
+</script>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import FoldSection from '../components/FoldSection.astro';
 import { IS_FULL_EDITION, STATS } from '../config';
 import { href, type Lang } from '../i18n';
 
@@ -86,7 +87,7 @@ const t = {
 <Base lang={lang} routeKey="investors" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
 
-  <section class="section">
+  <section class:list={['section', { inv__intro: !IS_FULL_EDITION }]}>
     <div class="wrap">
       <div class="split">
         <div data-reveal>
@@ -96,38 +97,44 @@ const t = {
           {t.investors.text.map((p) => <p class="lead">{p}</p>)}
         </div>
       </div>
+    </div>
+  </section>
 
-      {
-        IS_FULL_EDITION && (
-          <>
-      <h3 class="inv__h">{t.investors.pathTitle}</h3>
-      <ol class="path plain">
-        {
-          t.investors.path.map((p, i) => (
-            <li class="card path__step" data-reveal={String(i + 1)}>
-              <span class="path__when">{p.step}</span>
-              <strong class="path__what">{p.title}</strong>
-              <p>{p.text}</p>
-            </li>
-          ))
-        }
-      </ol>
+  {
+    IS_FULL_EDITION && (
+      <>
+        <FoldSection lang={lang} title={t.investors.pathTitle}>
+          <ol class="path plain">
+            {
+              t.investors.path.map((p, i) => (
+                <li class="card path__step" data-reveal={String(i + 1)}>
+                  <span class="path__when">{p.step}</span>
+                  <strong class="path__what">{p.title}</strong>
+                  <p>{p.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </FoldSection>
 
-      <h3 class="inv__h">{t.investors.whyTitle}</h3>
-      <ul class="grid grid--3 plain">
-        {
-          t.investors.why.map((w, i) => (
-            <li class="card" data-reveal={String((i % 3) + 1)}>
-              <h4>{w.title}</h4>
-              <p>{w.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-          </>
-        )
-      }
+        <FoldSection lang={lang} title={t.investors.whyTitle}>
+          <ul class="grid grid--3 plain">
+            {
+              t.investors.why.map((w, i) => (
+                <li class="card" data-reveal={String((i % 3) + 1)}>
+                  <h3>{w.title}</h3>
+                  <p>{w.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </FoldSection>
+      </>
+    )
+  }
 
+  <section class="section inv__end">
+    <div class="wrap">
       <div class="inv__cta" data-reveal>
         <p class="lead">{t.investors.ctaText}</p>
         <div class="actions">
@@ -137,18 +144,20 @@ const t = {
       </div>
     </div>
   </section>
-
 </Base>
 
 <style>
-  .inv__h {
-    margin: clamp(2.5rem, 6vw, 4rem) 0 1.25rem;
-    font-size: 1.35rem;
-  }
-
-  h4 {
+  .card h3 {
     margin: 0 0 0.5rem;
     font-size: 1.1rem;
+  }
+
+  .inv__intro {
+    padding-bottom: 0;
+  }
+
+  .inv__end {
+    padding-top: 0;
   }
 
   .card p {
