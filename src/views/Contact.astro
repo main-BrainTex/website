@@ -19,6 +19,12 @@ const t = {
     h1: 'Parliamone.',
     lead: 'Informazioni sul prodotto, candidature, collaborazioni, proposte di fornitura o richieste dalla stampa: scrivici e ti rispondiamo noi.',
     formTitle: 'Scrivici',
+    nextTitle: 'Cosa succede dopo',
+    next: [
+      'Leggiamo il tuo messaggio e ti risponde una persona del team, non un messaggio automatico.',
+      'Se ci scrivi per la tua produzione, fissiamo una call per capire come lavorate e cosa vi serve.',
+      'Se BrainTex fa per voi, partiamo dall’analisi di fattibilità, con un sopralluogo nel tuo reparto.',
+    ],
     whereTitle: 'Dove siamo',
     legalSeat: 'Sede legale',
     operationalSeat: 'Sede operativa',
@@ -33,6 +39,12 @@ const t = {
     h1: 'Let’s talk.',
     lead: 'Product information, applications, partnerships, supply proposals or press enquiries: write to us and we will get back to you.',
     formTitle: 'Write to us',
+    nextTitle: 'What happens next',
+    next: [
+      'We read your message and a person from the team replies, not an automated message.',
+      'If you are writing about your production, we set up a call to understand how you work and what you need.',
+      'If BrainTex is right for you, we start with the feasibility study, including a visit to your department.',
+    ],
     whereTitle: 'Where we are',
     legalSeat: 'Registered office',
     operationalSeat: 'Operational site',
@@ -52,6 +64,15 @@ const t = {
         <ContactForm lang={lang} />
       </div>
       <aside class="contact__aside">
+        <h2 class="contact__h">{t.nextTitle}</h2>
+        <ol class="next plain">
+          {t.next.map((step, i) => (
+            <li>
+              <span class="next__num" aria-hidden="true">{i + 1}</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
         <h2 class="contact__h">{t.whereTitle}</h2>
         <dl>
           <dt>{t.legalSeat}</dt>
@@ -82,6 +103,31 @@ const t = {
   .contact__h {
     font-size: 1.5rem;
     margin-bottom: 1.5rem;
+  }
+
+  .next {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 2.5rem;
+  }
+
+  .next li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .next__num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.9rem;
   }
 
   .contact__aside dl {
