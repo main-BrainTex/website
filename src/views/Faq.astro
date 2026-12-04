@@ -37,7 +37,8 @@ const t = {
   },
 }[lang];
 
-const groups = Object.keys(FAQ_GROUPS) as FaqGroup[];
+// Solo i gruppi con almeno una domanda nell'edizione corrente.
+const groups = (Object.keys(FAQ_GROUPS) as FaqGroup[]).filter((g) => FAQS.some((f) => f.group === g));
 
 // Dati strutturati FAQPage per i motori di ricerca.
 const jsonLd = {

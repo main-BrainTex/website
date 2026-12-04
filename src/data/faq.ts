@@ -25,6 +25,8 @@ export interface Faq {
   link?: RouteKey;
   /** Solo nella versione completa (area riservata). */
   fullOnly?: boolean;
+  /** Solo nella versione pubblica: parla a pubblici che passano dal sito pubblico (candidati, agenti, fornitori, investitori, progetti). */
+  publicOnly?: boolean;
 }
 
 const minutes = STATS.minutesToLearnFabric;
@@ -190,6 +192,7 @@ const ALL_FAQS: Faq[] = [
   {
     id: 'progetti',
     group: 'collaborare',
+    publicOnly: true,
     q: tx('Posso proporvi un bando o un progetto di co-sviluppo?', 'Can I propose a funding call or a co-development project?'),
     a: tx(
       'Sì. Usa il modulo di contatto scegliendo “Proposta di progetto”: valutiamo ogni proposta in linea con la nostra visione. Per i bandi indicaci la scadenza.',
@@ -201,6 +204,7 @@ const ALL_FAQS: Faq[] = [
   {
     id: 'lavoro',
     group: 'collaborare',
+    publicOnly: true,
     q: tx('Come posso candidarmi?', 'How can I apply for a job?'),
     a: tx(
       'Le posizioni aperte sono nella pagina Lavora con noi. Anche se non ce ne sono, la candidatura spontanea è sempre benvenuta.',
@@ -212,6 +216,7 @@ const ALL_FAQS: Faq[] = [
   {
     id: 'agenti-fornitori',
     group: 'collaborare',
+    publicOnly: true,
     q: tx('Sono un agente o un fornitore: come vi contatto?', 'I am an agent or a supplier: how do I contact you?'),
     a: tx(
       'Dal modulo di contatto, scegliendo “Agente di commercio” o “Fornitore”: ti chiediamo solo le informazioni che servono per valutare la proposta.',
@@ -223,6 +228,7 @@ const ALL_FAQS: Faq[] = [
   {
     id: 'investitori',
     group: 'collaborare',
+    publicOnly: true,
     q: tx('Sono un investitore: dove trovo più informazioni?', 'I am an investor: where can I find out more?'),
     a: tx(
       'Nella pagina Investitori trovi la nostra visione. La presentazione per investitori la mandiamo su richiesta, e possiamo fissare una call.',
@@ -234,4 +240,4 @@ const ALL_FAQS: Faq[] = [
 ];
 
 /** Le FAQ dell'edizione che si sta compilando. */
-export const FAQS = ALL_FAQS.filter((f) => IS_FULL_EDITION || !f.fullOnly);
+export const FAQS = ALL_FAQS.filter((f) => (IS_FULL_EDITION ? !f.publicOnly : !f.fullOnly));
