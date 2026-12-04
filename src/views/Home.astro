@@ -68,14 +68,6 @@ const t = {
       'Nell’industria tessile le pezze si controllano a vista da generazioni. Quell’occhio esperto è un patrimonio: BrainTex non lo sostituisce, lo moltiplica.',
       'BrainTex guarda ogni metro, senza pause e senza stanchezza. Quando trova qualcosa, avvisa chi lavora in linea: l’ultima parola resta sempre a chi conosce il tessuto.',
     ],
-    loopTitle: 'Il ciclo del miglioramento continuo',
-    loop: [
-      { title: 'Guarda', text: 'Ogni metro di tessuto, in tempo reale.' },
-      { title: 'Segnala', text: 'Avvisa chi è in linea, sul tablet o con un segnale luminoso.' },
-      { title: 'L’operatore decide', text: 'Conferma o corregge: l’ultima parola è sua.' },
-      { title: 'Impara', text: 'Ogni conferma e ogni correzione insegnano a BrainTex il tuo tessuto e il tuo capitolato.' },
-    ],
-    loopBack: 'Il giro ricomincia, un po’ più preciso. E il sapere resta in azienda.',
     howEyebrow: 'Come funziona',
     howTitle: 'Dal tessuto al report, in tempo reale.',
     how: [
@@ -99,8 +91,6 @@ const t = {
       'Oggi le informazioni sui difetti restano sparse: su un foglio in specola, nella memoria di chi controlla, in una mail arrivata settimane dopo.',
       'BrainTex le raccoglie su ogni metro e le rende uguali per tutti: chi produce, chi controlla, chi vende e chi confeziona guardano gli stessi dati e possono decidere insieme.',
     ],
-    infoReport: 'Guarda un report di esempio',
-    infoDash: 'E il cruscotto',
     infoDemo: 'Chiedi di vederlo da vicino',
     claim: 'Il difetto diventa valore.',
     claimLink: 'Scopri l’impatto ambientale',
@@ -123,6 +113,9 @@ const t = {
       { verb: 'Preparare', text: 'La tua linea, le funzioni che ti servono, le informazioni per il sopralluogo.', links: [['project', '', 'Il tuo progetto']] },
       { verb: 'Mandare', text: 'Il riepilogo, da stampare o da mandarci quando vuoi.', links: [['project', '#riepilogo', 'Il riepilogo']] },
     ] as { verb: string; text: string; links: [RouteKey, string, string][] }[],
+    nextTitle: 'Pronto per il prossimo passo?',
+    nextText: 'Prepara il tuo progetto un passo alla volta e mandaci il riepilogo: partiamo da lì per una call con il team.',
+    nextButton: 'Prepara il tuo progetto',
     ctaTitle: 'Collabora con noi!',
     ctaText:
       'Scopri come BrainTex può migliorare il controllo qualità della tua azienda, con una collaborazione che continua nel tempo.',
@@ -183,14 +176,6 @@ const t = {
       'In the textile industry, fabric has been inspected by eye for generations. That expert eye is an asset: BrainTex does not replace it, it multiplies it.',
       'BrainTex watches every metre, without breaks or fatigue. When it finds something, it alerts the people on the line: the final word always belongs to those who know the fabric.',
     ],
-    loopTitle: 'The continuous improvement loop',
-    loop: [
-      { title: 'Watches', text: 'Every metre of fabric, in real time.' },
-      { title: 'Flags', text: 'It alerts whoever is on the line, on the tablet or with a light signal.' },
-      { title: 'The operator decides', text: 'Confirm or correct: the final word is theirs.' },
-      { title: 'Learns', text: 'Every confirmation and correction teaches BrainTex your fabric and your specifications.' },
-    ],
-    loopBack: 'The loop starts again, a little more precise. And the know-how stays in your company.',
     howEyebrow: 'How it works',
     howTitle: 'From fabric to report, in real time.',
     how: [
@@ -214,8 +199,6 @@ const t = {
       'Today, information about defects is scattered: on a sheet at the inspection table, in the memory of the inspector, in an email that arrives weeks later.',
       'BrainTex collects it on every metre and makes it the same for everyone: those who produce, inspect, sell and make garments look at the same data and can decide together.',
     ],
-    infoReport: 'See a sample report',
-    infoDash: 'And the dashboard',
     infoDemo: 'Ask for a closer look',
     claim: 'Defects become value.',
     claimLink: 'See the environmental impact',
@@ -238,6 +221,9 @@ const t = {
       { verb: 'Prepare', text: 'Your line, the features you need, the information for the site visit.', links: [['project', '', 'Your project']] },
       { verb: 'Send', text: 'The summary, to print or send us whenever you like.', links: [['project', '#riepilogo', 'The summary']] },
     ] as { verb: string; text: string; links: [RouteKey, string, string][] }[],
+    nextTitle: 'Ready for the next step?',
+    nextText: 'Prepare your project one step at a time and send us the summary: we will start from there for a call with the team.',
+    nextButton: 'Prepare your project',
     ctaTitle: 'Let’s work together!',
     ctaText:
       'Find out how BrainTex can improve your company’s quality control, through a partnership that grows over time.',
@@ -397,6 +383,10 @@ const jsonLd = {
   }
 
 
+  {
+    /* Nella riservata queste parti ripetevano il sito pubblico e Prodotto (decisione 04/12/2026). */
+    !IS_FULL_EDITION && (
+      <>
   <section class="section section--raised">
     <div class="wrap">
       <div class="section-head" data-reveal>
@@ -429,26 +419,6 @@ const jsonLd = {
       <div class="grid grid--2">
         {t.eyeText.map((p, i) => <p class="lead" data-reveal={String(i + 1)}>{p}</p>)}
       </div>
-      {IS_FULL_EDITION && (
-      <div class="loop" data-reveal>
-        <h3 class="loop__title">{t.loopTitle}</h3>
-        <ol class="loop__steps">
-          {
-            t.loop.map((st, i) => (
-              <li class={`loop__step loop__step--${i + 1}`}>
-                <span class="loop__num" aria-hidden="true">{i + 1}</span>
-                <strong>{st.title}</strong>
-                <span>{st.text}</span>
-              </li>
-            ))
-          }
-        </ol>
-        <p class="loop__back">
-          <span class="loop__icon" aria-hidden="true"></span>
-          {t.loopBack}
-        </p>
-      </div>
-      )}
     </div>
   </section>
 
@@ -461,16 +431,7 @@ const jsonLd = {
       <div data-reveal="1">
         {t.infoText.map((p) => <p class="lead">{p}</p>)}
         <div class="actions">
-          {
-            IS_FULL_EDITION ? (
-              <>
-                <a class="btn" href={`${href('product', lang)}#report`}>{t.infoReport}</a>
-                <a class="btn btn--ghost" href={`${href('product', lang)}#cruscotto`}>{t.infoDash}</a>
-              </>
-            ) : (
-              <a class="btn" href={`${href('contact', lang)}?chi=cliente&tema=demo`}>{t.infoDemo}</a>
-            )
-          }
+          <a class="btn" href={`${href('contact', lang)}?chi=cliente&tema=demo`}>{t.infoDemo}</a>
         </div>
       </div>
     </div>
@@ -483,8 +444,17 @@ const jsonLd = {
       <a class="btn btn--ghost" href={href('sustainability', lang)}>{t.claimLink}</a>
     </div>
   </section>
+      </>
+    )
+  }
 
-  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
+  {
+    IS_FULL_EDITION ? (
+      <CtaBand title={t.nextTitle} text={t.nextText} button={t.nextButton} link={href('project', lang)} />
+    ) : (
+      <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
+    )
+  }
 </Base>
 
 <style>
@@ -533,176 +503,6 @@ const jsonLd = {
 
   .eye .lead {
     color: var(--text);
-  }
-
-  .loop {
-    margin-top: clamp(2.5rem, 6vw, 4rem);
-  }
-
-  .loop__title {
-    margin-bottom: 1.25rem;
-    font-size: 1.1rem;
-    color: var(--cyan-300);
-  }
-
-  .loop__steps {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .loop__step {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 1.25rem 1.25rem 1.4rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-deep);
-    color: var(--text-muted);
-  }
-
-  .loop__step strong {
-    color: var(--text);
-    font-size: 1.1rem;
-  }
-
-  .loop__num {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    margin-bottom: 0.4rem;
-    border-radius: 50%;
-    background: var(--cyan-500);
-    color: #00213a;
-    font-weight: 700;
-  }
-
-  .loop__step--3 {
-    border-color: rgb(156 237 64 / 0.55);
-  }
-
-  .loop__step--3 .loop__num {
-    background: var(--green-300);
-  }
-
-  .loop__step--4 {
-    border-color: rgb(87 240 254 / 0.55);
-  }
-
-  /* Freccia verso il passo successivo */
-  .loop__step:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    right: -1.85rem;
-    width: 0.9rem;
-    height: 0.9rem;
-    border-top: 2px solid var(--cyan-300);
-    border-right: 2px solid var(--cyan-300);
-    transform: translateY(-50%) rotate(45deg);
-  }
-
-  /* Ritorno: dall'ultimo passo di nuovo al primo */
-  .loop__back {
-    position: relative;
-    margin: 0 12.5%;
-    padding-top: 2.6rem;
-    border: 2px dashed rgb(87 240 254 / 0.5);
-    border-top: 0;
-    border-radius: 0 0 1.5rem 1.5rem;
-    text-align: center;
-    font-weight: 700;
-    color: var(--text);
-    line-height: 1.4;
-  }
-
-  .loop__back::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -7px;
-    width: 12px;
-    height: 12px;
-    border-top: 2px solid var(--cyan-300);
-    border-left: 2px solid var(--cyan-300);
-    transform: rotate(45deg);
-  }
-
-  .loop__icon {
-    display: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .loop__step {
-      animation: loop-pulse 8s infinite;
-    }
-
-    .loop__step--2 {
-      animation-delay: 2s;
-    }
-
-    .loop__step--3 {
-      animation-delay: 4s;
-    }
-
-    .loop__step--4 {
-      animation-delay: 6s;
-    }
-  }
-
-  @keyframes loop-pulse {
-    0%,
-    30%,
-    100% {
-      box-shadow: none;
-    }
-
-    10% {
-      box-shadow: 0 0 0 1px var(--cyan-300), 0 0 32px -6px rgb(87 240 254 / 0.6);
-    }
-  }
-
-  @media (max-width: 56rem) {
-    .loop__steps {
-      grid-template-columns: 1fr;
-      gap: 2.25rem;
-    }
-
-    .loop__step:not(:last-child)::after {
-      top: auto;
-      right: auto;
-      bottom: -1.55rem;
-      left: 50%;
-      transform: translateX(-50%) rotate(135deg);
-    }
-
-    .loop__back {
-      margin: 1.25rem 0 0;
-      padding: 0.9rem 1.1rem;
-      border: 2px dashed rgb(87 240 254 / 0.5);
-      border-radius: var(--radius);
-    }
-
-    .loop__back::before {
-      display: none;
-    }
-
-    .loop__icon {
-      display: inline-block;
-      width: 0.9em;
-      height: 0.9em;
-      margin-right: 0.4em;
-      border: 2px solid var(--cyan-300);
-      border-right-color: transparent;
-      border-radius: 50%;
-      vertical-align: -0.1em;
-    }
   }
 
   .path__steps {
