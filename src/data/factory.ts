@@ -66,7 +66,7 @@ export const INDICATORS: Indicator[] = [
   { key: 'serenita', name: tx('Serenità del lavoro', 'Peace of mind at work'), hint: tx('Meno fatica, meno pressione, esperienza condivisa', 'Less strain, less pressure, shared experience') },
   { key: 'fiducia', name: tx('Fiducia della filiera', 'Supply chain trust'), hint: tx('Contestazioni risolte con i dati, confezionisti che si fidano del fornitore', 'Disputes settled with data, garment makers who trust their supplier') },
   { key: 'ambiente', name: tx('Impronta ambientale', 'Environmental footprint'), hint: tx('Tessuto, acqua, energia e prodotti chimici sprecati', 'Fabric, water, energy and chemicals wasted'), lowerIsBetter: true },
-  { key: 'norme', name: tx('Prontezza normativa', 'Regulatory readiness'), hint: tx('Dati pronti per passaporto digitale, audit e certificazioni', 'Data ready for digital passports, audits and certifications') },
+  { key: 'norme', name: tx('Prontezza normativa', 'Regulatory readiness'), hint: tx('Dati utili per passaporto digitale, audit e certificazioni', 'Data useful for digital passports, audits and certifications') },
 ];
 
 export type DefectOutcome = 'fonte' | 'controllo' | 'confezionista';
