@@ -28,11 +28,11 @@ const texts = JSON.stringify({ name, summaryTitle, fact: fact ? { field: fid(fac
   <div class="site__groups">
     {
       groups.map((g) => (
-        <fieldset class="site__group">
+        <fieldset class="site__group" data-depth={g.fields.some((f) => f.quick) ? undefined : 'full'}>
           <legend>{g.legend[lang]}</legend>
           {g.fields.map((f) =>
             f.kind === 'checks' ? (
-              <fieldset class="site__field site__field--wide" data-checks={f.label[lang]}>
+              <fieldset class="site__field site__field--wide" data-checks={f.label[lang]} data-depth={f.quick ? undefined : 'full'}>
                 <legend>{f.label[lang]}</legend>
                 <div class="site__checks">
                   {f.options[lang].map((o) => (
@@ -44,7 +44,7 @@ const texts = JSON.stringify({ name, summaryTitle, fact: fact ? { field: fid(fac
                 </div>
               </fieldset>
             ) : (
-              <div class={`site__field${f.kind === 'area' ? ' site__field--wide' : ''}`}>
+              <div class={`site__field${f.kind === 'area' ? ' site__field--wide' : ''}`} data-depth={f.quick ? undefined : 'full'}>
                 <label for={fid(f.id)}>
                   {f.label[lang]}
                   {f.kind === 'number' && f.unit[lang] && <span class="site__unit"> ({f.unit[lang]})</span>}

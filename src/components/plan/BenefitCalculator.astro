@@ -13,35 +13,36 @@ interface Props {
 }
 const { lang } = Astro.props;
 
-type Field = { name: string; label: string; unit: string; value: number | ''; max: number; step: number };
-type Item = { key: string; label: string; costLabel: string };
+/** `quick`: il campo c'è anche nella versione rapida (gli altri solo nell'analisi completa). */
+type Field = { name: string; label: string; unit: string; value: number | ''; max: number; step: number; quick?: true };
+type Item = { key: string; label: string; costLabel: string; quick?: true };
 type Indirect = { key: string; label: string; text: string };
 
 const it = {
   todayTitle: 'Oggi: quanto ti costa la non qualità',
   todayText: 'I tuoi numeri di un anno. I valori di partenza sono solo un esempio: sostituiscili con i tuoi.',
   today: [
-    { name: 'meters', label: 'Metri prodotti o controllati all’anno', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
-    { name: 'value', label: 'Valore medio del tessuto', unit: '€/m', value: 12, max: 500, step: 0.1 },
-    { name: 'scrap', label: 'Scarti e seconde scelte', unit: '% dei metri', value: 3, max: 50, step: 0.1 },
-    { name: 'rework', label: 'Metri rilavorati', unit: '% dei metri', value: 2, max: 50, step: 0.1 },
-    { name: 'reworkCost', label: 'Costo medio di una rilavorazione', unit: '€/m', value: 3, max: 200, step: 0.1 },
-    { name: 'hours', label: 'Ore di controllo manuale all’anno', unit: 'ore', value: 4000, max: 500_000, step: 10 },
-    { name: 'hourCost', label: 'Costo orario del controllo', unit: '€/ora', value: 30, max: 500, step: 0.5 },
-    { name: 'claims', label: 'Contestazioni all’anno', unit: '', value: 12, max: 10_000, step: 1 },
-    { name: 'claimCost', label: 'Costo medio di una contestazione', unit: '€', value: 1500, max: 1_000_000, step: 10 },
-    { name: 'downtime', label: 'Ore di fermo macchina per guasti all’anno', unit: 'ore', value: 100, max: 100_000, step: 1 },
-    { name: 'downtimeCost', label: 'Costo di un’ora di fermo', unit: '€/ora', value: 200, max: 100_000, step: 10 },
+    { name: 'meters', quick: true, label: 'Metri prodotti o controllati all’anno', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
+    { name: 'value', quick: true, label: 'Valore medio del tessuto', unit: '€/m', value: 12, max: 500, step: 0.1 },
+    { name: 'scrap', quick: true, label: 'Scarti e seconde scelte', unit: '% dei metri', value: 3, max: 50, step: 0.1 },
+    { name: 'rework', label: 'Metri rilavorati', unit: '% dei metri', value: '', max: 50, step: 0.1 },
+    { name: 'reworkCost', label: 'Costo medio di una rilavorazione', unit: '€/m', value: '', max: 200, step: 0.1 },
+    { name: 'hours', quick: true, label: 'Ore di controllo manuale all’anno', unit: 'ore', value: 4000, max: 500_000, step: 10 },
+    { name: 'hourCost', quick: true, label: 'Costo orario del controllo', unit: '€/ora', value: 30, max: 500, step: 0.5 },
+    { name: 'claims', quick: true, label: 'Contestazioni all’anno', unit: '', value: 12, max: 10_000, step: 1 },
+    { name: 'claimCost', quick: true, label: 'Costo medio di una contestazione', unit: '€', value: 1500, max: 1_000_000, step: 10 },
+    { name: 'downtime', label: 'Ore di fermo macchina per guasti all’anno', unit: 'ore', value: '', max: 100_000, step: 1 },
+    { name: 'downtimeCost', label: 'Costo di un’ora di fermo', unit: '€/ora', value: '', max: 100_000, step: 10 },
     { name: 'other', label: 'Altri costi della non qualità (ricontrolli, spedizioni urgenti, sconti)', unit: '€/anno', value: '', max: 100_000_000, step: 100 },
   ] as Field[],
   gainTitle: 'Con BrainTex: i miglioramenti che ti aspetti',
   gainText: 'Per ogni voce indica di quanto pensi di ridurre il costo di oggi. Le stime sono tue: il calcolatore non ne contiene.',
   gainPlaceholder: 'la tua stima',
   items: [
-    { key: 'scrap', label: 'Scarti e seconde scelte', costLabel: 'Scarti e seconde scelte' },
+    { key: 'scrap', quick: true, label: 'Scarti e seconde scelte', costLabel: 'Scarti e seconde scelte' },
     { key: 'rework', label: 'Rilavorazioni', costLabel: 'Rilavorazioni' },
-    { key: 'inspection', label: 'Tempo di controllo', costLabel: 'Controllo manuale' },
-    { key: 'claims', label: 'Contestazioni', costLabel: 'Contestazioni' },
+    { key: 'inspection', quick: true, label: 'Tempo di controllo', costLabel: 'Controllo manuale' },
+    { key: 'claims', quick: true, label: 'Contestazioni', costLabel: 'Contestazioni' },
     { key: 'downtime', label: 'Fermi per guasti', costLabel: 'Fermi per guasti' },
     { key: 'other', label: 'Altri costi', costLabel: 'Altri costi' },
   ] as Item[],
@@ -88,27 +89,27 @@ const en: typeof it = {
   todayTitle: 'Today: what poor quality costs you',
   todayText: 'Your figures for one year. The starting values are only an example: replace them with your own.',
   today: [
-    { name: 'meters', label: 'Metres produced or inspected per year', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
-    { name: 'value', label: 'Average fabric value', unit: '€/m', value: 12, max: 500, step: 0.1 },
-    { name: 'scrap', label: 'Waste and seconds', unit: '% of metres', value: 3, max: 50, step: 0.1 },
-    { name: 'rework', label: 'Reworked metres', unit: '% of metres', value: 2, max: 50, step: 0.1 },
-    { name: 'reworkCost', label: 'Average rework cost', unit: '€/m', value: 3, max: 200, step: 0.1 },
-    { name: 'hours', label: 'Manual inspection hours per year', unit: 'hours', value: 4000, max: 500_000, step: 10 },
-    { name: 'hourCost', label: 'Hourly inspection cost', unit: '€/hour', value: 30, max: 500, step: 0.5 },
-    { name: 'claims', label: 'Claims per year', unit: '', value: 12, max: 10_000, step: 1 },
-    { name: 'claimCost', label: 'Average cost of a claim', unit: '€', value: 1500, max: 1_000_000, step: 10 },
-    { name: 'downtime', label: 'Machine downtime hours from breakdowns per year', unit: 'hours', value: 100, max: 100_000, step: 1 },
-    { name: 'downtimeCost', label: 'Cost of one hour of downtime', unit: '€/hour', value: 200, max: 100_000, step: 10 },
+    { name: 'meters', quick: true, label: 'Metres produced or inspected per year', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
+    { name: 'value', quick: true, label: 'Average fabric value', unit: '€/m', value: 12, max: 500, step: 0.1 },
+    { name: 'scrap', quick: true, label: 'Waste and seconds', unit: '% of metres', value: 3, max: 50, step: 0.1 },
+    { name: 'rework', label: 'Reworked metres', unit: '% of metres', value: '', max: 50, step: 0.1 },
+    { name: 'reworkCost', label: 'Average rework cost', unit: '€/m', value: '', max: 200, step: 0.1 },
+    { name: 'hours', quick: true, label: 'Manual inspection hours per year', unit: 'hours', value: 4000, max: 500_000, step: 10 },
+    { name: 'hourCost', quick: true, label: 'Hourly inspection cost', unit: '€/hour', value: 30, max: 500, step: 0.5 },
+    { name: 'claims', quick: true, label: 'Claims per year', unit: '', value: 12, max: 10_000, step: 1 },
+    { name: 'claimCost', quick: true, label: 'Average cost of a claim', unit: '€', value: 1500, max: 1_000_000, step: 10 },
+    { name: 'downtime', label: 'Machine downtime hours from breakdowns per year', unit: 'hours', value: '', max: 100_000, step: 1 },
+    { name: 'downtimeCost', label: 'Cost of one hour of downtime', unit: '€/hour', value: '', max: 100_000, step: 10 },
     { name: 'other', label: 'Other costs of poor quality (re-inspections, rush shipments, discounts)', unit: '€/year', value: '', max: 100_000_000, step: 100 },
   ],
   gainTitle: 'With BrainTex: the improvements you expect',
   gainText: 'For each item, say how much you expect to cut today’s cost. The estimates are yours: the calculator contains none.',
   gainPlaceholder: 'your estimate',
   items: [
-    { key: 'scrap', label: 'Waste and seconds', costLabel: 'Waste and seconds' },
+    { key: 'scrap', quick: true, label: 'Waste and seconds', costLabel: 'Waste and seconds' },
     { key: 'rework', label: 'Rework', costLabel: 'Rework' },
-    { key: 'inspection', label: 'Inspection time', costLabel: 'Manual inspection' },
-    { key: 'claims', label: 'Claims', costLabel: 'Claims' },
+    { key: 'inspection', quick: true, label: 'Inspection time', costLabel: 'Manual inspection' },
+    { key: 'claims', quick: true, label: 'Claims', costLabel: 'Claims' },
     { key: 'downtime', label: 'Downtime from breakdowns', costLabel: 'Downtime from breakdowns' },
     { key: 'other', label: 'Other costs', costLabel: 'Other costs' },
   ],
@@ -177,7 +178,7 @@ const labels = JSON.stringify({
       <p class="ecalc__hint">{t.todayText}</p>
       {
         t.today.map((f) => (
-          <div class="ecalc__field">
+          <div class="ecalc__field" data-depth={f.quick ? undefined : 'full'}>
             <label for={id(f.name)}>{f.label}</label>
             <span class="ecalc__unit">
               <input id={id(f.name)} type="number" name={f.name} value={f.value} min="0" max={f.max} step={f.step} inputmode="decimal" data-label={f.label} data-unit={f.unit} />
@@ -193,7 +194,7 @@ const labels = JSON.stringify({
       <p class="ecalc__hint">{t.gainText}</p>
       {
         t.items.map((i) => (
-          <div class="ecalc__field">
+          <div class="ecalc__field" data-depth={i.quick ? undefined : 'full'}>
             <label for={id(`gain-${i.key}`)}>{i.label}</label>
             <span class="ecalc__unit">
               <input
@@ -215,7 +216,7 @@ const labels = JSON.stringify({
       }
     </fieldset>
 
-    <fieldset>
+    <fieldset data-depth="full">
       <legend>{t.indirectTitle}</legend>
       <p class="ecalc__hint">{t.indirectText}</p>
       <ul class="plain indirect">
@@ -266,7 +267,7 @@ const labels = JSON.stringify({
     <ul class="plain bars" aria-label={t.costBars}>
       {
         t.items.map((i) => (
-          <li class="bars__row">
+          <li class="bars__row" data-depth={i.quick ? undefined : 'full'}>
             <span class="bars__label">{i.costLabel}</span>
             <span class="bars__value" data-out={`cost-${i.key}`}>–</span>
             <span class="bars__track" aria-hidden="true">
@@ -283,7 +284,7 @@ const labels = JSON.stringify({
         <dt>{t.measurable}</dt>
         <dd data-out="measurable">–</dd>
       </div>
-      <div>
+      <div data-depth="full">
         <dt>{t.indirectQuantified}</dt>
         <dd data-out="indirectQuantified">–</dd>
       </div>
@@ -294,15 +295,17 @@ const labels = JSON.stringify({
     </dl>
     <p class="ecalc__hint" data-gain-empty>{t.gainEmpty}</p>
 
-    <div class="ecalc__unq" data-unq hidden>
+    <div class="ecalc__unq" data-unq hidden data-depth="full">
       <p class="ecalc__unq-title">{t.unquantified}</p>
       <p class="ecalc__hint">{t.unquantifiedText}</p>
       <ul class="plain chips" data-unq-list></ul>
     </div>
 
-    <h4 class="ecalc__sub">{t.profile}</h4>
-    <p class="ecalc__hint" data-profile-empty>{t.profileEmpty}</p>
-    <ul class="plain profile" data-profile></ul>
+    <div data-depth="full">
+      <h4 class="ecalc__sub">{t.profile}</h4>
+      <p class="ecalc__hint" data-profile-empty>{t.profileEmpty}</p>
+      <ul class="plain profile" data-profile></ul>
+    </div>
 
     <dl class="ecalc__facts">
       <div>

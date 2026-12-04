@@ -237,8 +237,8 @@ const ALL_FAQS: Faq[] = [
     group: 'progetto',
     q: tx('Come si valuta il pilota?', 'How is the pilot assessed?'),
     a: tx(
-      'Con metriche concordate: si parte dai tuoi numeri di oggi e si fissano gli obiettivi, poi a ogni stato di avanzamento li rivediamo insieme. Misurano il processo e il sistema, mai le persone. Puoi prepararle nel Calcolatore.',
-      'With agreed metrics: we start from today’s figures and set the targets, then review them together at every progress review. They measure the process and the system, never people. You can prepare them in the Calculator.',
+      'Con metriche concordate: si parte dai tuoi numeri di oggi e si fissano gli obiettivi, poi a ogni stato di avanzamento li rivediamo insieme. Misurano il processo e il sistema, mai le persone. Puoi prepararle nel Calcolatore, andando più a fondo.',
+      'With agreed metrics: we start from today’s figures and set the targets, then review them together at every progress review. They measure the process and the system, never people. You can prepare them in the Calculator, going deeper.',
     ),
     keys: tx('pilota sal stato avanzamento metriche obiettivi kpi valutazione risultati', 'pilot progress review metrics targets kpi assessment results'),
     link: 'calculator',

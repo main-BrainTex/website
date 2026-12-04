@@ -1,0 +1,139 @@
+---
+// Due livelli per Configuratore e Calcolatore (decisione 04/12/2026): la versione rapida, che si apre di default, con
+// le domande essenziali; l'analisi completa, con tutto quello che serve all'analisi funzionale. Gli elementi solo
+// completi hanno data-depth="full". Il livello resta nel browser; ?livello=completo lo apre direttamente (link per
+// BrainTex durante l'analisi). I dati non cambiano passando da un livello all'altro.
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    quick: 'Versione rapida: le domande essenziali, in pochi minuti.',
+    deep: 'Analisi completa: tutte le domande che servono all’analisi funzionale.',
+    toDeep: 'Vai più a fondo',
+    toQuick: 'Torna alla versione rapida',
+  },
+  en: {
+    quick: 'Quick version: the essential questions, in a few minutes.',
+    deep: 'Full analysis: every question the functional analysis needs.',
+    toDeep: 'Go deeper',
+    toQuick: 'Back to the quick version',
+  },
+}[lang];
+---
+
+<div class="depth" data-depth-switch>
+  <div class="wrap depth__inner">
+    <p class="depth__text" aria-live="polite">
+      <span class="depth__quick">{t.quick}</span>
+      <span class="depth__deep">{t.deep}</span>
+    </p>
+    <button type="button" class="btn btn--ghost depth__btn" data-depth-toggle>
+      <span class="depth__quick">{t.toDeep}</span>
+      <span class="depth__deep">{t.toQuick}</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .depth {
+    padding-block: 1rem;
+  }
+
+  .depth__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .depth__text {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .depth__btn {
+    min-height: 2.75rem;
+  }
+
+  :global(html.is-deep) .depth__quick,
+  :global(html:not(.is-deep)) .depth__deep {
+    display: none;
+  }
+
+  /* Nella versione rapida gli elementi dell'analisi completa non si vedono (i loro valori restano). */
+  :global(html:not(.is-deep) [data-depth='full']) {
+    display: none !important;
+  }
+
+  @media print {
+    .depth {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const KEY = 'braintex-livello';
+  const html = document.documentElement;
+  const switches = [...document.querySelectorAll<HTMLElement>('[data-depth-switch]')];
+  if (switches.length) {
+    const store = (deep: boolean) => {
+      try {
+        localStorage.setItem(KEY, deep ? 'completo' : 'rapido');
+      } catch {
+        // memoria non disponibile: il livello vale solo per questa pagina
+      }
+    };
+    const apply = (deep: boolean) => html.classList.toggle('is-deep', deep);
+    const param = new URLSearchParams(location.search).get('livello');
+    let deep = false;
+    if (param === 'completo' || param === 'rapido') {
+      deep = param === 'completo';
+      store(deep);
+    } else {
+      try {
+        deep = localStorage.getItem(KEY) === 'completo';
+      } catch {
+        deep = false;
+      }
+    }
+    apply(deep);
+
+    // Un collegamento a una parte dell'analisi completa (es. configuratore#sistemi) apre l'analisi completa.
+    const inFull = (hash: string) => {
+      if (hash.length < 2) return null;
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      return el && el.closest('[data-depth="full"]') ? el : null;
+    };
+    const reveal = (hash: string) => {
+      const el = inFull(hash);
+      if (!el || html.classList.contains('is-deep')) return;
+      store(true);
+      apply(true);
+      requestAnimationFrame(() => el.scrollIntoView());
+    };
+    reveal(location.hash);
+    addEventListener('hashchange', () => reveal(location.hash));
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+      if (a && a.pathname === location.pathname && inFull(a.hash)) {
+        store(true);
+        apply(true);
+      }
+    });
+
+    switches.forEach((s) =>
+      s.querySelector('[data-depth-toggle]')!.addEventListener('click', () => {
+        deep = !html.classList.contains('is-deep');
+        store(deep);
+        apply(deep);
+      }),
+    );
+  }
+</script>

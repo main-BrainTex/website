@@ -15,15 +15,17 @@ interface Props {
   lead?: string;
   /** Stato da mostrare a sezione chiusa, letto dallo stato degli strumenti (plan-state). */
   status?: { plan: SectionKey; one: string; many: string };
+  /** 'full': solo nell'analisi completa di Configuratore e Calcolatore (DepthSwitch.astro). */
+  depth?: 'full';
 }
-const { lang, id, class: cls = '', eyebrow, title, lead, status } = Astro.props;
+const { lang, id, class: cls = '', eyebrow, title, lead, status, depth } = Astro.props;
 
 const t = { it: { open: 'Apri', close: 'Chiudi' }, en: { open: 'Open', close: 'Close' } }[lang];
 ---
 
 {
   IS_FULL_EDITION ? (
-    <section id={id} class="section fold-section">
+    <section id={id} class="section fold-section" data-depth={depth}>
       <div class="wrap">
         <details
           class="fold"

@@ -13,7 +13,8 @@ type PhaseId = 'telaio' | 'maglieria' | 'greggio' | 'finissaggio' | 'finito' | '
 const t = {
   it: {
     legend: 'Le fasi della tua azienda',
-    hint: 'Spunta le fasi che hai e indica quante macchine o postazioni; se vuoi, anche marca, altezza e velocità.',
+    hint: 'Spunta le fasi che hai e indica quante macchine o postazioni.',
+    hintMore: 'Se vuoi, anche marca, altezza e velocità.',
     count: 'Quante',
     make: 'Marca e modello',
     width: 'Altezza massima',
@@ -77,7 +78,8 @@ const t = {
   },
   en: {
     legend: 'Your company’s stages',
-    hint: 'Tick the stages you have and say how many machines or stations; if you like, also make, width and speed.',
+    hint: 'Tick the stages you have and say how many machines or stations.',
+    hintMore: 'If you like, also make, width and speed.',
     count: 'How many',
     make: 'Make and model',
     width: 'Maximum width',
@@ -157,7 +159,7 @@ const texts = JSON.stringify({
   <div class="config__inputs">
     <fieldset>
       <legend>{t.legend}</legend>
-      <p class="config__hint">{t.hint}</p>
+      <p class="config__hint">{t.hint} <span data-depth="full">{t.hintMore}</span></p>
       <ul class="plain config__phases">
         {
           PHASES.map((id) => (
@@ -173,7 +175,7 @@ const texts = JSON.stringify({
                 <input type="number" name={`count-${id}`} min="1" max="999" step="1" value="1" inputmode="numeric" />
                 <span aria-hidden="true">{t.phases[id].unit}</span>
               </label>
-              <div class="config__more" data-more={id}>
+              <div class="config__more" data-more={id} data-depth="full">
                 <label>
                   <span>{t.make}</span>
                   <input type="text" id={`make-${id}`} maxlength="120" data-detail={t.make} />
@@ -192,7 +194,7 @@ const texts = JSON.stringify({
         }
       </ul>
     </fieldset>
-    <fieldset>
+    <fieldset data-depth="full">
       <legend>{t.extrasLegend}</legend>
       {
         EXTRAS.map((id) => (

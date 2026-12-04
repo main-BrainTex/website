@@ -7,10 +7,12 @@ type T = Record<Lang, string>;
 const tx = (it: string, en: string): T => ({ it, en });
 const opts = (it: string[], en: string[]) => ({ it, en });
 
-export type Question =
+/** `quick`: la domanda c'è anche nella versione rapida (le altre solo nell'analisi completa). */
+export type Question = { quick?: true } & (
   | { id: string; kind: 'text' | 'area'; label: T; hint?: T }
   | { id: string; kind: 'number'; label: T; unit: T }
-  | { id: string; kind: 'select' | 'checks'; label: T; options: Record<Lang, string[]> };
+  | { id: string; kind: 'select' | 'checks'; label: T; options: Record<Lang, string[]> }
+);
 
 export interface QuestionGroup {
   legend: T;
@@ -24,9 +26,10 @@ export const COMPANY: QuestionGroup[] = [
   {
     legend: tx('Chi siete', 'Who you are'),
     fields: [
-      { id: 'nome', kind: 'text', label: tx('Nome dell’azienda', 'Company name'), hint: tx('Facoltativo: dà il nome al file del progetto', 'Optional: it names the project file') },
+      { id: 'nome', quick: true, kind: 'text', label: tx('Nome dell’azienda', 'Company name'), hint: tx('Facoltativo: dà il nome al file del progetto', 'Optional: it names the project file') },
       {
         id: 'attivita',
+        quick: true,
         kind: 'select',
         label: tx('Attività principale', 'Main activity'),
         options: opts(
@@ -95,7 +98,7 @@ export const GOALS: QuestionGroup[] = [
   {
     legend: tx('Cosa vuoi ottenere', 'What you want to achieve'),
     fields: [
-      { id: 'problema', kind: 'area', label: tx('Il problema principale da risolvere', 'The main problem to solve') },
+      { id: 'problema', quick: true, kind: 'area', label: tx('Il problema principale da risolvere', 'The main problem to solve') },
       {
         id: 'obiettivi',
         kind: 'checks',
@@ -129,6 +132,7 @@ export const GOALS: QuestionGroup[] = [
       },
       {
         id: 'partenza',
+        quick: true,
         kind: 'select',
         label: tx('Quando vorresti partire', 'When you would like to start'),
         options: opts(['Entro tre mesi', 'Tra tre e sei mesi', 'Entro un anno', 'Ancora da capire'], ['Within three months', 'In three to six months', 'Within a year', 'Not sure yet']),

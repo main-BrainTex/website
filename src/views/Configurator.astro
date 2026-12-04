@@ -8,6 +8,7 @@ import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import FoldSection from '../components/FoldSection.astro';
 import ProjectBar from '../components/plan/ProjectBar.astro';
+import DepthSwitch from '../components/plan/DepthSwitch.astro';
 import LineConfigurator from '../components/plan/LineConfigurator.astro';
 import FeaturePicker from '../components/plan/FeaturePicker.astro';
 import QuestionSheet from '../components/plan/QuestionSheet.astro';
@@ -27,7 +28,7 @@ const t = {
     description: 'Descrivi azienda, macchine, difetti, sistemi informatici e obiettivi: è la base dell’analisi funzionale, da compilare quando vuoi, anche insieme a noi.',
     eyebrow: 'Configuratore',
     h1: 'Raccontaci la tua azienda.',
-    lead: 'Le macchine, i difetti che contano, i sistemi e gli obiettivi: è la base dell’analisi funzionale. Tutto è facoltativo: rispondi a quello che sai, il resto lo completiamo insieme.',
+    lead: 'Le domande essenziali, in pochi minuti. Se vuoi andare più a fondo, qui c’è anche la base dell’analisi funzionale: funzioni, difetti, sistemi, informatica e installazione. Tutto è facoltativo: il resto lo completiamo insieme.',
     one: '1 risposta',
     many: '{n} risposte',
     filled: 'Compilata',
@@ -49,7 +50,7 @@ const t = {
     description: 'Describe your company, machines, defects, IT systems and goals: it is the basis of the functional analysis, to fill in whenever you like, also together with us.',
     eyebrow: 'Configurator',
     h1: 'Tell us about your company.',
-    lead: 'Your machines, the defects that matter, your systems and your goals: it is the basis of the functional analysis. Everything is optional: answer what you know, we will complete the rest together.',
+    lead: 'The essential questions, in a few minutes. If you want to go deeper, here is also the basis of the functional analysis: features, defects, systems, IT and installation. Everything is optional: we will complete the rest together.',
     one: '1 answer',
     many: '{n} answers',
     filled: 'Filled in',
@@ -74,6 +75,7 @@ const status = { one: t.one, many: t.many };
 <Base lang={lang} routeKey="configurator" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
   <ProjectBar lang={lang} />
+  <DepthSwitch lang={lang} />
 
   <FoldSection lang={lang} id="azienda" eyebrow={t.company[0]} title={t.company[1]} lead={t.company[2]} status={{ plan: 'azienda', ...status }}>
     <QuestionSheet lang={lang} name="azienda" summaryTitle={t.company[3]} groups={COMPANY} fact={{ field: 'nome', key: 'azienda' }} />
@@ -94,25 +96,27 @@ const status = { one: t.one, many: t.many };
     </div>
   </section>
 
-  <FoldSection lang={lang} id="funzioni" eyebrow={t.features[0]} title={t.features[1]} lead={t.features[2]} status={{ plan: 'features', one: t.filled, many: t.filled }}>
+  <FoldSection lang={lang} id="funzioni" depth="full" eyebrow={t.features[0]} title={t.features[1]} lead={t.features[2]} status={{ plan: 'features', one: t.filled, many: t.filled }}>
     <FeaturePicker lang={lang} />
   </FoldSection>
 
-  <FoldSection lang={lang} id="difetti" eyebrow={t.defects[0]} title={t.defects[1]} lead={t.defects[2]} status={{ plan: 'difetti', ...status }}>
+  <FoldSection lang={lang} id="difetti" depth="full" eyebrow={t.defects[0]} title={t.defects[1]} lead={t.defects[2]} status={{ plan: 'difetti', ...status }}>
     <DefectTaxonomy lang={lang} />
   </FoldSection>
 
-  <FoldSection lang={lang} id="sistemi" eyebrow={t.systems[0]} title={t.systems[1]} lead={t.systems[2]} status={{ plan: 'sistemi', ...status }}>
+  <FoldSection lang={lang} id="sistemi" depth="full" eyebrow={t.systems[0]} title={t.systems[1]} lead={t.systems[2]} status={{ plan: 'sistemi', ...status }}>
     <SystemCards lang={lang} />
   </FoldSection>
 
-  <FoldSection lang={lang} id="informatica" eyebrow={t.it[0]} title={t.it[1]} lead={t.it[2]} status={{ plan: 'it', ...status }}>
+  <FoldSection lang={lang} id="informatica" depth="full" eyebrow={t.it[0]} title={t.it[1]} lead={t.it[2]} status={{ plan: 'it', ...status }}>
     <QuestionSheet lang={lang} name="it" summaryTitle={t.it[3]} groups={IT_NETWORK} />
   </FoldSection>
 
-  <FoldSection lang={lang} id="installazione" eyebrow={t.install[0]} title={t.install[1]} lead={t.install[2]} status={{ plan: 'ambiente', ...status }}>
+  <FoldSection lang={lang} id="installazione" depth="full" eyebrow={t.install[0]} title={t.install[1]} lead={t.install[2]} status={{ plan: 'ambiente', ...status }}>
     <QuestionSheet lang={lang} name="ambiente" summaryTitle={t.install[3]} groups={INSTALL} />
   </FoldSection>
+
+  <DepthSwitch lang={lang} />
 
   <section class="section">
     <div class="wrap">

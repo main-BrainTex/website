@@ -9,6 +9,7 @@ import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
 import InvestmentPlan from '../components/plan/InvestmentPlan.astro';
 import SalMetrics from '../components/plan/SalMetrics.astro';
 import ProjectBar from '../components/plan/ProjectBar.astro';
+import DepthSwitch from '../components/plan/DepthSwitch.astro';
 import { href, type Lang } from '../i18n';
 
 interface Props {
@@ -22,8 +23,8 @@ const t = {
     description: 'Parti dai tuoi numeri: quanto costa oggi la non qualità, i miglioramenti che ti aspetti e i benefici che non stanno in una fattura.',
     eyebrow: 'Calcolatore',
     h1: 'Quanto ti costa oggi la non qualità, e quanto vale cambiare?',
-    lead: 'Parti dai tuoi numeri di oggi, aggiungi i miglioramenti che ti aspetti e dai un peso ai benefici che non stanno in una fattura. Poi l’investimento in cinque anni e le metriche per seguire il pilota. I numeri sono tuoi e restano nel tuo browser.',
-    partsTitle: 'Il costo di oggi, i miglioramenti che ti aspetti, i benefici indiretti.',
+    lead: 'Parti dai tuoi numeri di oggi e dai miglioramenti che ti aspetti. Andando più a fondo trovi anche i benefici che non stanno in una fattura, l’investimento in cinque anni e le metriche per seguire il pilota. I numeri sono tuoi e restano nel tuo browser.',
+    partsTitle: 'Il costo di oggi e quanto vale cambiare.',
     investEyebrow: 'L’investimento',
     investTitle: 'Pilota ed estensione, in cinque anni.',
     investLead: 'Costi una tantum e ricorrenti, del pilota e dell’estensione a tutto il parco macchine, confrontati con il valore che hai stimato.',
@@ -39,8 +40,8 @@ const t = {
     description: 'Start from your own figures: what poor quality costs you today, the improvements you expect and the benefits that never appear on an invoice.',
     eyebrow: 'Calculator',
     h1: 'What does poor quality cost you today, and what is change worth?',
-    lead: 'Start from today’s figures, add the improvements you expect and weigh the benefits that never appear on an invoice. Then the investment over five years and the metrics to follow the pilot. The figures are yours and stay in your browser.',
-    partsTitle: 'Today’s cost, the improvements you expect, the indirect benefits.',
+    lead: 'Start from today’s figures and the improvements you expect. Going deeper you also find the benefits that never appear on an invoice, the investment over five years and the metrics to follow the pilot. The figures are yours and stay in your browser.',
+    partsTitle: 'Today’s cost and what change is worth.',
     investEyebrow: 'The investment',
     investTitle: 'Pilot and roll-out, over five years.',
     investLead: 'One-off and recurring costs, for the pilot and for rolling out to the whole machine fleet, set against the value you estimated.',
@@ -57,6 +58,7 @@ const t = {
 <Base lang={lang} routeKey="calculator" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
   <ProjectBar lang={lang} />
+  <DepthSwitch lang={lang} />
 
   <section class="section" id="calcolatore">
     <div class="wrap">
@@ -67,7 +69,7 @@ const t = {
     </div>
   </section>
 
-  <section class="section section--surface" id="investimento">
+  <section class="section section--surface" id="investimento" data-depth="full">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <p class="eyebrow">{t.investEyebrow}</p>
@@ -78,7 +80,7 @@ const t = {
     </div>
   </section>
 
-  <section class="section" id="sal">
+  <section class="section" id="sal" data-depth="full">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <p class="eyebrow">{t.salEyebrow}</p>
@@ -88,6 +90,8 @@ const t = {
       <SalMetrics lang={lang} />
     </div>
   </section>
+
+  <DepthSwitch lang={lang} />
 
   <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('next', lang)} />
 </Base>
