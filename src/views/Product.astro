@@ -88,7 +88,7 @@ const t = {
     reportEyebrow: 'Il report, in pratica',
     reportTitle: 'Com’è fatto il report di una pezza.',
     reportText:
-      'Anagrafica, misure, mappa digitale, elenco dei difetti, grafico, commenti dell’operatore e indicazioni dell’AI: tutto in un documento, pronto per la qualità interna o per chi riceve il tessuto.',
+      'Anagrafica, misure, mappa digitale, elenco dei difetti, grafico, commenti dell’operatore e indicazioni dell’AI: tutto in un documento, pronto per la qualità interna o per chi riceve il tessuto. Dal report si apre il gemello digitale, la copia navigabile della pezza.',
     dashEyebrow: 'Il cruscotto, in pratica',
     dashTitle: 'Un patrimonio di dati che oggi quasi nessuno usa.',
     dashText:
@@ -259,7 +259,7 @@ const t = {
     reportEyebrow: 'The report, in practice',
     reportTitle: 'What a piece report looks like.',
     reportText:
-      'Piece record, measurements, digital map, defect list, chart, operator comments and AI insights: all in one document, ready for internal quality or for whoever receives the fabric.',
+      'Piece record, measurements, digital map, defect list, chart, operator comments and AI insights: all in one document, ready for internal quality or for whoever receives the fabric. From the report you open the digital twin, a copy of the piece you can browse.',
     dashEyebrow: 'The dashboard, in practice',
     dashTitle: 'A wealth of data that almost nobody uses today.',
     dashText:
@@ -401,6 +401,10 @@ const t = {
     </div>
   </section>
 
+  {
+    /* Nella riservata queste due sezioni ripetevano "Come ragiona" e il report di esempio (decisione 04/12/2026). */
+    !IS_FULL_EDITION && (
+      <>
   <FoldSection lang={lang} class="section--raised" eyebrow={t.featEyebrow} title={t.featTitle}>
     <ul class="grid grid--4 plain">
       {
@@ -427,18 +431,6 @@ const t = {
       }
     </ul>
   </FoldSection>
-
-  {
-    IS_FULL_EDITION && (
-      <>
-  <FoldSection lang={lang} id="report" class="section--raised" eyebrow={t.reportEyebrow} title={t.reportTitle} lead={t.reportText}>
-    <SampleReport lang={lang} />
-    <SampleTwin lang={lang} />
-  </FoldSection>
-
-  <FoldSection lang={lang} id="cruscotto" eyebrow={t.dashEyebrow} title={t.dashTitle} lead={t.dashText}>
-    <SampleDashboard lang={lang} />
-  </FoldSection>
       </>
     )
   }
@@ -461,6 +453,15 @@ const t = {
       <p>{t.glossaryText}</p>
       <a href={href('glossary', lang)}>{t.glossaryLink} →</a>
     </div>
+  </FoldSection>
+
+  <FoldSection lang={lang} id="report" class="section--raised" eyebrow={t.reportEyebrow} title={t.reportTitle} lead={t.reportText}>
+    <SampleReport lang={lang} />
+    <SampleTwin lang={lang} />
+  </FoldSection>
+
+  <FoldSection lang={lang} id="cruscotto" eyebrow={t.dashEyebrow} title={t.dashTitle} lead={t.dashText}>
+    <SampleDashboard lang={lang} />
   </FoldSection>
 
   <FoldSection lang={lang} id="prova" eyebrow={t.trialEyebrow} title={t.trialTitle} lead={t.trialLead}>
