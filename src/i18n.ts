@@ -102,6 +102,7 @@ export const UI = {
       follow: 'Seguici su LinkedIn',
       reserved: 'Area riservata',
       publicSite: 'Sito pubblico',
+      guide: 'Giro guidato',
     },
   },
   en: {
@@ -145,6 +146,7 @@ export const UI = {
       follow: 'Follow us on LinkedIn',
       reserved: 'Reserved area',
       publicSite: 'Public website',
+      guide: 'Guided tour',
     },
   },
 } as const;

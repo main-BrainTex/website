@@ -40,6 +40,7 @@ const year = new Date().getFullYear();
         <ul class="site-footer__links">
           {links.map((key) => <li><a href={href(key, lang)}>{t.nav[key]}</a></li>)}
           {reservedUrl && <li><a class="site-footer__reserved" href={reservedUrl}>{f.reserved}</a></li>}
+          {IS_FULL_EDITION && <li><a href={`${href('home', lang)}?giro=1`}>{f.guide}</a></li>}
           {publicUrl && <li><a class="site-footer__reserved" href={publicUrl}>{f.publicSite}</a></li>}
         </ul>
       </nav>

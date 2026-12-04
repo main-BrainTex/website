@@ -1,0 +1,392 @@
+---
+// Giro guidato della versione completa (decisione 04/12/2026): tappe tra le pagine lungo il percorso capire → provare →
+// valutare → preparare → mandare. La pagina si oscura e resta in evidenza l'elemento da guardare, che si può usare.
+// La tappa viaggia nell'indirizzo (?giro=N), quindi niente memoria del browser. Parte dal pulsante in home o dal footer.
+import { href, type Lang, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Step = { page: RouteKey; target: string; phase: { it: string; en: string }; title: { it: string; en: string }; text: { it: string; en: string } };
+
+const PHASE = {
+  understand: { it: 'Capire', en: 'Understand' },
+  try: { it: 'Provare', en: 'Try' },
+  assess: { it: 'Valutare', en: 'Assess' },
+  prepare: { it: 'Preparare', en: 'Prepare' },
+  send: { it: 'Mandare', en: 'Send' },
+};
+
+const STEPS: Step[] = [
+  {
+    page: 'home',
+    target: '.scanner',
+    phase: PHASE.understand,
+    title: { it: 'Come vede BrainTex', en: 'How BrainTex sees' },
+    text: {
+      it: 'Una pezza di esempio come la vede il sistema: aloni, contorni e nomi dei difetti. Passa da «Come vedi tu» a «Come vede il sistema» e scegli cosa filtrare, mostrare o far allarmare.',
+      en: 'A sample piece as the system sees it: heat halos, outlines and defect names. Switch between “How you see it” and “How the system sees it” and choose what to filter, show or alarm on.',
+    },
+  },
+  {
+    page: 'product',
+    target: '.views',
+    phase: PHASE.understand,
+    title: { it: 'Su una pezza vera', en: 'On a real piece' },
+    text: {
+      it: 'Immagini reali: il tessuto, la mappa di calore, i difetti contornati. È quello che BrainTex fa su ogni metro, mentre il tessuto avanza.',
+      en: 'Real images: the fabric, the heat map, the outlined defects. It is what BrainTex does on every metre, while the fabric moves.',
+    },
+  },
+  {
+    page: 'product',
+    target: '#come-ragiona',
+    phase: PHASE.understand,
+    title: { it: 'Come ragiona', en: 'How it thinks' },
+    text: {
+      it: 'Impara il tuo capitolato e le correzioni degli operatori, distingue un difetto da una variazione voluta del disegno e dialoga con la macchina: avvisa o la ferma.',
+      en: 'It learns your specification and the operators’ corrections, tells a defect from an intended pattern variation and talks to the machine: it alerts or stops it.',
+    },
+  },
+  {
+    page: 'product',
+    target: '#report',
+    phase: PHASE.understand,
+    title: { it: 'Cosa ricevi', en: 'What you get' },
+    text: {
+      it: 'Per ogni pezza un report: anagrafica, mappa, difetti, commenti dell’operatore. Dal report si apre il gemello digitale, metro per metro.',
+      en: 'A report for every piece: details, map, defects, operator comments. From the report you open the digital twin, metre by metre.',
+    },
+  },
+  {
+    page: 'product',
+    target: '#prova',
+    phase: PHASE.try,
+    title: { it: 'Mettiti al posto dell’operatore', en: 'Put yourself in the operator’s place' },
+    text: {
+      it: 'È l’app del tablet: conferma o scarta una segnalazione e guarda a lato cosa impara BrainTex. Dal menu trovi storico, filtri, allarmi e capitolato.',
+      en: 'This is the tablet app: confirm or dismiss an alert and see alongside what BrainTex learns. The menu has history, filters, alarms and specification.',
+    },
+  },
+  {
+    page: 'simulator',
+    target: '[data-sim]',
+    phase: PHASE.try,
+    title: { it: 'Una giornata in fabbrica', en: 'A day at the mill' },
+    text: {
+      it: 'La stessa giornata, senza e con BrainTex. Usa l’interruttore, fai accadere gli eventi e guarda in quali reparti arrivano le conseguenze.',
+      en: 'The same day, without and with BrainTex. Use the switch, trigger the events and see which departments the consequences reach.',
+    },
+  },
+  {
+    page: 'benefits',
+    target: '.filters',
+    phase: PHASE.assess,
+    title: { it: 'I benefici che contano per te', en: 'The benefits that matter to you' },
+    text: {
+      it: 'Scegli il tuo ruolo o un’area: restano solo i benefici che ti riguardano, compresi quelli che non stanno in una fattura.',
+      en: 'Pick your role or an area: only the benefits that concern you remain, including those that never appear on an invoice.',
+    },
+  },
+  {
+    page: 'project',
+    target: '.jump',
+    phase: PHASE.prepare,
+    title: { it: 'Il tuo progetto, in quattro passi', en: 'Your project, in four steps' },
+    text: {
+      it: 'La tua linea, le funzioni che ti servono, i conti con i tuoi numeri e le informazioni per il sopralluogo. Tutti facoltativi: fai anche solo quelli che ti interessano.',
+      en: 'Your line, the features you need, the maths with your own figures and the information for the site visit. All optional: do just the ones you care about.',
+    },
+  },
+  {
+    page: 'project',
+    target: '#riepilogo',
+    phase: PHASE.send,
+    title: { it: 'Il riepilogo', en: 'The summary' },
+    text: {
+      it: 'Alla fine tutto è in una pagina: stampalo o mandacelo dal form. Finché non lo invii, nulla esce dal tuo browser.',
+      en: 'At the end everything is on one page: print it or send it to us through the form. Until you send it, nothing leaves your browser.',
+    },
+  },
+];
+
+const t = {
+  it: { label: 'Giro guidato', step: 'Tappa {n} di {tot}', back: 'Indietro', next: 'Avanti', done: 'Fine', close: 'Chiudi il giro guidato' },
+  en: { label: 'Guided tour', step: 'Stop {n} of {tot}', back: 'Back', next: 'Next', done: 'Finish', close: 'Close the guided tour' },
+}[lang];
+
+const data = JSON.stringify({
+  t,
+  steps: STEPS.map((s) => ({ url: href(s.page, lang), target: s.target, phase: s.phase[lang], title: s.title[lang], text: s.text[lang] })),
+});
+---
+
+<div class="guide" data-guide={data} hidden>
+  <div class="guide__spot" data-guide-spot aria-hidden="true"></div>
+  <div class="guide__card" role="dialog" aria-modal="false" aria-labelledby="guide-title" data-guide-card>
+    <div class="guide__top">
+      <p class="guide__count" data-guide-count></p>
+      <button type="button" class="guide__x" data-guide-close aria-label={t.close}>×</button>
+    </div>
+    <p class="guide__phase" data-guide-phase></p>
+    <h2 class="guide__title" id="guide-title" tabindex="-1" data-guide-title></h2>
+    <p class="guide__text" data-guide-text></p>
+    <div class="guide__bar" aria-hidden="true"><span data-guide-bar></span></div>
+    <div class="guide__actions">
+      <button type="button" class="btn btn--ghost" data-guide-back>{t.back}</button>
+      <button type="button" class="btn" data-guide-next>{t.next}</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .guide[hidden] {
+    display: none;
+  }
+
+  .guide__spot {
+    position: fixed;
+    z-index: 1000;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 200vmax rgb(0 12 28 / 0.72);
+    pointer-events: none;
+    transition:
+      top 0.25s var(--ease),
+      left 0.25s var(--ease),
+      width 0.25s var(--ease),
+      height 0.25s var(--ease);
+  }
+
+  .guide__spot[hidden] {
+    display: none;
+  }
+
+  .guide__card {
+    position: fixed;
+    z-index: 1001;
+    right: clamp(0.75rem, 2vw, 1.5rem);
+    bottom: clamp(0.75rem, 2vw, 1.5rem);
+    width: min(25rem, calc(100vw - 1.5rem));
+    padding: 1.25rem 1.35rem 1.35rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--bg-deep);
+    box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 0.5);
+  }
+
+  .guide__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .guide__count {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .guide__x {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.6rem -0.6rem 0 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .guide__x:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+
+  .guide__phase {
+    margin: 0.25rem 0 0.35rem;
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .guide__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .guide__title:focus {
+    outline: none;
+  }
+
+  .guide__text {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .guide__bar {
+    height: 4px;
+    margin: 1rem 0;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .guide__bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.25s var(--ease);
+  }
+
+  .guide__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .guide__actions .btn {
+    min-height: 2.75rem;
+    padding: 0.55rem 1.2rem;
+  }
+
+  .guide__actions [hidden] {
+    visibility: hidden;
+    display: inline-flex;
+  }
+
+  :global(body.guide-on .assistant) {
+    display: none;
+  }
+
+  @media (max-width: 36rem) {
+    .guide__card {
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      border-width: 1px 0 0;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide__spot,
+    .guide__bar span {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  if (__FULL_EDITION__) {
+    const root = document.querySelector<HTMLElement>('[data-guide]');
+    if (root) {
+      type S = { url: string; target: string; phase: string; title: string; text: string };
+      const { t, steps } = JSON.parse(root.dataset.guide ?? '{}') as { t: Record<string, string>; steps: S[] };
+      const q = <E extends Element>(s: string) => root.querySelector<E>(s)!;
+      const spot = q<HTMLElement>('[data-guide-spot]');
+      const title = q<HTMLElement>('[data-guide-title]');
+      const back = q<HTMLButtonElement>('[data-guide-back]');
+      const next = q<HTMLButtonElement>('[data-guide-next]');
+      const norm = (p: string) => p.replace(/(\.html)?\/?$/, '') || '/';
+      const here = norm(location.pathname);
+
+      let index = -1;
+      let target: Element | null = null;
+      let frame = 0;
+
+      const place = () => {
+        frame = 0;
+        if (!target) return;
+        const r = target.getBoundingClientRect();
+        const pad = 6;
+        const top = Math.max(r.top - pad, 4);
+        const bottom = Math.min(r.bottom + pad, innerHeight - 4);
+        spot.hidden = bottom <= top;
+        spot.style.top = `${top}px`;
+        spot.style.left = `${Math.max(r.left - pad, 4)}px`;
+        spot.style.width = `${Math.min(r.width + pad * 2, innerWidth - 8)}px`;
+        spot.style.height = `${Math.max(bottom - top, 0)}px`;
+      };
+      const schedule = () => {
+        if (!frame) frame = requestAnimationFrame(place);
+      };
+      const resize = new ResizeObserver(schedule);
+
+      const go = (i: number) => {
+        const s = steps[i];
+        if (!s) return close();
+        // La tappa è su un'altra pagina: ci si va, e la tappa viaggia nell'indirizzo.
+        if (norm(new URL(s.url, location.href).pathname) !== here) {
+          location.href = `${s.url}?giro=${i + 1}`;
+          return;
+        }
+        index = i;
+        root.hidden = false;
+        document.body.classList.add('guide-on');
+        const found = document.querySelector(s.target);
+        const fold = found?.querySelector<HTMLDetailsElement>('details[data-fold]') ?? found?.closest<HTMLDetailsElement>('details[data-fold]');
+        if (fold) fold.open = true;
+        resize.disconnect();
+        target = fold ?? found;
+        if (target) {
+          resize.observe(target);
+          target.scrollIntoView({ block: 'start' });
+        }
+        spot.hidden = !target;
+        q('[data-guide-count]').textContent = t.step.replace('{n}', String(i + 1)).replace('{tot}', String(steps.length));
+        q('[data-guide-phase]').textContent = s.phase;
+        title.textContent = s.title;
+        q('[data-guide-text]').textContent = s.text;
+        q<HTMLElement>('[data-guide-bar]').style.width = `${((i + 1) / steps.length) * 100}%`;
+        back.hidden = i === 0;
+        next.textContent = i === steps.length - 1 ? t.done : t.next;
+        schedule();
+        title.focus({ preventScroll: true });
+      };
+
+      function close() {
+        index = -1;
+        target = null;
+        resize.disconnect();
+        root.hidden = true;
+        document.body.classList.remove('guide-on');
+      }
+
+      next.addEventListener('click', () => go(index + 1));
+      back.addEventListener('click', () => go(index - 1));
+      q('[data-guide-close]').addEventListener('click', close);
+      addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && index >= 0) close();
+      });
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+
+      // Pulsanti "Fai il giro guidato": partono senza ricaricare la pagina.
+      document.querySelectorAll<HTMLAnchorElement>('[data-guide-start]').forEach((a) =>
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          go(0);
+        }),
+      );
+
+      const params = new URLSearchParams(location.search);
+      const start = Number(params.get('giro'));
+      if (start >= 1 && start <= steps.length) {
+        params.delete('giro');
+        const rest = params.toString();
+        history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
+        // Dopo il caricamento, così le altre parti della pagina (sezioni apribili, simulatore) sono pronte.
+        requestAnimationFrame(() => go(start - 1));
+      }
+    }
+  }
+</script>
