@@ -1,4 +1,5 @@
 ---
+import HowItWorks from '../components/HowItWorks.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -34,10 +35,7 @@ const t = {
       ['Chi decide', 'BrainTex segnala sul tablet e con una luce; l’operatore conferma o scarta, e BrainTex impara.'],
       ['Cosa ricevi', 'Mappa dei difetti e report per ogni pezza, e i dati di tutte le fasi in un solo cruscotto.'],
     ],
-    techEyebrow: 'La tecnologia Brain',
-    techTitle: 'Guarda, capisce, segnala.',
-    techText:
-      'BrainTex guarda il tessuto mentre avanza, centimetro per centimetro, senza mai distrarsi. Riconosce il difetto, ne segna posizione e contorno e ti avvisa solo quando serve: l’ultima parola resta a te.',
+    viewsIntro: 'Su una pezza vera, ecco cosa vede e cosa capisce BrainTex.',
     views: [
       {
         title: 'Cosa vedi tu',
@@ -219,10 +217,7 @@ const t = {
       ['Who decides', 'BrainTex flags on the tablet and with a light; the operator confirms or dismisses, and BrainTex learns.'],
       ['What you get', 'A defect map and report for every piece, and the data from every stage in one dashboard.'],
     ],
-    techEyebrow: 'The Brain technology',
-    techTitle: 'It sees, understands, flags.',
-    techText:
-      'BrainTex watches the fabric as it moves, centimetre by centimetre, without ever getting distracted. It recognises the defect, marks its position and outline and alerts you only when needed: the final word stays with you.',
+    viewsIntro: 'On a real piece, this is what BrainTex sees and understands.',
     views: [
       {
         title: 'What you see',
@@ -408,11 +403,8 @@ const t = {
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.techEyebrow}</p>
-        <h2>{t.techTitle}</h2>
-        <p class="lead">{t.techText}</p>
-      </div>
+      <HowItWorks lang={lang} />
+      <p class="views__intro">{t.viewsIntro}</p>
       <ol class="grid grid--3 views">
         {
           t.views.map((v, i) => (
@@ -588,6 +580,11 @@ const t = {
 </Base>
 
 <style>
+  .views__intro {
+    margin: 0 0 1.25rem;
+    font-weight: 700;
+  }
+
   .brief {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));

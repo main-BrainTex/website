@@ -1,0 +1,196 @@
+---
+// Come funziona BrainTex, in pratica (Prodotto, entrambe le versioni; decisione 04/12/2026): la logica in cinque passi,
+// perché la capisca anche un imprenditore. Prima impara il tessuto buono; poi, a ogni metro, guarda, riconosce e
+// classifica, avvisa e documenta; l'operatore decide e le sue scelte tornano a BrainTex, che continua a imparare.
+// Solo fatti già pubblicabili (meno di 2 minuti per un nuovo articolo, nessun archivio di difetti da raccogliere);
+// niente telecamere, soglie o parametri dell'AI.
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    eyebrow: 'Come funziona, in pratica',
+    title: 'Dal tessuto buono al report: la logica di BrainTex.',
+    lead: 'Prima impara com’è fatto il tuo tessuto, poi lo guarda metro per metro. E non smette di imparare.',
+    steps: [
+      { when: 'Prima, per ogni articolo', title: 'Impara il tessuto buono', text: 'Si parte da un tratto senza difetti: in meno di 2 minuti BrainTex impara com’è fatto quell’articolo, disegno compreso. Niente archivi di difetti da raccogliere.' },
+      { when: 'A ogni metro', title: 'Guarda', text: 'Mentre il tessuto avanza, il sistema di visione lo confronta con quello che ha imparato.' },
+      { when: 'A ogni metro', title: 'Riconosce e classifica', text: 'Quello che non torna è un difetto: lo localizza, lo contorna e gli dà classe e gravità secondo il tuo capitolato. Una variazione voluta del disegno non lo è.' },
+      { when: 'A ogni metro', title: 'Avvisa e documenta', text: 'Segnala sul tablet e con una luce, e se serve ferma la macchina. Per ogni pezza scrive la mappa dei difetti e il report.' },
+      { when: 'Ogni giorno', title: 'L’operatore decide', text: 'Conferma, corregge o scarta ogni segnalazione: l’ultima parola è sua.' },
+    ],
+    back: 'Ogni scelta dell’operatore torna a BrainTex, che continua a imparare anche mentre lavora: il giro ricomincia, un po’ più preciso.',
+  },
+  en: {
+    eyebrow: 'How it works, in practice',
+    title: 'From good fabric to the report: the logic of BrainTex.',
+    lead: 'First it learns what your fabric looks like, then it watches it metre by metre. And it never stops learning.',
+    steps: [
+      { when: 'First, for each article', title: 'Learns the good fabric', text: 'It starts from a stretch without defects: in under 2 minutes BrainTex learns what that article looks like, pattern included. No defect archives to collect.' },
+      { when: 'Every metre', title: 'Watches', text: 'As the fabric moves, the vision system compares it with what it has learned.' },
+      { when: 'Every metre', title: 'Recognises and classifies', text: 'Whatever does not match is a defect: it locates it, outlines it and gives it a class and severity according to your specifications. An intended design variation is not one.' },
+      { when: 'Every metre', title: 'Alerts and records', text: 'It flags on the tablet and with a light, and stops the machine if needed. For each piece it writes the defect map and the report.' },
+      { when: 'Every day', title: 'The operator decides', text: 'They confirm, correct or dismiss each alert: the final word is theirs.' },
+    ],
+    back: 'Every choice the operator makes goes back to BrainTex, which keeps learning while it works: the loop starts again, a little more precise.',
+  },
+}[lang];
+---
+
+<div class="section-head" data-reveal>
+  <p class="eyebrow">{t.eyebrow}</p>
+  <h2>{t.title}</h2>
+  <p class="lead">{t.lead}</p>
+</div>
+<div class="how" data-reveal>
+  <ol class="how__steps">
+    {
+      t.steps.map((s, i) => (
+        <li class={`how__step how__step--${i + 1}`}>
+          <span class="how__when">{s.when}</span>
+          <span class="how__num" aria-hidden="true">
+            {i + 1}
+          </span>
+          <strong>{s.title}</strong>
+          <span>{s.text}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="how__back">{t.back}</p>
+</div>
+
+<style>
+  .how {
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .how__steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .how__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.1rem 1.1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-deep);
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  .how__step strong {
+    color: var(--text);
+    font-size: 1.05rem;
+  }
+
+  .how__when {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .how__num {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: 0.25rem 0;
+    border-radius: 50%;
+    background: var(--cyan-500);
+    color: #00213a;
+    font-weight: 700;
+  }
+
+  /* Il primo passo (prima) e l'ultimo (l'operatore) si distinguono da quelli che girano a ogni metro. */
+  .how__step--1 {
+    border-color: rgb(87 240 254 / 0.55);
+  }
+
+  .how__step--5 {
+    border-color: rgb(156 237 64 / 0.55);
+  }
+
+  .how__step--5 .how__num {
+    background: var(--green-300);
+  }
+
+  /* Freccia verso il passo successivo */
+  .how__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -1.55rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-top: 2px solid var(--cyan-300);
+    border-right: 2px solid var(--cyan-300);
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  /* Ritorno: dall'operatore di nuovo all'apprendimento */
+  .how__back {
+    position: relative;
+    margin: 0 10%;
+    padding-top: 2.4rem;
+    border: 2px dashed rgb(156 237 64 / 0.55);
+    border-top: 0;
+    border-radius: 0 0 1.5rem 1.5rem;
+    text-align: center;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .how__back::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -7px;
+    width: 12px;
+    height: 12px;
+    border-top: 2px solid var(--green-300);
+    border-left: 2px solid var(--green-300);
+    transform: rotate(45deg);
+  }
+
+  @media (max-width: 62rem) {
+    .how__steps {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .how__step:not(:last-child)::after {
+      top: auto;
+      right: auto;
+      bottom: -1.4rem;
+      left: 50%;
+      transform: translateX(-50%) rotate(135deg);
+    }
+
+    .how__back {
+      margin: 1.25rem 0 0;
+      padding: 0.9rem 1.1rem;
+      border: 2px dashed rgb(156 237 64 / 0.55);
+      border-radius: var(--radius);
+    }
+
+    .how__back::before {
+      display: none;
+    }
+  }
+</style>
