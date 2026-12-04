@@ -5,7 +5,7 @@ import FabricScanner from '../components/FabricScanner.astro';
 import CtaBand from '../components/CtaBand.astro';
 import RoleTours from '../components/RoleTours.astro';
 import { IS_FULL_EDITION, SITE } from '../config';
-import { canonical, href, isPublished, type Lang } from '../i18n';
+import { canonical, href, isPublished, type Lang, type RouteKey } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -107,6 +107,22 @@ const t = {
     claimText:
       'BrainTex è una soluzione concreta per guidare il cambiamento verso un’industria più sostenibile: meno scarti, meno rilavorazioni, più valore da ogni metro prodotto.',
     more: 'Vai',
+    welcome: {
+      eyebrow: 'Area riservata',
+      h1: 'Benvenuto nell’area riservata di BrainTex.',
+      lead: 'Qui puoi capire come lavora BrainTex, provarlo, valutarlo sui tuoi numeri e preparare il tuo progetto. Se è la prima volta, fai il giro guidato: ti mostriamo dove guardare.',
+      guide: 'Fai il giro guidato',
+      project: 'Prepara il tuo progetto',
+    },
+    pathEyebrow: 'Il percorso',
+    pathTitle: 'Cinque passi, nell’ordine che preferisci.',
+    path: [
+      { verb: 'Capire', text: 'Come lavora BrainTex, cosa vede e cosa ricevi.', links: [['product', '', 'Il prodotto']] },
+      { verb: 'Provare', text: 'L’app del tablet e una giornata in fabbrica, senza e con BrainTex.', links: [['product', '#prova', 'Il tablet'], ['simulator', '', 'Il simulatore']] },
+      { verb: 'Valutare', text: 'I benefici per il tuo ruolo e i conti con i tuoi numeri.', links: [['benefits', '', 'I benefici'], ['project', '#calcolatore', 'I conti']] },
+      { verb: 'Preparare', text: 'La tua linea, le funzioni che ti servono, le informazioni per il sopralluogo.', links: [['project', '', 'Il tuo progetto']] },
+      { verb: 'Mandare', text: 'Il riepilogo, da stampare o da mandarci quando vuoi.', links: [['project', '#riepilogo', 'Il riepilogo']] },
+    ] as { verb: string; text: string; links: [RouteKey, string, string][] }[],
     ctaTitle: 'Collabora con noi!',
     ctaText:
       'Scopri come BrainTex può migliorare il controllo qualità della tua azienda, con una collaborazione che continua nel tempo.',
@@ -206,6 +222,22 @@ const t = {
     claimText:
       'BrainTex is a concrete way to lead the shift towards a more sustainable industry: less waste, less rework, more value from every metre produced.',
     more: 'Go',
+    welcome: {
+      eyebrow: 'Reserved area',
+      h1: 'Welcome to the BrainTex reserved area.',
+      lead: 'Here you can understand how BrainTex works, try it, assess it with your own figures and prepare your project. If it is your first time, take the guided tour: we show you where to look.',
+      guide: 'Take the guided tour',
+      project: 'Prepare your project',
+    },
+    pathEyebrow: 'The path',
+    pathTitle: 'Five steps, in whatever order you like.',
+    path: [
+      { verb: 'Understand', text: 'How BrainTex works, what it sees and what you get.', links: [['product', '', 'The product']] },
+      { verb: 'Try', text: 'The tablet app and a day at the mill, without and with BrainTex.', links: [['product', '#prova', 'The tablet'], ['simulator', '', 'The simulator']] },
+      { verb: 'Assess', text: 'The benefits for your role and the maths with your own figures.', links: [['benefits', '', 'The benefits'], ['project', '#calcolatore', 'The maths']] },
+      { verb: 'Prepare', text: 'Your line, the features you need, the information for the site visit.', links: [['project', '', 'Your project']] },
+      { verb: 'Send', text: 'The summary, to print or send us whenever you like.', links: [['project', '#riepilogo', 'The summary']] },
+    ] as { verb: string; text: string; links: [RouteKey, string, string][] }[],
     ctaTitle: 'Let’s work together!',
     ctaText:
       'Find out how BrainTex can improve your company’s quality control, through a partnership that grows over time.',
@@ -257,13 +289,33 @@ const jsonLd = {
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__text">
-        <p class="eyebrow">{t.eyebrow}</p>
-        <h1>{t.h1}</h1>
-        <p class="lead">{t.lead}</p>
-        <div class="actions">
-          <a class="btn" href={href('product', lang)}>{t.ctaPrimary}</a>
-          <a class="btn btn--ghost" href={href('contact', lang)}>{t.ctaSecondary}</a>
-        </div>
+        {
+          IS_FULL_EDITION ? (
+            <>
+              <p class="eyebrow">{t.welcome.eyebrow}</p>
+              <h1>{t.welcome.h1}</h1>
+              <p class="lead">{t.welcome.lead}</p>
+              <div class="actions">
+                <a class="btn" href="?giro=1" data-guide-start>
+                  {t.welcome.guide}
+                </a>
+                <a class="btn btn--ghost" href={href('project', lang)}>
+                  {t.welcome.project}
+                </a>
+              </div>
+            </>
+          ) : (
+            <>
+              <p class="eyebrow">{t.eyebrow}</p>
+              <h1>{t.h1}</h1>
+              <p class="lead">{t.lead}</p>
+              <div class="actions">
+                <a class="btn" href={href('product', lang)}>{t.ctaPrimary}</a>
+                <a class="btn btn--ghost" href={href('contact', lang)}>{t.ctaSecondary}</a>
+              </div>
+            </>
+          )
+        }
       </div>
       <FabricScanner lang={lang} />
     </div>
@@ -295,6 +347,33 @@ const jsonLd = {
       </ul>
     </div>
   </section>
+    )
+  }
+
+  {
+    IS_FULL_EDITION && (
+      <section class="section path" id="percorso">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">{t.pathEyebrow}</p>
+            <h2>{t.pathTitle}</h2>
+          </div>
+          <ol class="path__steps plain">
+            {t.path.map((p, i) => (
+              <li class="card path__step" data-reveal={String((i % 4) + 1)}>
+                <span class="path__n" aria-hidden="true">{i + 1}</span>
+                <h3>{p.verb}</h3>
+                <p>{p.text}</p>
+                <p class="path__links">
+                  {p.links.map(([key, hash, label]) => (
+                    <a href={`${href(key, lang)}${hash}`}>{label} →</a>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
     )
   }
 
@@ -624,6 +703,47 @@ const jsonLd = {
       border-radius: 50%;
       vertical-align: -0.1em;
     }
+  }
+
+  .path__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    gap: 1rem;
+  }
+
+  .path__step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .path__step h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .path__step p {
+    margin: 0;
+  }
+
+  .path__n {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .path__step .path__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-weight: 700;
   }
 
   .steps {
