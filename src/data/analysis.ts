@@ -111,7 +111,7 @@ export const GOALS: QuestionGroup[] = [
     ],
   },
   {
-    legend: tx('Chi e quando', 'Who and when'),
+    legend: tx('Persone e perimetro', 'People and scope'),
     fields: [
       {
         id: 'ruoli',
@@ -124,24 +124,8 @@ export const GOALS: QuestionGroup[] = [
       {
         id: 'percorso',
         kind: 'select',
-        label: tx('Come vorresti partire', 'How you would like to start'),
-        options: opts(
-          ['Un sistema pilota, poi l’estensione', 'Alcune macchine insieme', 'Tutto il parco macchine', 'Ancora da capire'],
-          ['One pilot system, then the roll-out', 'A few machines together', 'The whole machine fleet', 'Not sure yet'],
-        ),
-      },
-      {
-        id: 'partenza',
-        quick: true,
-        kind: 'select',
-        label: tx('Quando vorresti partire', 'When you would like to start'),
-        options: opts(['Entro tre mesi', 'Tra tre e sei mesi', 'Entro un anno', 'Ancora da capire'], ['Within three months', 'In three to six months', 'Within a year', 'Not sure yet']),
-      },
-      {
-        id: 'budget',
-        kind: 'select',
-        label: tx('C’è già un budget?', 'Is there a budget already?'),
-        options: opts(['Sì', 'In definizione', 'Non ancora'], ['Yes', 'Being defined', 'Not yet']),
+        label: tx('Su quante macchine vorresti valutarlo', 'On how many machines you would like to assess it'),
+        options: opts(['Una macchina', 'Alcune macchine', 'Tutto il parco macchine', 'Ancora da capire'], ['One machine', 'A few machines', 'The whole machine fleet', 'Not sure yet']),
       },
       { id: 'note', kind: 'area', label: tx('Altro che dovremmo sapere', 'Anything else we should know') },
     ],

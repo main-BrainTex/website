@@ -32,14 +32,14 @@ const t = {
     one: '1 risposta',
     many: '{n} risposte',
     filled: 'Compilata',
-    company: ['1 · L’azienda', 'Chi siete e come lavorate oggi', 'Attività, produzione e come tenete traccia delle pezze.', 'L’azienda'],
-    goals: ['2 · Obiettivi e tempi', 'Cosa vuoi ottenere?', 'Il problema da risolvere, chi è coinvolto e quando vorresti partire.', 'Obiettivi e tempi'],
-    line: ['3 · Il parco macchine', 'Com’è fatta la tua linea?', 'Spunta le fasi che hai e quante macchine: vedi dove lavora BrainTex e cosa ricevi in ognuna.'],
-    features: ['4 · Le funzioni', 'Cosa ti serve davvero?', 'Per ogni funzione dicci se ti serve, e proponi quelle che mancano.'],
-    defects: ['5 · Difetti e capitolato', 'Quali difetti contano per te?', 'Come li chiamate, quanto sono gravi e quali regole seguite.'],
-    systems: ['6 · I sistemi da valutare', 'Dove lo metteresti, macchina per macchina?', 'Una scheda per macchina, con come lavora oggi: cambio pezza, operatore, eccezioni.'],
-    it: ['7 · Informatica e rete', 'Come si collega ai tuoi sistemi?', 'Gestionale, rete e regole dell’informatica.', 'Informatica e rete'],
-    install: ['8 · Spazio e installazione', 'Com’è il reparto?', 'Spazio, corrente e quando si può installare.', 'Spazio e installazione'],
+    company: ['L’azienda', 'Chi siete e come lavorate oggi', 'Attività, produzione e come tenete traccia delle pezze.', 'L’azienda'],
+    goals: ['Obiettivi', 'Cosa vuoi ottenere?', 'Il problema da risolvere e chi è coinvolto.', 'Obiettivi'],
+    line: ['Il parco macchine', 'Com’è fatta la tua linea?', 'Spunta le fasi che hai e quante macchine: vedi dove lavora BrainTex e cosa ricevi in ognuna.'],
+    features: ['Le funzioni', 'Cosa ti serve davvero?', 'Per ogni funzione dicci se ti serve, e proponi quelle che mancano.'],
+    defects: ['Difetti e capitolato', 'Quali difetti contano per te?', 'Come li chiamate, quanto sono gravi e quali regole seguite.'],
+    systems: ['I sistemi da valutare', 'Dove lo metteresti, macchina per macchina?', 'Una scheda per macchina, con come lavora oggi: cambio pezza, operatore, eccezioni.'],
+    it: ['Informatica e rete', 'Come si collega ai tuoi sistemi?', 'Gestionale, rete e regole dell’informatica.', 'Informatica e rete'],
+    install: ['Spazio e installazione', 'Com’è il reparto?', 'Spazio, corrente e quando si può installare.', 'Spazio e installazione'],
     toCalc: 'Ora fai i conti con i tuoi numeri: il Calcolatore',
     ctaTitle: 'Il resto lo completiamo insieme.',
     ctaText: 'Quello che hai scritto è già nel riepilogo: scegli il prossimo passo e mandacelo insieme al messaggio.',
@@ -54,14 +54,14 @@ const t = {
     one: '1 answer',
     many: '{n} answers',
     filled: 'Filled in',
-    company: ['1 · Your company', 'Who you are and how you work today', 'Activity, production and how you keep track of pieces.', 'Your company'],
-    goals: ['2 · Goals and timing', 'What do you want to achieve?', 'The problem to solve, who is involved and when you would like to start.', 'Goals and timing'],
-    line: ['3 · Your machines', 'What does your line look like?', 'Tick the stages you have and how many machines: see where BrainTex works and what you get at each one.'],
-    features: ['4 · The features', 'What do you really need?', 'For each feature tell us whether you need it, and suggest the ones that are missing.'],
-    defects: ['5 · Defects and specification', 'Which defects matter to you?', 'What you call them, how serious they are and which rules you follow.'],
-    systems: ['6 · Systems to assess', 'Where would you put it, machine by machine?', 'One card per machine, with how it works today: piece change, operator, exceptions.'],
-    it: ['7 · IT and network', 'How does it connect to your systems?', 'Management system, network and IT rules.', 'IT and network'],
-    install: ['8 · Space and installation', 'What is the department like?', 'Space, power and when installation can happen.', 'Space and installation'],
+    company: ['Your company', 'Who you are and how you work today', 'Activity, production and how you keep track of pieces.', 'Your company'],
+    goals: ['Goals', 'What do you want to achieve?', 'The problem to solve and who is involved.', 'Goals'],
+    line: ['Your machines', 'What does your line look like?', 'Tick the stages you have and how many machines: see where BrainTex works and what you get at each one.'],
+    features: ['The features', 'What do you really need?', 'For each feature tell us whether you need it, and suggest the ones that are missing.'],
+    defects: ['Defects and specification', 'Which defects matter to you?', 'What you call them, how serious they are and which rules you follow.'],
+    systems: ['Systems to assess', 'Where would you put it, machine by machine?', 'One card per machine, with how it works today: piece change, operator, exceptions.'],
+    it: ['IT and network', 'How does it connect to your systems?', 'Management system, network and IT rules.', 'IT and network'],
+    install: ['Space and installation', 'What is the department like?', 'Space, power and when installation can happen.', 'Space and installation'],
     toCalc: 'Now do the maths with your own figures: the Calculator',
     ctaTitle: 'We will complete the rest together.',
     ctaText: 'What you wrote is already in the summary: pick your next step and send it to us with your message.',
@@ -96,12 +96,12 @@ const status = { one: t.one, many: t.many };
     </div>
   </section>
 
-  <FoldSection lang={lang} id="funzioni" depth="full" eyebrow={t.features[0]} title={t.features[1]} lead={t.features[2]} status={{ plan: 'features', one: t.filled, many: t.filled }}>
-    <FeaturePicker lang={lang} />
-  </FoldSection>
-
   <FoldSection lang={lang} id="difetti" depth="full" eyebrow={t.defects[0]} title={t.defects[1]} lead={t.defects[2]} status={{ plan: 'difetti', ...status }}>
     <DefectTaxonomy lang={lang} />
+  </FoldSection>
+
+  <FoldSection lang={lang} id="funzioni" depth="full" eyebrow={t.features[0]} title={t.features[1]} lead={t.features[2]} status={{ plan: 'features', one: t.filled, many: t.filled }}>
+    <FeaturePicker lang={lang} />
   </FoldSection>
 
   <FoldSection lang={lang} id="sistemi" depth="full" eyebrow={t.systems[0]} title={t.systems[1]} lead={t.systems[2]} status={{ plan: 'sistemi', ...status }}>
