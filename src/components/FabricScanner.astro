@@ -1,5 +1,5 @@
 ---
-// Illustrazione interattiva: la pezza avanza (da sola e con lo scroll) sotto una linea di scansione.
+// Illustrazione interattiva: la pezza avanza a velocità costante sotto una linea di scansione (con "riduci movimento" resta ferma).
 // Simulazione illustrativa con dati inventati: nessun dato reale.
 // Versione pubblica (home): le due viste e il riquadro del tablet. Versione completa (decisione 04/12/2026): è la vista
 // in diretta dentro la prova del tablet in Prodotto (TabletTrial); cosa filtrare, mostrare o far allarmare si sceglie dai
@@ -198,7 +198,8 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(IS_FULL
     border-radius: 3px;
     transition:
       outline-color 0.25s,
-      box-shadow 0.25s;
+      box-shadow 0.25s,
+      opacity 0.3s;
   }
 
   .defect--stain .defect__mark {
@@ -296,12 +297,23 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(IS_FULL
     opacity: 1;
   }
 
+  /* Più è grave il difetto, più è caldo l'alone: nodo verde, macchia e filo tirato gialli, barra e buco rossi */
+  .defect--stain .defect__mark::before,
+  .defect--pull .defect__mark::before {
+    background: radial-gradient(circle, rgb(255 200 87 / 0.95), rgb(156 237 64 / 0.55) 40%, rgb(53 210 243 / 0.35) 58%, transparent 72%);
+  }
+
+  .defect--weft .defect__mark::before,
+  .defect--hole .defect__mark::before {
+    background: radial-gradient(circle, rgb(255 70 70 / 0.95), rgb(255 200 87 / 0.7) 35%, rgb(53 210 243 / 0.35) 58%, transparent 72%);
+  }
+
   .defect.is-filtered .defect__mark::before {
     opacity: 0.45;
     background: radial-gradient(circle, rgb(53 210 243 / 0.6), transparent 65%);
   }
 
-  .defect.is-alarm .defect__mark::before {
+  .defect.is-found.is-alarm .defect__mark::before {
     background: radial-gradient(circle, rgb(255 140 90 / 0.95), rgb(255 200 87 / 0.7) 40%, transparent 72%);
   }
 
@@ -368,7 +380,7 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(IS_FULL
     width: 4rem;
     height: 0.4rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, rgb(53 210 243 / 0.6), rgb(156 237 64), rgb(255 200 87), rgb(255 140 90));
+    background: linear-gradient(90deg, rgb(53 210 243 / 0.6), rgb(156 237 64), rgb(255 200 87), rgb(255 70 70));
   }
 
   .defect.is-alarm .defect__mark {
@@ -496,6 +508,7 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(IS_FULL
   .is-human .defect .defect__mark {
     outline-color: transparent;
     box-shadow: none;
+    opacity: 0.35;
   }
 
   .is-human .defect .defect__mark::before {
@@ -586,7 +599,6 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(IS_FULL
     let alarmUntil = 0;
     let visible = true;
     let last = performance.now();
-    let lastScroll = scrollY;
     const history: { kind: Kind; at: number }[] = []; // ultimi difetti contati, con la posizione in metri
     const shown: { text: string; alarm: boolean }[] = [];
 
@@ -677,20 +689,6 @@ const texts = JSON.stringify({ kinds: t.kinds, empty: t.tabletEmpty, ...(IS_FULL
       }
       requestAnimationFrame(frame);
     };
-
-    // Lo scroll fa avanzare la pezza: chi scorre la pagina "fa scorrere il tessuto".
-    addEventListener(
-      'scroll',
-      () => {
-        const delta = Math.abs(scrollY - lastScroll);
-        lastScroll = scrollY;
-        if (visible) {
-          offset += Math.min(delta * 0.8, 60);
-          if (reduced.matches) render();
-        }
-      },
-      { passive: true },
-    );
 
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
