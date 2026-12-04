@@ -355,7 +355,7 @@ export const EVENTS: FactoryEvent[] = [
     indicators: ['processo', 'ambiente'],
   }),
   ev({
-    key: 'fornitore',
+    key: 'cambio-filato',
     phase: tx('Tessitura', 'Weaving'),
     origin: 'tessitura',
     targets: ['uffici', 'qualita'],
