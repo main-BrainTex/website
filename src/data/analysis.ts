@@ -22,6 +22,11 @@ export interface QuestionGroup {
 
 const TURNI = opts(['Un turno', 'Due turni', 'Tre turni', 'Ciclo continuo'], ['One shift', 'Two shifts', 'Three shifts', 'Continuous']);
 const SINO = opts(['Sì', 'No', 'Da verificare'], ['Yes', 'No', 'To be checked']);
+const RUOLI = opts(
+  ['Titolare o direzione generale', 'Direzione di stabilimento', 'Responsabile qualità', 'Responsabile produzione', 'Informatica', 'Più persone insieme', 'Ancora da capire'],
+  ['Owner or general management', 'Plant management', 'Quality manager', 'Production manager', 'IT', 'Several people together', 'Not clear yet'],
+);
+const SOFTWARE = opts(['Sì, un prodotto di mercato', 'Sì, sviluppato su misura', 'No', 'Non so'], ['Yes, an off-the-shelf product', 'Yes, custom-built', 'No', 'Don’t know']);
 
 export const COMPANY: QuestionGroup[] = [
   {
@@ -37,8 +42,21 @@ export const COMPANY: QuestionGroup[] = [
           ['Vertical mill', 'Weaving', 'Knitting', 'Dyeing and finishing', 'Third-party quality control', 'Garment making or brand', 'Other'],
         ),
       },
-      { id: 'stabilimenti', kind: 'number', label: tx('Stabilimenti', 'Plants'), unit: tx('', '') },
-      { id: 'luogo', kind: 'text', label: tx('Dove si trovano', 'Where they are'), hint: tx('Provincia o zona', 'Province or area') },
+      {
+        id: 'stabilimenti',
+        kind: 'select',
+        label: tx('Stabilimenti', 'Plants'),
+        options: opts(['Uno', 'Due o tre', 'Più di tre'], ['One', 'Two or three', 'More than three']),
+      },
+      {
+        id: 'luogo',
+        kind: 'select',
+        label: tx('Dove si trova lo stabilimento principale', 'Where the main plant is'),
+        options: opts(
+          ['Piemonte', 'Lombardia', 'Veneto', 'Toscana', 'Emilia-Romagna', 'Altra regione italiana', 'Estero'],
+          ['Piedmont', 'Lombardy', 'Veneto', 'Tuscany', 'Emilia-Romagna', 'Another Italian region', 'Abroad'],
+        ),
+      },
       {
         id: 'persone',
         kind: 'select',
@@ -50,7 +68,21 @@ export const COMPANY: QuestionGroup[] = [
   {
     legend: tx('La produzione', 'Production'),
     fields: [
-      { id: 'articoli', kind: 'area', label: tx('Tessuti e articoli principali', 'Main fabrics and articles'), hint: tx('Fibre, armature, disegni, colori', 'Fibres, weaves, patterns, colours') },
+      {
+        id: 'fibre',
+        kind: 'checks',
+        label: tx('Fibre che lavorate', 'Fibres you work with'),
+        options: opts(['Lana', 'Cotone', 'Lino', 'Seta', 'Sintetiche', 'Miste'], ['Wool', 'Cotton', 'Linen', 'Silk', 'Synthetic', 'Blends']),
+      },
+      {
+        id: 'tessuti',
+        kind: 'checks',
+        label: tx('Che tessuti fate', 'What fabrics you make'),
+        options: opts(
+          ['Tinta unita', 'Rigati e quadri', 'Jacquard e disegni complessi', 'Stampati', 'Maglia', 'Tessuti tecnici'],
+          ['Plain colours', 'Stripes and checks', 'Jacquard and complex patterns', 'Prints', 'Knitwear', 'Technical fabrics'],
+        ),
+      },
       { id: 'turni', kind: 'select', label: tx('Turni', 'Shifts'), options: TURNI },
       {
         id: 'cambi',
@@ -98,7 +130,16 @@ export const GOALS: QuestionGroup[] = [
   {
     legend: tx('Cosa vuoi ottenere', 'What you want to achieve'),
     fields: [
-      { id: 'problema', quick: true, kind: 'area', label: tx('Il problema principale da risolvere', 'The main problem to solve') },
+      {
+        id: 'problema',
+        quick: true,
+        kind: 'select',
+        label: tx('Il problema principale da risolvere', 'The main problem to solve'),
+        options: opts(
+          ['Troppi scarti e seconde scelte', 'Contestazioni dei clienti', 'Controllo lento o costoso', 'Difetti scoperti troppo tardi', 'Pochi dati sulla qualità', 'Fatica di chi controlla, difficile trovare persone', 'Altro'],
+          ['Too much waste and too many seconds', 'Customer claims', 'Slow or costly inspection', 'Defects found too late', 'Little quality data', 'Strain on inspectors, hard to find people', 'Other'],
+        ),
+      },
       {
         id: 'obiettivi',
         kind: 'checks',
@@ -119,8 +160,8 @@ export const GOALS: QuestionGroup[] = [
         label: tx('Chi è coinvolto', 'Who is involved'),
         options: opts(['Direzione', 'Qualità', 'Produzione', 'Manutenzione', 'Informatica', 'Acquisti', 'Commerciale'], ['Management', 'Quality', 'Production', 'Maintenance', 'IT', 'Purchasing', 'Sales']),
       },
-      { id: 'decide', kind: 'text', label: tx('Chi decide', 'Who decides'), hint: tx('Il ruolo, non il nome', 'The role, not the name') },
-      { id: 'referente', kind: 'text', label: tx('Chi segue il progetto', 'Who leads the project'), hint: tx('Il ruolo: per esempio responsabile qualità', 'The role: for example quality manager') },
+      { id: 'decide', kind: 'select', label: tx('Chi decide', 'Who decides'), options: RUOLI },
+      { id: 'referente', kind: 'select', label: tx('Chi seguirebbe il progetto', 'Who would lead the project'), options: RUOLI },
       {
         id: 'percorso',
         kind: 'select',
@@ -136,8 +177,8 @@ export const IT_NETWORK: QuestionGroup[] = [
   {
     legend: tx('Software', 'Software'),
     fields: [
-      { id: 'erp', kind: 'text', label: tx('Gestionale (ERP)', 'Management system (ERP)'), hint: tx('Quale, se c’è', 'Which one, if any') },
-      { id: 'mes', kind: 'text', label: tx('MES o software di produzione', 'MES or production software'), hint: tx('Quale, se c’è', 'Which one, if any') },
+      { id: 'erp', kind: 'select', label: tx('Avete un gestionale (ERP)?', 'Do you have a management system (ERP)?'), options: SOFTWARE },
+      { id: 'mes', kind: 'select', label: tx('Avete un MES o un software di produzione?', 'Do you have a MES or production software?'), options: SOFTWARE },
       {
         id: 'dati',
         kind: 'select',
@@ -170,8 +211,21 @@ export const IT_NETWORK: QuestionGroup[] = [
         label: tx('Assistenza da remoto', 'Remote support'),
         options: opts(['Consentita', 'Con regole da concordare', 'Non consentita', 'Da verificare'], ['Allowed', 'With rules to agree', 'Not allowed', 'To be checked']),
       },
-      { id: 'itref', kind: 'text', label: tx('Chi segue l’informatica', 'Who looks after IT'), hint: tx('Il ruolo, interno o fornitore esterno', 'The role, in-house or external supplier') },
-      { id: 'vincoli', kind: 'area', label: tx('Regole o vincoli dell’IT', 'IT rules or constraints'), hint: tx('Per esempio reti separate, accessi, sicurezza', 'For example separate networks, access, security') },
+      {
+        id: 'itref',
+        kind: 'select',
+        label: tx('Chi segue l’informatica', 'Who looks after IT'),
+        options: opts(['Personale interno', 'Un fornitore esterno', 'Entrambi', 'Nessuno in particolare'], ['In-house staff', 'An external supplier', 'Both', 'No one in particular']),
+      },
+      {
+        id: 'vincoli',
+        kind: 'checks',
+        label: tx('Regole dell’IT', 'IT rules'),
+        options: opts(
+          ['Rete di produzione separata', 'Ogni dispositivo va approvato', 'Accesso da remoto solo con gli strumenti dell’IT', 'Niente servizi in cloud', 'Nessuna regola particolare'],
+          ['Separate production network', 'Every device must be approved', 'Remote access only with IT’s tools', 'No cloud services', 'No particular rules'],
+        ),
+      },
     ],
   },
 ];
@@ -199,8 +253,15 @@ export const INSTALL: QuestionGroup[] = [
         label: tx('Quando si può fermare la macchina per installare', 'When the machine can be stopped for installation'),
         options: opts(['In un fine settimana', 'In un turno libero', 'Durante le ferie', 'Da concordare'], ['At a weekend', 'In a free shift', 'During the holidays', 'To be agreed']),
       },
-      { id: 'accesso', kind: 'area', label: tx('Accesso e sicurezza in reparto', 'Access and safety in the department'), hint: tx('Per esempio corsi, dispositivi di protezione, orari, permessi', 'For example training, protective equipment, hours, permits') },
-      { id: 'altro', kind: 'area', label: tx('Altro sul reparto', 'Anything else about the department') },
+      {
+        id: 'accesso',
+        kind: 'checks',
+        label: tx('Per entrare in reparto servono', 'To enter the department you need'),
+        options: opts(
+          ['Un corso di sicurezza in azienda', 'Dispositivi di protezione', 'Orari concordati', 'Permessi di lavoro', 'L’accompagnamento di una persona interna'],
+          ['A company safety course', 'Protective equipment', 'Agreed hours', 'Work permits', 'An in-house escort'],
+        ),
+      },
     ],
   },
 ];
@@ -213,13 +274,44 @@ export const SYSTEM_FIELDS: Question[] = [
     label: tx('In questo progetto', 'In this project'),
     options: opts(['Pilota', 'Estensione', 'Da decidere'], ['Pilot', 'Roll-out', 'To be decided']),
   },
-  { id: 'macchina', kind: 'text', label: tx('Macchina', 'Machine'), hint: tx('Per esempio: telaio 12, marca e modello', 'For example: loom 12, make and model') },
-  { id: 'tempo', kind: 'text', label: tx('Quanto lavora la macchina', 'How long the machine runs'), hint: tx('Ore al giorno, giorni alla settimana', 'Hours a day, days a week') },
-  { id: 'cambio', kind: 'area', label: tx('Come avviene il cambio pezza', 'How a piece change happens') },
-  { id: 'operatore', kind: 'area', label: tx('Cosa fa oggi l’operatore', 'What the operator does today') },
-  { id: 'eccezioni', kind: 'area', label: tx('Eccezioni', 'Exceptions'), hint: tx('Giunte, campionature, articoli speciali, fermi', 'Joins, samples, special articles, stops') },
-  { id: 'dopo', kind: 'text', label: tx('Dove va la pezza dopo', 'Where the piece goes next') },
-  { id: 'traccia', kind: 'text', label: tx('Dove resta traccia della pezza', 'Where the piece is recorded'), hint: tx('Carta, foglio elettronico, gestionale', 'Paper, spreadsheet, management system') },
+  { id: 'macchina', kind: 'text', label: tx('Un nome per riconoscerla', 'A name to recognise it'), hint: tx('Per esempio: telaio 12', 'For example: loom 12') },
+  { id: 'tempo', kind: 'select', label: tx('Quanto lavora la macchina', 'How long the machine runs'), options: TURNI },
+  {
+    id: 'cambio',
+    kind: 'select',
+    label: tx('Il cambio pezza', 'The piece change'),
+    options: opts(['A macchina ferma', 'Al volo, senza fermare', 'Automatico', 'Non so'], ['With the machine stopped', 'On the fly, without stopping', 'Automatic', 'Don’t know']),
+  },
+  {
+    id: 'operatore',
+    kind: 'select',
+    label: tx('Cosa fa oggi l’operatore', 'What the operator does today'),
+    options: opts(
+      ['Guarda il tessuto in continuo', 'Controlla a campione', 'Segue più macchine', 'Nessuno sta in macchina'],
+      ['Watches the fabric continuously', 'Checks by sampling', 'Looks after several machines', 'No one stays at the machine'],
+    ),
+  },
+  {
+    id: 'eccezioni',
+    kind: 'select',
+    label: tx('Giunte, campionature, articoli speciali, fermi', 'Joins, samples, special articles, stops'),
+    options: opts(['Rari', 'Ogni settimana', 'Ogni giorno', 'Più volte al giorno'], ['Rare', 'Every week', 'Every day', 'Several times a day']),
+  },
+  {
+    id: 'dopo',
+    kind: 'select',
+    label: tx('Dove va la pezza dopo', 'Where the piece goes next'),
+    options: opts(
+      ['Al controllo del greggio', 'Al rammendo', 'In tintoria e finissaggio', 'Al controllo finito', 'In magazzino', 'Al cliente', 'Altro'],
+      ['To greige inspection', 'To mending', 'To dyeing and finishing', 'To final inspection', 'To the warehouse', 'To the customer', 'Other'],
+    ),
+  },
+  {
+    id: 'traccia',
+    kind: 'select',
+    label: tx('Dove resta traccia della pezza', 'Where the piece is recorded'),
+    options: opts(['Su carta', 'Su un foglio elettronico', 'Nel gestionale', 'Da nessuna parte'], ['On paper', 'In a spreadsheet', 'In the management system', 'Nowhere']),
+  },
   { id: 'note', kind: 'area', label: tx('Note', 'Notes') },
 ];
 

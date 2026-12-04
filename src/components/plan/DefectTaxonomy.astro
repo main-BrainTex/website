@@ -18,9 +18,9 @@ const t = {
     capitolato: 'I vostri clienti vi chiedono un capitolato di qualità?',
     capitolatoOpts: ['Sì, sempre', 'A volte', 'No'],
     punti: 'Come si conta un difetto',
-    puntiHint: 'Per esempio: sistema a punti, tolleranze per metro',
-    gruppi: 'Gruppi di difetti che usate',
-    gruppiHint: 'Per esempio: di tessitura, di tintura, di finissaggio',
+    puntiOpts: ['Sistema a punti', 'Tolleranze per metro o per pezza', 'Ogni difetto conta uno', 'Dipende dal cliente', 'Non so'],
+    gruppi: 'Come raggruppate i difetti',
+    gruppiOpts: ['Per fase (tessitura, tintura, finissaggio)', 'Per tipo (macchie, fili, buchi)', 'Per gravità', 'Non li raggruppiamo'],
     yourName: 'Come lo chiamate',
     inDept: 'in reparto',
     severity: 'Gravità',
@@ -41,9 +41,9 @@ const t = {
     capitolato: 'Do your customers ask for a quality specification?',
     capitolatoOpts: ['Yes, always', 'Sometimes', 'No'],
     punti: 'How a defect is counted',
-    puntiHint: 'For example: point system, tolerances per metre',
-    gruppi: 'Defect groups you use',
-    gruppiHint: 'For example: weaving, dyeing, finishing',
+    puntiOpts: ['Point system', 'Tolerances per metre or per piece', 'Every defect counts as one', 'It depends on the customer', 'Don’t know'],
+    gruppi: 'How you group defects',
+    gruppiOpts: ['By stage (weaving, dyeing, finishing)', 'By type (stains, yarns, holes)', 'By severity', 'We do not group them'],
     yourName: 'What you call it',
     inDept: 'your name',
     severity: 'Severity',
@@ -78,11 +78,17 @@ const texts = JSON.stringify({ summaryTitle: t.summaryTitle, chosen: t.chosen, n
     </div>
     <div class="defects__field">
       <label for="dif-punti">{t.punti}</label>
-      <input id="dif-punti" type="text" maxlength="200" data-label={t.punti} placeholder={t.puntiHint} />
+      <select id="dif-punti" data-label={t.punti}>
+        <option value="">{t.choose}</option>
+        {t.puntiOpts.map((o) => <option>{o}</option>)}
+      </select>
     </div>
     <div class="defects__field">
       <label for="dif-gruppi">{t.gruppi}</label>
-      <input id="dif-gruppi" type="text" maxlength="300" data-label={t.gruppi} placeholder={t.gruppiHint} />
+      <select id="dif-gruppi" data-label={t.gruppi}>
+        <option value="">{t.choose}</option>
+        {t.gruppiOpts.map((o) => <option>{o}</option>)}
+      </select>
     </div>
   </fieldset>
 
