@@ -130,10 +130,15 @@ const t = {
     milestones: [
       { when: 'Le origini', title: 'L’Academy di I3P', text: 'Il team si forma all’Academy di I3P per aspiranti imprenditori, partendo da un problema concreto del distretto tessile.', photo: fotoAcademy, alt: 'Il team BrainTex con gli attestati della Startup Academy di I3P, davanti alla slide di presentazione' },
       { when: 'Novembre 2024', title: 'Nasce BrainTex srl', text: 'La società viene costituita ed entra in incubazione in I3P, l’incubatore del Politecnico di Torino.', photo: fotoCostituzione, alt: 'Il team BrainTex il giorno della costituzione della società' },
-      { when: 'Oggi', title: 'Al lavoro in produzione', text: `BrainTex guarda il tessuto ogni giorno nelle aziende: oltre ${millions} milioni di metri ispezionati e una domanda di brevetto depositata.`, photo: fotoProduzione, alt: 'Quattro fondatori di BrainTex in reparto, davanti a una linea con il sistema installato' },
-      { when: '2026', title: 'Forbes Under 30', text: 'Quattro fondatori nella classifica di Forbes Italia, categoria Manufacturing & Industry.' },
-      { when: 'Domani', title: 'La fabbrica intelligente', text: 'Sistemi collegati lungo tutta la filiera, che trasformano i dati in decisioni.' },
+      { when: '2025', title: 'In fabbrica con i primi prototipi', text: `BrainTex entra in produzione. Oggi guarda il tessuto ogni giorno nelle aziende: oltre ${millions} milioni di metri ispezionati e una domanda di brevetto depositata.`, photo: fotoProduzione, alt: 'Quattro fondatori di BrainTex in reparto, davanti a una linea con il sistema installato' },
+      { when: '2026', title: 'Forbes Under 30', text: 'Quattro fondatori nella classifica di Forbes Italia, categoria Manufacturing & Industry.', photo: fotoForbes, alt: 'Quattro fondatori di BrainTex di sera su una terrazza di Milano, con il Duomo illuminato sullo sfondo', credit: 'Foto: Forbes Italia' },
     ],
+    vision: {
+      when: 'Domani',
+      title: 'Verso la fabbrica intelligente, a zero sprechi.',
+      text: 'Sistemi collegati lungo tutta la filiera, che trasformano i dati in decisioni: ogni difetto fermato dove nasce, ogni metro di tessuto messo a frutto, meno acqua, energia e materia sprecate.',
+      points: ['Zero sprechi', 'Sistemi interconnessi', 'Decisioni basate sui dati', 'Qualità tracciata lungo la filiera'],
+    },
     valuesEyebrow: 'I nostri valori',
     valuesTitle: 'Come lavoriamo, ogni giorno.',
     values: [
@@ -153,8 +158,6 @@ const t = {
       { name: 'MICS', text: 'Made in Italy Circolare e Sostenibile: il partenariato esteso tra università, centri di ricerca e imprese.' },
       { name: 'Polo ICT', text: 'Il polo di innovazione ICT della Regione Piemonte, gestito da Fondazione Piemonte Innova.' },
     ],
-    forbesAlt: 'Quattro fondatori di BrainTex di sera su una terrazza di Milano, con il Duomo illuminato sullo sfondo',
-    forbesCaption: 'All’evento di Forbes Italia, a Milano. Foto: Forbes Italia.',
     teamPhotoAlt: 'Il team BrainTex in un parco, con le magliette BrainTex',
     supportersTitle: 'Ci hanno sostenuto',
     supporters: [
@@ -208,10 +211,15 @@ const t = {
     milestones: [
       { when: 'The beginning', title: 'The I3P Academy', text: 'The team comes together at the I3P Academy for aspiring entrepreneurs, starting from a real problem of the textile district.', photo: fotoAcademy, alt: 'The BrainTex team with their I3P Startup Academy certificates, in front of the presentation slide' },
       { when: 'November 2024', title: 'BrainTex srl is founded', text: 'The company is set up and joins I3P, the Politecnico di Torino incubator.', photo: fotoCostituzione, alt: 'The BrainTex team on the day the company was founded' },
-      { when: 'Today', title: 'At work in production', text: `BrainTex watches fabric every day in real companies: over ${millions} million metres inspected and a filed patent application.`, photo: fotoProduzione, alt: 'Four BrainTex founders on the factory floor, in front of a line with the system installed' },
-      { when: '2026', title: 'Forbes Under 30', text: 'Four founders in the Forbes Italia list, Manufacturing & Industry category.' },
-      { when: 'Tomorrow', title: 'The smart factory', text: 'Connected systems across the whole supply chain, turning data into decisions.' },
+      { when: '2025', title: 'In the factory with the first prototypes', text: `BrainTex goes into production. Today it watches fabric every day in real companies: over ${millions} million metres inspected and a filed patent application.`, photo: fotoProduzione, alt: 'Four BrainTex founders on the factory floor, in front of a line with the system installed' },
+      { when: '2026', title: 'Forbes Under 30', text: 'Four founders in the Forbes Italia list, Manufacturing & Industry category.', photo: fotoForbes, alt: 'Four BrainTex founders on a Milan rooftop at night, with the lit-up Duomo in the background', credit: 'Photo: Forbes Italia' },
     ],
+    vision: {
+      when: 'Tomorrow',
+      title: 'Towards the smart, zero-waste factory.',
+      text: 'Connected systems across the whole supply chain, turning data into decisions: every defect stopped where it starts, every metre of fabric put to good use, less water, energy and material wasted.',
+      points: ['Zero waste', 'Interconnected systems', 'Data-driven decisions', 'Quality traced along the supply chain'],
+    },
     valuesEyebrow: 'Our values',
     valuesTitle: 'How we work, every day.',
     values: [
@@ -231,8 +239,6 @@ const t = {
       { name: 'MICS', text: 'Made in Italy Circolare e Sostenibile: the extended partnership between universities, research centres and companies.' },
       { name: 'Polo ICT', text: 'The ICT innovation cluster of the Piedmont Region, managed by Fondazione Piemonte Innova.' },
     ],
-    forbesAlt: 'Four BrainTex founders on a Milan rooftop at night, with the lit-up Duomo in the background',
-    forbesCaption: 'At the Forbes Italia event in Milan. Photo: Forbes Italia.',
     teamPhotoAlt: 'The BrainTex team in a park, wearing BrainTex T-shirts',
     supportersTitle: 'They supported us',
     supporters: [
@@ -303,14 +309,19 @@ const t = {
               <span class="milestone__when">{m.when}</span>
               <h3>{m.title}</h3>
               <p>{m.text}</p>
+              {m.credit && <p class="milestone__credit">{m.credit}</p>}
             </li>
           ))
         }
       </ol>
-      <figure class="photo photo--wide" data-reveal>
-        <Image src={fotoForbes} alt={t.forbesAlt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 70rem) 100vw, 68rem" format="webp" />
-        <figcaption>{t.forbesCaption}</figcaption>
-      </figure>
+      <div class="vision" data-reveal>
+        <span class="milestone__when">{t.vision.when}</span>
+        <h3>{t.vision.title}</h3>
+        <p>{t.vision.text}</p>
+        <ul class="vision__points plain">
+          {t.vision.points.map((v) => <li>{v}</li>)}
+        </ul>
+      </div>
       <div class="supporters" data-reveal>
         <h3>{t.supportersTitle}</h3>
         <ul class="plain">
@@ -472,8 +483,48 @@ const t = {
     border-radius: var(--radius-sm);
   }
 
-  .milestone:last-child {
-    border-top-color: var(--green-300);
+  .milestone .milestone__credit {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .vision {
+    max-width: 46rem;
+    margin: clamp(2.5rem, 6vw, 4rem) auto 0;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid rgb(156 237 64 / 0.45);
+    border-top: 3px solid var(--green-300);
+    border-radius: var(--radius);
+    background: rgb(156 237 64 / 0.05);
+    text-align: center;
+  }
+
+  .vision h3 {
+    margin: 0.5rem 0 0.75rem;
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+  }
+
+  .vision p {
+    margin: 0 auto;
+    max-width: 38rem;
+    font-size: 1.1rem;
+  }
+
+  .vision__points {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .vision__points li {
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--green-300);
+    border-radius: 999px;
+    color: var(--green-300);
+    font-size: 0.9rem;
+    font-weight: 700;
   }
 
   .milestone__when {
@@ -525,15 +576,6 @@ const t = {
     width: 100%;
     height: auto;
     border-radius: var(--radius);
-  }
-
-  .photo--wide {
-    margin-top: clamp(2.5rem, 6vw, 4rem);
-  }
-
-  .photo--wide img {
-    aspect-ratio: 16 / 7;
-    object-fit: cover;
   }
 
   .photo figcaption {
