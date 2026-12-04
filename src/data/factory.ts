@@ -118,7 +118,7 @@ export const EVENTS: FactoryEvent[] = [
   }),
   ev({
     key: 'deriva',
-    phase: tx('Finissaggio', 'Finishing'),
+    phase: tx('Tintoria e finissaggio', 'Dyeing and finishing'),
     origin: 'finissaggio',
     targets: ['qualita', 'magazzino'],
     title: tx('La temperatura o la tensione in rama deriva lentamente', 'Stenter temperature or tension drifts slowly'),
@@ -154,7 +154,7 @@ export const EVENTS: FactoryEvent[] = [
   }),
   ev({
     key: 'tintoria',
-    phase: tx('Greggio e finissaggio', 'Greige and finishing'),
+    phase: tx('Greggio e rammendo', 'Greige and mending'),
     origin: 'greggio',
     targets: ['finissaggio', 'ambiente', 'magazzino'],
     title: tx('Una pezza difettosa sta per entrare in tintoria', 'A defective piece is about to enter the dye house'),
@@ -494,11 +494,20 @@ export const TOUR: { focus: NodeKey | null; events: string[]; title: T; text: T 
   },
   {
     focus: 'greggio',
-    events: ['tintoria', 'deriva'],
-    title: tx('Greggio e finissaggio: prima della tintoria', 'Greige and finishing: before dyeing'),
+    events: ['rammendo', 'tintoria'],
+    title: tx('Greggio e rammendo: la pezza arriva con la sua mappa', 'Greige and mending: the piece arrives with its map'),
     text: tx(
-      'Una pezza difettosa nobilitata consuma acqua, energia e prodotti chimici per niente. E una deriva lenta del processo può rovinare un intero lotto.',
-      'A defective piece that gets finished wastes water, energy and chemicals. And a slow process drift can spoil a whole lot.',
+      'Il controllo del greggio prepara la mappa dei difetti: chi rammenda va dritto ai punti da sistemare e rammenda più pezze per turno. E una pezza da fermare non entra in tintoria.',
+      'Greige inspection prepares the defect map: menders go straight to the spots to fix and mend more pieces per shift. And a piece that must be stopped never enters the dye house.',
+    ),
+  },
+  {
+    focus: 'finissaggio',
+    events: ['deriva'],
+    title: tx('Tintoria e finissaggio: il processo deriva', 'Dyeing and finishing: the process drifts'),
+    text: tx(
+      'Una deriva lenta in rameuse o in lavaggio può rovinare un intero lotto, con l’acqua, l’energia e i prodotti chimici che si porta dietro. BrainTex vede il difetto che si ripete, metro dopo metro.',
+      'A slow drift on the stenter or in washing can spoil a whole lot, along with the water, energy and chemicals it carries. BrainTex sees the defect repeating, metre after metre.',
     ),
   },
   {
@@ -533,15 +542,15 @@ export const GUIDED_TOUR: { focus: NodeKey | null; text: T }[] = [
   {
     focus: 'greggio',
     text: tx(
-      'Controllo del greggio: ogni pezza viene guardata metro per metro prima di andare avanti.',
-      'Greige inspection: every piece is looked at metre by metre before it moves on.',
+      'Greggio e rammendo: ogni pezza viene guardata metro per metro e arriva al rammendo con la mappa dei difetti.',
+      'Greige and mending: every piece is looked at metre by metre and reaches mending with its defect map.',
     ),
   },
   {
     focus: 'finissaggio',
     text: tx(
-      'Tintoria e finissaggio: una pezza difettosa si ferma prima di consumare acqua, energia e prodotti chimici.',
-      'Dyeing and finishing: a defective piece stops before it uses up water, energy and chemicals.',
+      'Tintoria e finissaggio: un difetto che si ripete si vede subito, prima che rovini un lotto con l’acqua, l’energia e i prodotti chimici che si porta dietro.',
+      'Dyeing and finishing: a repeating defect shows up at once, before it spoils a lot along with the water, energy and chemicals it carries.',
     ),
   },
   {
