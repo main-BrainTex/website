@@ -30,7 +30,6 @@ const t = {
     allLead: 'Ogni evento ha due finali. La differenza non sta solo nel difetto fermato, ma in tutto ciò che succede dopo.',
     without: 'Senza BrainTex',
     with: 'Con BrainTex',
-    onward: 'Ora porta la simulazione sulla tua linea: il Configuratore',
     ctaTitle: 'Dalla simulazione alla tua azienda.',
     ctaText: 'La simulazione è un esempio. Per capire cosa cambia nella tua azienda serve guardarla da vicino: scegli il prossimo passo, dalla demo al sopralluogo.',
     ctaButton: 'Il prossimo passo',
@@ -52,7 +51,6 @@ const t = {
     allLead: 'Every event has two endings. The difference is not just the defect that gets stopped, but everything that happens next.',
     without: 'Without BrainTex',
     with: 'With BrainTex',
-    onward: 'Now bring the simulation onto your line: the Configurator',
     ctaTitle: 'From the simulation to your company.',
     ctaText: 'The simulation is an example. To see what changes in your company we need a closer look: pick your next step, from the demo to the site visit.',
     ctaButton: 'Your next step',
@@ -137,7 +135,6 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
           ))
         }
       </ul>
-      <p class="crosslink"><a href={href('configurator', lang)}>{t.onward} →</a></p>
     </div>
   </section>
 
@@ -275,11 +272,6 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
   .event__chains ol {
     margin: 0;
     padding-left: 1.2em;
-  }
-
-  .crosslink {
-    margin: 2.5rem 0 0;
-    font-weight: 700;
   }
 </style>
 

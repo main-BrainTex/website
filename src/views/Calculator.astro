@@ -31,6 +31,7 @@ const t = {
     salEyebrow: 'Le metriche',
     salTitle: 'Come misuriamo insieme il pilota.',
     salLead: 'Da dove si parte e dove vuoi arrivare: le stesse metriche si rivedono a ogni stato di avanzamento.',
+    toSim: 'Ora guarda la tua azienda in fabbrica: il Simulatore',
     ctaTitle: 'Hai fatto i conti.',
     ctaText: 'Il risultato è già nel riepilogo: scegli il prossimo passo e ne parliamo con i tuoi numeri davanti.',
     ctaButton: 'Il prossimo passo',
@@ -48,6 +49,7 @@ const t = {
     salEyebrow: 'The metrics',
     salTitle: 'How we measure the pilot together.',
     salLead: 'Where you start and where you want to get to: the same metrics are reviewed at every progress review.',
+    toSim: 'Now see your company in the mill: the Simulator',
     ctaTitle: 'You have done the maths.',
     ctaText: 'The result is already in the summary: pick your next step and we will talk with your figures in front of us.',
     ctaButton: 'Your next step',
@@ -93,5 +95,18 @@ const t = {
 
   <DepthSwitch lang={lang} />
 
+  <section class="section">
+    <div class="wrap">
+      <p class="onward"><a href={`${href('simulator', lang)}#tua-azienda`}>{t.toSim} →</a></p>
+    </div>
+  </section>
+
   <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('next', lang)} />
 </Base>
+
+<style>
+  .onward {
+    margin: 0;
+    font-weight: 700;
+  }
+</style>

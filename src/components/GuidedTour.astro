@@ -1,6 +1,6 @@
 ---
-// Giri guidati della versione completa (decisione 04/12/2026). "percorso": tappe tra le pagine lungo capire → provare →
-// configurare → valutare → il prossimo passo, parte dal pulsante in home o dal footer. "glossario": come si usa il glossario tessile,
+// Giri guidati della versione completa (decisione 04/12/2026). "percorso": tappe tra le pagine lungo capire → configurare →
+// valutare → provare → il prossimo passo (lo stesso ordine del menu: il Simulatore usa i dati degli strumenti), parte dal pulsante in home o dal footer. "glossario": come si usa il glossario tessile,
 // parte dal pulsante nella pagina. La pagina si oscura e resta in evidenza l'elemento da guardare, che si può usare.
 // Giro e tappa viaggiano nell'indirizzo (?giro=N per il percorso, ?giro=glossario-N), quindi niente memoria del browser.
 import { href, type Lang, type RouteKey } from '../i18n';
@@ -14,9 +14,9 @@ type Step = { page: RouteKey; target: string; phase: { it: string; en: string };
 
 const PHASE = {
   understand: { it: 'Capire', en: 'Understand' },
-  try: { it: 'Provare', en: 'Try' },
-  assess: { it: 'Valutare', en: 'Assess' },
   prepare: { it: 'Configurare', en: 'Configure' },
+  assess: { it: 'Valutare', en: 'Assess' },
+  try: { it: 'Provare', en: 'Try' },
   send: { it: 'Andare avanti', en: 'Move on' },
 };
 
@@ -64,7 +64,7 @@ const PATH_STEPS: Step[] = [
   {
     page: 'product',
     target: '#prova',
-    phase: PHASE.try,
+    phase: PHASE.understand,
     title: { it: 'Il tablet dell’operatore', en: 'The operator’s tablet' },
     text: {
       it: 'Il tessuto scorre e BrainTex segnala: conferma o scarta, scegli cosa mostrare e cosa far allarmare, e guarda cosa impara. Dal menu trovi storico, archivio e capitolato.',
@@ -74,21 +74,11 @@ const PATH_STEPS: Step[] = [
   {
     page: 'product',
     target: '#benefici',
-    phase: PHASE.assess,
+    phase: PHASE.understand,
     title: { it: 'Cosa cambia per te', en: 'What changes for you' },
     text: {
       it: 'Scegli il tuo ruolo o un’area: restano solo i benefici che ti riguardano, compresi quelli che non stanno in una fattura.',
       en: 'Pick your role or an area: only the benefits that concern you remain, including those that never appear on an invoice.',
-    },
-  },
-  {
-    page: 'simulator',
-    target: '[data-sim]',
-    phase: PHASE.try,
-    title: { it: 'Una giornata in fabbrica', en: 'A day at the mill' },
-    text: {
-      it: 'La stessa giornata, senza e con BrainTex. Usa l’interruttore, fai accadere gli eventi e guarda in quali reparti arrivano le conseguenze.',
-      en: 'The same day, without and with BrainTex. Use the switch, trigger the events and see which departments the consequences reach.',
     },
   },
   {
@@ -109,6 +99,16 @@ const PATH_STEPS: Step[] = [
     text: {
       it: 'Quanto costa oggi la non qualità e i miglioramenti che ti aspetti. Con “Vai più a fondo” anche i benefici indiretti, l’investimento in cinque anni e le metriche del pilota. Nessuna ipotesi nostra: i numeri sono tuoi.',
       en: 'What poor quality costs today and the improvements you expect. With “Go deeper” also the indirect benefits, the investment over five years and the pilot metrics. No assumptions of ours: the figures are yours.',
+    },
+  },
+  {
+    page: 'simulator',
+    target: '[data-sim]',
+    phase: PHASE.try,
+    title: { it: 'Una giornata in fabbrica', en: 'A day at the mill' },
+    text: {
+      it: 'La stessa giornata, senza e con BrainTex. Usa l’interruttore, fai accadere gli eventi e guarda in quali reparti arrivano le conseguenze. Più sotto, la tua azienda con i numeri che hai inserito.',
+      en: 'The same day, without and with BrainTex. Use the switch, trigger the events and see which departments the consequences reach. Further down, your company with the figures you entered.',
     },
   },
   {
