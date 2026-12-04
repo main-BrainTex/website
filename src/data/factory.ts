@@ -1,13 +1,15 @@
 // Contenuti della fabbrica-simulatore (documento "Benefici BrainTex e simulatore", 27/11/2026).
 // Simulazione concettuale ed esemplificativa: niente euro, eventi e risultati illustrativi.
 // Le coordinate (x, y) sono su una pianta 0–100 × 0–60, condivisa da mappa 2D e scena 3D. Design (a sinistra della
-// tessitura) e confezionista (a destra) stanno fuori dallo stabilimento: agli estremi opposti della filiera.
+// tessitura) e confezionista (a destra) stanno fuori dallo stabilimento, a monte e a valle della filiera; il design
+// è nella fila dei reparti, a sinistra della manutenzione (decisione 04/12/2026).
 import type { Lang } from '../i18n';
 
 type T = Record<Lang, string>;
 const tx = (it: string, en: string): T => ({ it, en });
 
 export type NodeKey =
+  | 'filato'
   | 'design'
   | 'tessitura'
   | 'greggio'
@@ -30,7 +32,8 @@ export interface FactoryNode {
 
 /** Linea di produzione (davanti) e reparti in cui arrivano le conseguenze (dietro e intorno). */
 export const NODES: FactoryNode[] = [
-  { key: 'design', kind: 'department', x: -10, y: 40, name: tx('Design', 'Design') },
+  { key: 'filato', kind: 'department', x: -10, y: 40, name: tx('Materia prima e filato', 'Raw material and yarn') },
+  { key: 'design', kind: 'department', x: -10, y: 12, name: tx('Design', 'Design') },
   { key: 'tessitura', kind: 'station', x: 12, y: 40, name: tx('Tessitura', 'Weaving') },
   { key: 'greggio', kind: 'station', x: 32, y: 40, name: tx('Controllo del greggio', 'Greige inspection') },
   { key: 'finissaggio', kind: 'station', x: 52, y: 40, name: tx('Tintoria e finissaggio', 'Dyeing and finishing') },
@@ -140,9 +143,9 @@ export const EVENTS: FactoryEvent[] = [
   }),
   ev({
     key: 'filato',
-    phase: tx('Tessitura', 'Weaving'),
-    origin: 'tessitura',
-    targets: ['uffici', 'qualita'],
+    phase: tx('Materia prima e filato', 'Raw material and yarn'),
+    origin: 'filato',
+    targets: ['tessitura', 'qualita', 'uffici'],
     title: tx('Arriva un lotto di filato difettoso', 'A defective yarn lot arrives'),
     action: tx('Filato difettoso', 'Defective yarn'),
     without: {
@@ -486,8 +489,8 @@ export const TOUR: { focus: NodeKey | null; events: string[]; title: T; text: T 
     events: [],
     title: tx('Un’azienda intera, non solo una linea', 'A whole company, not just a line'),
     text: tx(
-      'Davanti c’è la linea: tessitura, controllo del greggio, tintoria e finissaggio, controllo finito. Dietro ci sono i reparti in cui arrivano le conseguenze di ogni difetto. Ai due capi, il design dove nasce l’articolo e il confezionista che lo riceve: con BrainTex i dati tornano indietro fino al design. Usa l’interruttore per vedere la stessa giornata senza e con BrainTex.',
-      'In front is the line: weaving, greige inspection, dyeing and finishing, final inspection. Behind are the departments where the consequences of every defect land. At either end, the design studio where the article is born and the garment maker who receives it: with BrainTex the data flow back to design. Use the switch to see the same day without and with BrainTex.',
+      'Davanti c’è la linea: tessitura, controllo del greggio, tintoria e finissaggio, controllo finito. Dietro ci sono i reparti in cui arrivano le conseguenze di ogni difetto. Ai due capi della filiera, la materia prima e il filato che arrivano e il confezionista che riceve il tessuto; tra i reparti c’è anche il design, dove nasce l’articolo. Con BrainTex i dati tornano indietro fino al design e ai fornitori di filato. Usa l’interruttore per vedere la stessa giornata senza e con BrainTex.',
+      'In front is the line: weaving, greige inspection, dyeing and finishing, final inspection. Behind are the departments where the consequences of every defect land. At either end of the supply chain, the incoming raw material and yarn and the garment maker who receives the fabric; among the departments there is also design, where the article is born. With BrainTex the data flow back to design and to the yarn suppliers. Use the switch to see the same day without and with BrainTex.',
     ),
   },
   {

@@ -59,11 +59,11 @@ const C = {
   murky: 0x4a5f6e,
 };
 
-/** Centro di ogni zona nella scena (confezionista e design sono edifici a parte, a destra e a sinistra). */
+/** Centro di ogni zona nella scena: confezionista a destra, design e filato in edifici a parte a sinistra. */
 const centre = (key: NodeKey) => {
   const n = NODES.find((x) => x.key === key)!;
   if (key === 'confezionista') return new Vector3(188, 0, n.y * S);
-  if (key === 'design') return new Vector3(-26, 0, n.y * S);
+  if (key === 'design' || key === 'filato') return new Vector3(-26, 0, n.y * S);
   return new Vector3(n.x * S, 0, n.y * S);
 };
 
@@ -477,28 +477,49 @@ export function createScene(container: HTMLElement, lang: 'it' | 'en'): SceneVie
   person(cx - 4, 81, Math.PI);
   person(cx + 6, 71, 0);
 
-  // ---- Design: lo studio dove nasce l'articolo, all'altro capo della filiera ------------------------
+  // ---- Design: lo studio dove nasce l'articolo, accanto alla fila dei reparti ----------------------
   const dx = centre('design').x;
-  flat(scene, 28, 40, dx, 0.02, 80, mat(C.room));
-  box(scene, 28, 7, 0.5, dx, 0, 60, mat(C.wall));
-  box(scene, 0.5, 7, 40, dx - 14, 0, 80, mat(C.wall));
-  box(scene, 0.5, 3, 14, dx + 14, 0, 67, mat(C.wall));
+  const dz = centre('design').z;
+  flat(scene, 28, 36, dx, 0.02, dz, mat(C.room));
+  box(scene, 28, 7, 0.5, dx, 0, dz - 18, mat(C.wall));
+  box(scene, 0.5, 7, 36, dx - 14, 0, dz, mat(C.wall));
+  box(scene, 0.5, 3, 12, dx + 14, 0, dz - 12, mat(C.wall));
   // Parete con i campioni e il disegno dell'articolo
-  box(scene, 16, 5, 0.3, dx - 2, 1, 60.6, mat(C.machineDark));
+  box(scene, 16, 5, 0.3, dx - 2, 1, dz - 17.4, mat(C.machineDark));
   const sketch = new Mesh(new PlaneGeometry(7, 4.2), loomMat);
-  sketch.position.set(dx - 6, 3.5, 60.8);
+  sketch.position.set(dx - 6, 3.5, dz - 17.2);
   scene.add(sketch);
-  for (let i = 0; i < 6; i++) box(scene, 1.6, 1.6, 0.12, dx + 0.5 + (i % 3) * 2.2, 2 + Math.floor(i / 3) * 2.2, 60.8, mat(i % 2 ? C.fabric : C.cloth, 0.15));
+  for (let i = 0; i < 6; i++) box(scene, 1.6, 1.6, 0.12, dx + 0.5 + (i % 3) * 2.2, 2 + Math.floor(i / 3) * 2.2, dz - 17.2, mat(i % 2 ? C.fabric : C.cloth, 0.15));
   // Tavoli da disegno con schermi: con BrainTex mostrano i dati che tornano dalla produzione
-  for (const [tx, tz] of [[-6, 74], [5, 74], [-6, 88], [5, 88]]) {
-    box(scene, 6, 1.3, 3, dx + tx, 0, tz, mat(C.machineDark));
-    box(scene, 2.4, 1.6, 0.15, dx + tx, 1.4, tz - 1, mat(C.machineDark));
-    const data = box(scene, 2.2, 1.4, 0.05, dx + tx, 1.5, tz - 0.9, glowUnit);
+  for (const [tx, tz] of [[-6, -6], [5, -6], [-6, 6], [5, 6]]) {
+    box(scene, 6, 1.3, 3, dx + tx, 0, dz + tz, mat(C.machineDark));
+    box(scene, 2.4, 1.6, 0.15, dx + tx, 1.4, dz + tz - 1, mat(C.machineDark));
+    const data = box(scene, 2.2, 1.4, 0.05, dx + tx, 1.5, dz + tz - 0.9, glowUnit);
     withOnly.push(data);
-    person(dx + tx, tz + 2.2, Math.PI);
+    person(dx + tx, dz + tz + 2.2, Math.PI);
   }
-  // Rotoli di campionario
-  for (let i = 0; i < 4; i++) cyl(scene, 0.6, 3, dx - 10 + i * 1.4, 0.6, 96, mat(i % 2 ? C.fabric : C.cloth), 'z');
+
+  // ---- Materia prima e filato: il magazzino dei fornitori, a monte della tessitura ----------------
+  const fx = centre('filato').x;
+  const fz = centre('filato').z;
+  flat(scene, 28, 40, fx, 0.02, fz, mat(C.room));
+  box(scene, 28, 7, 0.5, fx, 0, fz - 20, mat(C.wall));
+  box(scene, 0.5, 7, 40, fx - 14, 0, fz, mat(C.wall));
+  box(scene, 0.5, 3, 14, fx + 14, 0, fz - 13, mat(C.wall));
+  // Scaffali di rocche di filato e balle di fibra
+  for (const rz of [-12, -4]) {
+    box(scene, 20, 0.25, 3, fx - 1, 1.6, fz + rz, mat(C.machineDark));
+    box(scene, 20, 0.25, 3, fx - 1, 3.6, fz + rz, mat(C.machineDark));
+    for (let i = 0; i < 8; i++)
+      for (const level of [1.9, 3.9]) {
+        const cone = new Mesh(unitCone, mat(i % 2 ? C.fabric : C.cloth, 0.1));
+        cone.scale.set(0.8, 1.5, 0.8);
+        cone.position.set(fx - 9.5 + i * 2.4, level + 0.75, fz + rz);
+        scene.add(cone);
+      }
+  }
+  for (const [bx, bz] of [[-8, 8], [-3, 8], [-8, 13], [2, 13]]) box(scene, 4, 2.6, 3.2, fx + bx, 0, fz + bz, mat(C.cloth, 0.05));
+  person(fx + 6, fz + 6, -Math.PI / 2, [v3(fx + 6, fz + 2), v3(fx + 6, fz + 14), v3(fx - 4, fz + 2)]);
 
   // ---- Ambiente: verde e acqua davanti allo stabilimento ----------------------------------------
   flat(scene, 190, 22, 96, -0.02, 114, mat(C.grass));
@@ -533,12 +554,13 @@ export function createScene(container: HTMLElement, lang: 'it' | 'en'): SceneVie
     withOnly.push(line, ...dots);
     flows.push({ curve, dots });
   }
-  // E il ritorno: dalla sala dati i dati di qualità arrivano fino al design.
-  {
-    const to = centre('design').setY(6);
+  // E il ritorno: dalla sala dati i dati di qualità arrivano fino al design e ai fornitori di filato.
+  const backMat = new LineBasicMaterial({ color: C.good, transparent: true, opacity: 0.6 });
+  for (const key of ['design', 'filato'] as NodeKey[]) {
+    const to = centre(key).setY(6);
     const mid = dataWall.clone().add(to).multiplyScalar(0.5).setY(30);
     const curve = new QuadraticBezierCurve3(dataWall.clone(), mid, to);
-    const line = new Line(new BufferGeometry().setFromPoints(curve.getPoints(40)), new LineBasicMaterial({ color: C.good, transparent: true, opacity: 0.6 }));
+    const line = new Line(new BufferGeometry().setFromPoints(curve.getPoints(40)), backMat);
     const dots = [0, 1].map(() => ball(scene, 0.5, 0, 0, 0, mat(C.good, 0.9)));
     scene.add(line);
     withOnly.push(line, ...dots);

@@ -127,12 +127,14 @@ const node = (key: string) => NODES.find((n) => n.key === key)!;
 
   <div class="sim__stage" data-stage>
     <svg class="map" viewBox="0 0 1200 600" role="img" aria-label={t.mapLabel} data-map>
-      {/* Tutto spostato di 200 a destra: a sinistra della tessitura c'è il design, fuori dallo stabilimento. */}
+      {/* Tutto spostato di 200 a destra: a sinistra ci sono il design (in alto) e la materia prima e il filato (sulla linea). */}
       <g transform="translate(200 0)">
-      <path class="map__return" d={`M ${node('uffici').x * S - 40} ${node('uffici').y * S + 45} C 300 260, ${node('design').x * S} 230, ${node('design').x * S} ${node('design').y * S - 45}`} />
+      <path class="map__return" d={`M ${node('uffici').x * S - 40} ${node('uffici').y * S + 45} C ${node('uffici').x * S - 120} 250, ${node('design').x * S} 250, ${node('design').x * S} ${node('design').y * S + 45}`} />
+      <path class="map__return" d={`M ${node('uffici').x * S} ${node('uffici').y * S + 45} C ${node('uffici').x * S} 290, ${node('filato').x * S + 60} 290, ${node('filato').x * S + 60} ${node('filato').y * S - 45}`} />
       <rect class="map__floor" x="20" y="300" width="760" height="190" rx="18" />
       <line class="map__fabric" x1={lineStart} y1={lineY} x2={lineEnd} y2={lineY} />
       <line class="map__fabric-weft" x1={lineStart} y1={lineY} x2={lineEnd} y2={lineY} />
+      <line class="map__exit" x1={node('filato').x * S + 100} y1={lineY} x2={lineStart} y2={lineY} />
       <line class="map__exit" x1={lineEnd} y1={lineY} x2={node('confezionista').x * S - 70} y2={lineY} />
 
       {
@@ -411,7 +413,7 @@ const node = (key: string) => NODES.find((n) => n.key === key)!;
     stroke-dasharray: 6 5;
   }
 
-  /* Con BrainTex i dati di qualità tornano indietro fino al design. */
+  /* Con BrainTex i dati di qualità tornano indietro fino al design e ai fornitori di filato. */
   .map__return {
     fill: none;
     stroke: var(--ok);
