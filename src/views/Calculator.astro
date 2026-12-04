@@ -1,10 +1,13 @@
 ---
-// Calcolatore del valore (solo versione completa, pagina propria dal 04/12/2026): costo della non qualità, miglioramenti
-// attesi dal visitatore e benefici indiretti, sostenibilità e norme comprese. Le cifre restano nel browser (plan-state).
+// Calcolatore (solo versione completa, pagina propria dal 04/12/2026): costo della non qualità, miglioramenti attesi
+// dal visitatore e benefici indiretti; poi l'investimento in cinque anni (pilota ed estensione) e le metriche per i SAL.
+// Le cifre restano nel browser (plan-state) o nel file del progetto; nessun prezzo di BrainTex.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
+import InvestmentPlan from '../components/plan/InvestmentPlan.astro';
+import SalMetrics from '../components/plan/SalMetrics.astro';
 import ProjectBar from '../components/plan/ProjectBar.astro';
 import { href, type Lang } from '../i18n';
 
@@ -19,8 +22,14 @@ const t = {
     description: 'Parti dai tuoi numeri: quanto costa oggi la non qualità, i miglioramenti che ti aspetti e i benefici che non stanno in una fattura.',
     eyebrow: 'Calcolatore',
     h1: 'Quanto ti costa oggi la non qualità, e quanto vale cambiare?',
-    lead: 'Parti dai tuoi numeri di oggi, aggiungi i miglioramenti che ti aspetti e dai un peso ai benefici che non stanno in una fattura. I numeri sono tuoi e restano nel tuo browser.',
-    partsTitle: 'Tre parti: il costo di oggi, i miglioramenti che ti aspetti, i benefici indiretti.',
+    lead: 'Parti dai tuoi numeri di oggi, aggiungi i miglioramenti che ti aspetti e dai un peso ai benefici che non stanno in una fattura. Poi l’investimento in cinque anni e le metriche per seguire il pilota. I numeri sono tuoi e restano nel tuo browser.',
+    partsTitle: 'Il costo di oggi, i miglioramenti che ti aspetti, i benefici indiretti.',
+    investEyebrow: 'L’investimento',
+    investTitle: 'Pilota ed estensione, in cinque anni.',
+    investLead: 'Costi una tantum e ricorrenti, del pilota e dell’estensione a tutto il parco macchine, confrontati con il valore che hai stimato.',
+    salEyebrow: 'Le metriche',
+    salTitle: 'Come misuriamo insieme il pilota.',
+    salLead: 'Da dove si parte e dove vuoi arrivare: le stesse metriche si rivedono a ogni stato di avanzamento.',
     ctaTitle: 'Hai fatto i conti.',
     ctaText: 'Il risultato è già nel riepilogo: scegli il prossimo passo e ne parliamo con i tuoi numeri davanti.',
     ctaButton: 'Il prossimo passo',
@@ -30,8 +39,14 @@ const t = {
     description: 'Start from your own figures: what poor quality costs you today, the improvements you expect and the benefits that never appear on an invoice.',
     eyebrow: 'Calculator',
     h1: 'What does poor quality cost you today, and what is change worth?',
-    lead: 'Start from today’s figures, add the improvements you expect and weigh the benefits that never appear on an invoice. The figures are yours and stay in your browser.',
-    partsTitle: 'Three parts: today’s cost, the improvements you expect, the indirect benefits.',
+    lead: 'Start from today’s figures, add the improvements you expect and weigh the benefits that never appear on an invoice. Then the investment over five years and the metrics to follow the pilot. The figures are yours and stay in your browser.',
+    partsTitle: 'Today’s cost, the improvements you expect, the indirect benefits.',
+    investEyebrow: 'The investment',
+    investTitle: 'Pilot and roll-out, over five years.',
+    investLead: 'One-off and recurring costs, for the pilot and for rolling out to the whole machine fleet, set against the value you estimated.',
+    salEyebrow: 'The metrics',
+    salTitle: 'How we measure the pilot together.',
+    salLead: 'Where you start and where you want to get to: the same metrics are reviewed at every progress review.',
     ctaTitle: 'You have done the maths.',
     ctaText: 'The result is already in the summary: pick your next step and we will talk with your figures in front of us.',
     ctaButton: 'Your next step',
@@ -49,6 +64,28 @@ const t = {
         <h2>{t.partsTitle}</h2>
       </div>
       <BenefitCalculator lang={lang} />
+    </div>
+  </section>
+
+  <section class="section section--surface" id="investimento">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.investEyebrow}</p>
+        <h2>{t.investTitle}</h2>
+        <p class="lead">{t.investLead}</p>
+      </div>
+      <InvestmentPlan lang={lang} />
+    </div>
+  </section>
+
+  <section class="section" id="sal">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.salEyebrow}</p>
+        <h2>{t.salTitle}</h2>
+        <p class="lead">{t.salLead}</p>
+      </div>
+      <SalMetrics lang={lang} />
     </div>
   </section>
 

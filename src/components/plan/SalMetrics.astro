@@ -1,0 +1,318 @@
+---
+// Metriche per i SAL (solo versione completa, decisione 04/12/2026): partono dai numeri di oggi inseriti nel
+// Calcolatore e dagli obiettivi del visitatore, per valutare insieme il pilota a ogni stato di avanzamento. Misurano
+// il processo e il sistema, mai le persone. Nessun obiettivo suggerito da BrainTex: il suggerimento viene solo dai
+// miglioramenti che il visitatore stesso si aspetta.
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Row = { key: string; label: string; unit: string; gain?: string };
+
+const t = {
+  it: {
+    hint: 'Il punto di partenza viene dai tuoi numeri di oggi; l’obiettivo, se non lo scrivi tu, dai miglioramenti che ti aspetti. Misurano il processo e il sistema, mai le persone.',
+    durationLabel: 'Durata del pilota',
+    months: 'mesi',
+    everyLabel: 'Stato di avanzamento (SAL)',
+    every: ['Ogni mese', 'Ogni due mesi', 'Ogni tre mesi', 'Ogni sei mesi'],
+    processLegend: 'Il processo',
+    systemLegend: 'Il sistema',
+    metric: 'Metrica',
+    today: 'Oggi',
+    target: 'Obiettivo',
+    process: [
+      { key: 'scrap', label: 'Scarti e seconde scelte', unit: '% dei metri', gain: 'gain-scrap' },
+      { key: 'rework', label: 'Metri rilavorati', unit: '% dei metri', gain: 'gain-rework' },
+      { key: 'inspection', label: 'Ore di controllo ogni 1000 metri', unit: 'ore', gain: 'gain-inspection' },
+      { key: 'claims', label: 'Contestazioni all’anno', unit: '', gain: 'gain-claims' },
+      { key: 'downtime', label: 'Ore di fermo per guasti all’anno', unit: 'ore', gain: 'gain-downtime' },
+    ] as Row[],
+    system: [
+      { key: 'uptime', label: 'Tempo in cui il sistema lavora, sul tempo di lavoro della macchina', unit: '%' },
+      { key: 'confirmed', label: 'Segnalazioni confermate dagli operatori', unit: '% delle segnalazioni' },
+      { key: 'articles', label: 'Nuovi articoli messi in controllo nel periodo', unit: '' },
+    ] as Row[],
+    otherLabel: 'Altre metriche che vorresti seguire',
+    summaryTitle: 'Le metriche per i SAL',
+    arrow: 'oggi {a} → obiettivo {b}',
+    onlyToday: 'oggi {a}',
+    onlyTarget: 'obiettivo {b}',
+    locale: 'it-IT',
+  },
+  en: {
+    hint: 'The starting point comes from today’s figures; the target, unless you write it, from the improvements you expect. They measure the process and the system, never people.',
+    durationLabel: 'Pilot length',
+    months: 'months',
+    everyLabel: 'Progress review',
+    every: ['Every month', 'Every two months', 'Every three months', 'Every six months'],
+    processLegend: 'The process',
+    systemLegend: 'The system',
+    metric: 'Metric',
+    today: 'Today',
+    target: 'Target',
+    process: [
+      { key: 'scrap', label: 'Waste and seconds', unit: '% of metres', gain: 'gain-scrap' },
+      { key: 'rework', label: 'Reworked metres', unit: '% of metres', gain: 'gain-rework' },
+      { key: 'inspection', label: 'Inspection hours per 1000 metres', unit: 'hours', gain: 'gain-inspection' },
+      { key: 'claims', label: 'Claims per year', unit: '', gain: 'gain-claims' },
+      { key: 'downtime', label: 'Downtime hours from breakdowns per year', unit: 'hours', gain: 'gain-downtime' },
+    ],
+    system: [
+      { key: 'uptime', label: 'Time the system works, out of the machine’s working time', unit: '%' },
+      { key: 'confirmed', label: 'Alerts confirmed by operators', unit: '% of alerts' },
+      { key: 'articles', label: 'New articles brought under inspection in the period', unit: '' },
+    ],
+    otherLabel: 'Other metrics you would like to track',
+    summaryTitle: 'Metrics for progress reviews',
+    arrow: 'today {a} → target {b}',
+    onlyToday: 'today {a}',
+    onlyTarget: 'target {b}',
+    locale: 'en-GB',
+  },
+}[lang];
+
+const texts = JSON.stringify({
+  summaryTitle: t.summaryTitle,
+  durationLabel: t.durationLabel,
+  months: t.months,
+  everyLabel: t.everyLabel,
+  otherLabel: t.otherLabel,
+  arrow: t.arrow,
+  onlyToday: t.onlyToday,
+  onlyTarget: t.onlyTarget,
+  locale: t.locale,
+  rows: Object.fromEntries([...t.process, ...t.system].map((r) => [r.key, { label: r.label, unit: r.unit, gain: r.gain ?? '' }])),
+});
+---
+
+<form class="sal card" data-sal={texts} novalidate>
+  <p class="sal__hint">{t.hint}</p>
+  <div class="sal__head">
+    <label>
+      <span>{t.durationLabel} ({t.months})</span>
+      <input id="sal-durata" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="12" />
+    </label>
+    <label>
+      <span>{t.everyLabel}</span>
+      <select id="sal-ogni">
+        {t.every.map((o, i) => <option selected={i === 1}>{o}</option>)}
+      </select>
+    </label>
+  </div>
+
+  {
+    [
+      [t.processLegend, t.process],
+      [t.systemLegend, t.system],
+    ].map(([legend, rows]) => (
+      <div class="sal__table" tabindex="0" role="region" aria-label={legend as string}>
+        <table>
+          <caption>{legend as string}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t.metric}</th>
+              <th scope="col">{t.today}</th>
+              <th scope="col">{t.target}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(rows as Row[]).map((r) => (
+              <tr data-row={r.key}>
+                <th scope="row">
+                  {r.label}
+                  {r.unit && <span class="sal__unit"> ({r.unit})</span>}
+                </th>
+                <td data-today>–</td>
+                <td>
+                  <label class="visually-hidden" for={`sal-${r.key}`}>
+                    {t.target}: {r.label}
+                  </label>
+                  <input id={`sal-${r.key}`} type="number" min="0" step="any" inputmode="decimal" />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))
+  }
+
+  <label class="sal__other">
+    <span>{t.otherLabel}</span>
+    <textarea id="sal-altre" rows="3" maxlength="1500"></textarea>
+  </label>
+</form>
+
+<style>
+  .sal > * {
+    min-width: 0;
+  }
+
+  .sal {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .sal__hint {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .sal__head {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .sal__head label,
+  .sal__other {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  .sal__table:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .sal__table {
+    position: relative;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 30rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+    text-align: left;
+    color: var(--accent);
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    font-size: 0.92rem;
+    vertical-align: middle;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  thead th {
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  td:last-child {
+    width: 10rem;
+  }
+
+  .sal__unit {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+</style>
+
+<script>
+  import { keepForm, onPlan, setPlan, type PlanState } from '../../lib/plan-state';
+
+  const form = __FULL_EDITION__ ? document.querySelector<HTMLFormElement>('[data-sal]') : null;
+  if (__FULL_EDITION__ && form) {
+    const L = JSON.parse(form.dataset.sal ?? '{}') as Record<string, string> & { rows: Record<string, { label: string; unit: string; gain: string }> };
+    const save = keepForm(form, 'sal');
+    const fmt = new Intl.NumberFormat(L.locale, { maximumFractionDigits: 2 });
+    let calc: Record<string, number> = {};
+
+    const update = () => {
+      save();
+      // Punto di partenza dai numeri di oggi del Calcolatore.
+      const today: Record<string, number | undefined> = {
+        scrap: calc.scrap,
+        rework: calc.rework,
+        inspection: calc.meters ? (calc.hours / calc.meters) * 1000 : undefined,
+        claims: calc.claims,
+        downtime: calc.downtime,
+      };
+      const lines: { label: string; value: string }[] = [];
+      for (const [key, row] of Object.entries(L.rows)) {
+        const tr = form.querySelector<HTMLElement>(`[data-row="${key}"]`)!;
+        const input = tr.querySelector<HTMLInputElement>('input')!;
+        const a = today[key];
+        tr.querySelector('[data-today]')!.textContent = a === undefined ? '–' : fmt.format(a);
+        const gain = row.gain && typeof calc[row.gain] === 'number' ? calc[row.gain] : undefined;
+        const guess = a !== undefined && gain !== undefined ? a * (1 - gain / 100) : undefined;
+        input.placeholder = guess === undefined ? '' : fmt.format(guess);
+        const b = input.value !== '' && Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : guess;
+        if (a === undefined && b === undefined) continue;
+        const unit = row.unit ? ` ${row.unit}` : '';
+        const value =
+          a !== undefined && b !== undefined
+            ? L.arrow.replace('{a}', fmt.format(a)).replace('{b}', fmt.format(b))
+            : a !== undefined
+              ? L.onlyToday.replace('{a}', fmt.format(a))
+              : L.onlyTarget.replace('{b}', fmt.format(b!));
+        lines.push({ label: row.label, value: value + unit });
+      }
+      const other = form.querySelector<HTMLTextAreaElement>('#sal-altre')!.value.trim();
+      if (other) lines.push({ label: L.otherLabel, value: other.replace(/\s*\n\s*/g, ' · ') });
+      const duration = form.querySelector<HTMLInputElement>('#sal-durata')!.value || '12';
+      const every = form.querySelector<HTMLSelectElement>('#sal-ogni')!.value;
+      setPlan({
+        sal: {
+          title: L.summaryTitle,
+          lines: lines.length ? [{ label: L.durationLabel, value: `${duration} ${L.months}` }, { label: L.everyLabel, value: every }, ...lines] : [],
+        },
+      });
+    };
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    onPlan((s: PlanState) => {
+      const next = (s.facts?.calc ?? {}) as Record<string, number>;
+      if (JSON.stringify(next) === JSON.stringify(calc) && form.dataset.ready) return;
+      calc = { ...next };
+      form.dataset.ready = '1';
+      update();
+    });
+  }
+</script>

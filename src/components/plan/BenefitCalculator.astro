@@ -4,7 +4,8 @@
 // 1) quanto costa oggi la non qualità (scarti, rilavorazioni, controllo, contestazioni, fermi);
 // 2) i miglioramenti che il visitatore si aspetta, voce per voce (campi vuoti: nessuna ipotesi sulle prestazioni di BrainTex);
 // 3) i benefici indiretti, con un peso da 1 a 5 e, se vuole, una stima in euro: quelli non quantificati restano visibili.
-// Nessun prezzo di BrainTex: il rientro compare solo se il visitatore inserisce un suo investimento.
+// Nessun prezzo di BrainTex. L'investimento a 5 anni e le metriche per i SAL stanno in InvestmentPlan e SalMetrics,
+// che leggono il valore annuo stimato qui (facts di plan-state).
 import type { Lang } from '../../i18n';
 
 interface Props {
@@ -31,6 +32,7 @@ const it = {
     { name: 'claimCost', label: 'Costo medio di una contestazione', unit: '€', value: 1500, max: 1_000_000, step: 10 },
     { name: 'downtime', label: 'Ore di fermo macchina per guasti all’anno', unit: 'ore', value: 100, max: 100_000, step: 1 },
     { name: 'downtimeCost', label: 'Costo di un’ora di fermo', unit: '€/ora', value: 200, max: 100_000, step: 10 },
+    { name: 'other', label: 'Altri costi della non qualità (ricontrolli, spedizioni urgenti, sconti)', unit: '€/anno', value: '', max: 100_000_000, step: 100 },
   ] as Field[],
   gainTitle: 'Con BrainTex: i miglioramenti che ti aspetti',
   gainText: 'Per ogni voce indica di quanto pensi di ridurre il costo di oggi. Le stime sono tue: il calcolatore non ne contiene.',
@@ -41,6 +43,7 @@ const it = {
     { key: 'inspection', label: 'Tempo di controllo', costLabel: 'Controllo manuale' },
     { key: 'claims', label: 'Contestazioni', costLabel: 'Contestazioni' },
     { key: 'downtime', label: 'Fermi per guasti', costLabel: 'Fermi per guasti' },
+    { key: 'other', label: 'Altri costi', costLabel: 'Altri costi' },
   ] as Item[],
   less: 'in meno',
   indirectTitle: 'I benefici che non stanno in una fattura',
@@ -59,12 +62,6 @@ const it = {
     { key: 'compliance', label: 'Sostenibilità e nuove norme', text: 'Meno spreco e dati utili per il passaporto digitale di prodotto.' },
     { key: 'supplychain', label: 'Rapporto con la filiera', text: 'Mappe e report che viaggiano con la pezza verso chi la confeziona.' },
   ] as Indirect[],
-  investTitle: 'Il tuo investimento (facoltativo)',
-  investText: 'Se hai già un’idea dell’investimento, inseriscila per stimare il rientro sul valore che hai quantificato.',
-  invest: [
-    { name: 'invest', label: 'Investimento iniziale', unit: '€', value: '', max: 100_000_000, step: 100 },
-    { name: 'yearly', label: 'Costi annui (assistenza, canone)', unit: '€/anno', value: '', max: 100_000_000, step: 100 },
-  ] as Field[],
   resultsTitle: 'Il quadro',
   costToday: 'La non qualità oggi ti costa',
   perYear: 'all’anno',
@@ -80,9 +77,6 @@ const it = {
   profileEmpty: 'Indica quanto contano i benefici indiretti per vedere il tuo profilo.',
   metersSaved: 'metri non più scartati all’anno',
   hoursFreed: 'ore di controllo liberate all’anno',
-  payback: 'mesi per rientrare dell’investimento',
-  net3: 'saldo a tre anni',
-  noPayback: 'Con questi valori i costi annui superano il valore quantificato.',
   note: 'Stima indicativa, calcolata nel tuo browser con i valori che inserisci tu: non è un’offerta né una promessa di risultato. I dati non vengono inviati a nessuno finché non decidi tu di mandarci il riepilogo.',
   summaryInputs: 'I tuoi dati',
   summaryResults: 'Il quadro',
@@ -105,6 +99,7 @@ const en: typeof it = {
     { name: 'claimCost', label: 'Average cost of a claim', unit: '€', value: 1500, max: 1_000_000, step: 10 },
     { name: 'downtime', label: 'Machine downtime hours from breakdowns per year', unit: 'hours', value: 100, max: 100_000, step: 1 },
     { name: 'downtimeCost', label: 'Cost of one hour of downtime', unit: '€/hour', value: 200, max: 100_000, step: 10 },
+    { name: 'other', label: 'Other costs of poor quality (re-inspections, rush shipments, discounts)', unit: '€/year', value: '', max: 100_000_000, step: 100 },
   ],
   gainTitle: 'With BrainTex: the improvements you expect',
   gainText: 'For each item, say how much you expect to cut today’s cost. The estimates are yours: the calculator contains none.',
@@ -115,6 +110,7 @@ const en: typeof it = {
     { key: 'inspection', label: 'Inspection time', costLabel: 'Manual inspection' },
     { key: 'claims', label: 'Claims', costLabel: 'Claims' },
     { key: 'downtime', label: 'Downtime from breakdowns', costLabel: 'Downtime from breakdowns' },
+    { key: 'other', label: 'Other costs', costLabel: 'Other costs' },
   ],
   less: 'less',
   indirectTitle: 'The benefits that never appear on an invoice',
@@ -133,12 +129,6 @@ const en: typeof it = {
     { key: 'compliance', label: 'Sustainability and new regulations', text: 'Less waste and data useful for the digital product passport.' },
     { key: 'supplychain', label: 'Supply-chain relationships', text: 'Maps and reports travel with the piece to whoever makes it up.' },
   ],
-  investTitle: 'Your investment (optional)',
-  investText: 'If you already have an idea of the investment, enter it to estimate the payback on the value you quantified.',
-  invest: [
-    { name: 'invest', label: 'Initial investment', unit: '€', value: '', max: 100_000_000, step: 100 },
-    { name: 'yearly', label: 'Annual costs (support, subscription)', unit: '€/year', value: '', max: 100_000_000, step: 100 },
-  ],
   resultsTitle: 'The picture',
   costToday: 'Poor quality costs you today',
   perYear: 'per year',
@@ -154,9 +144,6 @@ const en: typeof it = {
   profileEmpty: 'Say how much the indirect benefits matter to see your profile.',
   metersSaved: 'metres no longer scrapped per year',
   hoursFreed: 'inspection hours freed per year',
-  payback: 'months to recover the investment',
-  net3: 'three-year balance',
-  noPayback: 'With these values, annual costs exceed the quantified value.',
   note: 'Indicative estimate, calculated in your browser with the values you enter: it is neither an offer nor a promise of results. The data are not sent to anyone until you decide to send us the summary.',
   summaryInputs: 'Your data',
   summaryResults: 'The picture',
@@ -176,8 +163,6 @@ const labels = JSON.stringify({
   unquantified: t.unquantified,
   metersSaved: t.metersSaved,
   hoursFreed: t.hoursFreed,
-  payback: t.payback,
-  net3: t.net3,
   summaryInputs: t.summaryInputs,
   summaryResults: t.summaryResults,
   summaryWeight: t.summaryWeight,
@@ -268,21 +253,6 @@ const labels = JSON.stringify({
       </ul>
     </fieldset>
 
-    <fieldset>
-      <legend>{t.investTitle}</legend>
-      <p class="ecalc__hint">{t.investText}</p>
-      {
-        t.invest.map((f) => (
-          <div class="ecalc__field">
-            <label for={id(f.name)}>{f.label}</label>
-            <span class="ecalc__unit">
-              <input id={id(f.name)} type="number" name={f.name} value={f.value} min="0" max={f.max} step={f.step} inputmode="decimal" data-label={f.label} data-unit={f.unit} />
-              <span aria-hidden="true">{f.unit}</span>
-            </span>
-          </div>
-        ))
-      }
-    </fieldset>
   </div>
 
   <div class="ecalc__results" aria-live="polite" tabindex="0" role="region" aria-label={t.resultsTitle}>
@@ -343,16 +313,7 @@ const labels = JSON.stringify({
         <dt data-out="hoursFreed">–</dt>
         <dd>{t.hoursFreed}</dd>
       </div>
-      <div data-invest-only hidden>
-        <dt data-out="payback">–</dt>
-        <dd>{t.payback}</dd>
-      </div>
-      <div data-invest-only hidden>
-        <dt data-out="net3">–</dt>
-        <dd>{t.net3}</dd>
-      </div>
     </dl>
-    <p class="ecalc__warn" data-no-payback hidden>{t.noPayback}</p>
     <p class="ecalc__note">{t.note}</p>
   </div>
 </form>
@@ -716,10 +677,6 @@ const labels = JSON.stringify({
     color: var(--text-muted);
   }
 
-  .ecalc__warn {
-    color: #ffc857;
-  }
-
   .ecalc__note {
     margin: 0;
     font-size: 0.8rem;
@@ -765,6 +722,7 @@ const labels = JSON.stringify({
         inspection: v('hours') * v('hourCost'),
         claims: v('claims') * v('claimCost'),
         downtime: v('downtime') * v('downtimeCost'),
+        other: v('other'),
       };
       const costTotal = Object.values(cost).reduce((a, b) => a + b, 0);
       out('costTotal', eur.format(costTotal));
@@ -816,20 +774,22 @@ const labels = JSON.stringify({
       out('metersSaved', num.format(metersSaved));
       out('hoursFreed', num.format(hoursFreed));
 
-      const invest = v('invest');
-      const net = totalValue - v('yearly');
-      const hasInvest = invest > 0;
-      const months = hasInvest && net > 0 ? (invest / net) * 12 : null;
-      form.querySelectorAll<HTMLElement>('[data-invest-only]').forEach((el) => (el.hidden = months === null));
-      form.querySelector<HTMLElement>('[data-no-payback]')!.hidden = !(hasInvest && net <= 0);
-      if (months !== null) {
-        out('payback', dec.format(months));
-        out('net3', eur.format(net * 3 - invest));
-      }
-
       // Riepilogo: dati inseriti, pesi dei benefici indiretti, quadro dei costi e del valore
       const inputs = [...form.querySelectorAll<HTMLInputElement>('input[type="number"]')].filter((el) => el.value !== '');
       setPlan({
+        // Per investimento, metriche dei SAL e scenario del simulatore.
+        facts: {
+          value: totalValue,
+          calc: {
+            meters: v('meters'),
+            scrap: v('scrap'),
+            rework: v('rework'),
+            hours: v('hours'),
+            claims: v('claims'),
+            downtime: v('downtime'),
+            ...Object.fromEntries(Object.keys(cost).filter((k) => field(`gain-${k}`)?.value !== '').map((k) => [`gain-${k}`, v(`gain-${k}`)])),
+          },
+        },
         inputs: {
           title: L.summaryInputs,
           lines: [
@@ -848,12 +808,6 @@ const labels = JSON.stringify({
             ...(unquantified.length ? [{ label: L.unquantified, value: unquantified.map((i) => L.indirect[i.key]).join(', ') }] : []),
             { label: L.metersSaved, value: num.format(metersSaved) },
             { label: L.hoursFreed, value: num.format(hoursFreed) },
-            ...(months !== null
-              ? [
-                  { label: L.payback, value: dec.format(months) },
-                  { label: L.net3, value: eur.format(net * 3 - invest) },
-                ]
-              : []),
           ],
         },
       });
