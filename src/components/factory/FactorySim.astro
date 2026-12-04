@@ -126,7 +126,10 @@ const node = (key: string) => NODES.find((n) => n.key === key)!;
   </div>
 
   <div class="sim__stage" data-stage>
-    <svg class="map" viewBox="0 0 1000 600" role="img" aria-label={t.mapLabel} data-map>
+    <svg class="map" viewBox="0 0 1200 600" role="img" aria-label={t.mapLabel} data-map>
+      {/* Tutto spostato di 200 a destra: a sinistra della tessitura c'è il design, fuori dallo stabilimento. */}
+      <g transform="translate(200 0)">
+      <path class="map__return" d={`M ${node('uffici').x * S - 40} ${node('uffici').y * S + 45} C 300 260, ${node('design').x * S} 230, ${node('design').x * S} ${node('design').y * S - 45}`} />
       <rect class="map__floor" x="20" y="300" width="760" height="190" rx="18" />
       <line class="map__fabric" x1={lineStart} y1={lineY} x2={lineEnd} y2={lineY} />
       <line class="map__fabric-weft" x1={lineStart} y1={lineY} x2={lineEnd} y2={lineY} />
@@ -158,6 +161,7 @@ const node = (key: string) => NODES.find((n) => n.key === key)!;
       <text class="map__badge" x={node('confezionista').x * S} y={node('confezionista').y * S + 75} data-returns-badge></text>
       <text class="map__badge" x={node('controllo').x * S} y={node('controllo').y * S - 85} data-queue-badge></text>
       <g data-pulses></g>
+      </g>
     </svg>
     <div class="sim__three" data-three hidden></div>
     <p class="sim__status" data-status role="status"></p>
@@ -405,6 +409,21 @@ const node = (key: string) => NODES.find((n) => n.key === key)!;
 
   .map__node--dept rect {
     stroke-dasharray: 6 5;
+  }
+
+  /* Con BrainTex i dati di qualità tornano indietro fino al design. */
+  .map__return {
+    fill: none;
+    stroke: var(--ok);
+    stroke-width: 3;
+    stroke-dasharray: 2 10;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  [data-mode='with'] .map__return {
+    opacity: 0.75;
   }
 
   /* Scenario "la tua azienda": le postazioni che il visitatore non ha restano in secondo piano. */

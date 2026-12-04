@@ -59,10 +59,12 @@ const C = {
   murky: 0x4a5f6e,
 };
 
-/** Centro di ogni zona nella scena (il confezionista è un edificio a parte, più a destra). */
+/** Centro di ogni zona nella scena (confezionista e design sono edifici a parte, a destra e a sinistra). */
 const centre = (key: NodeKey) => {
   const n = NODES.find((x) => x.key === key)!;
-  return key === 'confezionista' ? new Vector3(188, 0, n.y * S) : new Vector3(n.x * S, 0, n.y * S);
+  if (key === 'confezionista') return new Vector3(188, 0, n.y * S);
+  if (key === 'design') return new Vector3(-26, 0, n.y * S);
+  return new Vector3(n.x * S, 0, n.y * S);
 };
 
 function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
@@ -475,6 +477,29 @@ export function createScene(container: HTMLElement, lang: 'it' | 'en'): SceneVie
   person(cx - 4, 81, Math.PI);
   person(cx + 6, 71, 0);
 
+  // ---- Design: lo studio dove nasce l'articolo, all'altro capo della filiera ------------------------
+  const dx = centre('design').x;
+  flat(scene, 28, 40, dx, 0.02, 80, mat(C.room));
+  box(scene, 28, 7, 0.5, dx, 0, 60, mat(C.wall));
+  box(scene, 0.5, 7, 40, dx - 14, 0, 80, mat(C.wall));
+  box(scene, 0.5, 3, 14, dx + 14, 0, 67, mat(C.wall));
+  // Parete con i campioni e il disegno dell'articolo
+  box(scene, 16, 5, 0.3, dx - 2, 1, 60.6, mat(C.machineDark));
+  const sketch = new Mesh(new PlaneGeometry(7, 4.2), loomMat);
+  sketch.position.set(dx - 6, 3.5, 60.8);
+  scene.add(sketch);
+  for (let i = 0; i < 6; i++) box(scene, 1.6, 1.6, 0.12, dx + 0.5 + (i % 3) * 2.2, 2 + Math.floor(i / 3) * 2.2, 60.8, mat(i % 2 ? C.fabric : C.cloth, 0.15));
+  // Tavoli da disegno con schermi: con BrainTex mostrano i dati che tornano dalla produzione
+  for (const [tx, tz] of [[-6, 74], [5, 74], [-6, 88], [5, 88]]) {
+    box(scene, 6, 1.3, 3, dx + tx, 0, tz, mat(C.machineDark));
+    box(scene, 2.4, 1.6, 0.15, dx + tx, 1.4, tz - 1, mat(C.machineDark));
+    const data = box(scene, 2.2, 1.4, 0.05, dx + tx, 1.5, tz - 0.9, glowUnit);
+    withOnly.push(data);
+    person(dx + tx, tz + 2.2, Math.PI);
+  }
+  // Rotoli di campionario
+  for (let i = 0; i < 4; i++) cyl(scene, 0.6, 3, dx - 10 + i * 1.4, 0.6, 96, mat(i % 2 ? C.fabric : C.cloth), 'z');
+
   // ---- Ambiente: verde e acqua davanti allo stabilimento ----------------------------------------
   flat(scene, 190, 22, 96, -0.02, 114, mat(C.grass));
   const env = centre('ambiente');
@@ -504,6 +529,17 @@ export function createScene(container: HTMLElement, lang: 'it' | 'en'): SceneVie
     const curve = new QuadraticBezierCurve3(from, mid, dataWall);
     const line = new Line(new BufferGeometry().setFromPoints(curve.getPoints(40)), flowMat);
     const dots = [0, 1].map(() => ball(scene, 0.5, 0, 0, 0, glowUnit));
+    scene.add(line);
+    withOnly.push(line, ...dots);
+    flows.push({ curve, dots });
+  }
+  // E il ritorno: dalla sala dati i dati di qualità arrivano fino al design.
+  {
+    const to = centre('design').setY(6);
+    const mid = dataWall.clone().add(to).multiplyScalar(0.5).setY(30);
+    const curve = new QuadraticBezierCurve3(dataWall.clone(), mid, to);
+    const line = new Line(new BufferGeometry().setFromPoints(curve.getPoints(40)), new LineBasicMaterial({ color: C.good, transparent: true, opacity: 0.6 }));
+    const dots = [0, 1].map(() => ball(scene, 0.5, 0, 0, 0, mat(C.good, 0.9)));
     scene.add(line);
     withOnly.push(line, ...dots);
     flows.push({ curve, dots });
@@ -561,8 +597,8 @@ export function createScene(container: HTMLElement, lang: 'it' | 'en'): SceneVie
 
   // ---- Camera: vista d'insieme, avvicinamento alle fasi, rotazione trascinando -------------------
   // La distanza della vista d'insieme dipende dalle proporzioni del riquadro: la fabbrica deve starci tutta.
-  const home = { target: new Vector3(103, 0, 64), offset: new Vector3(0, 92, 150) };
-  const fitHome = (aspect: number) => home.offset.set(0, 0.68, 0.73).multiplyScalar(Math.max(165, 400 / aspect));
+  const home = { target: new Vector3(84, 0, 64), offset: new Vector3(0, 92, 150) };
+  const fitHome = (aspect: number) => home.offset.set(0, 0.68, 0.73).multiplyScalar(Math.max(175, 460 / aspect));
   const camTarget = home.target.clone();
   const camOffset = home.offset.clone();
   const wantTarget = home.target.clone();

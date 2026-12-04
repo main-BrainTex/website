@@ -1,12 +1,14 @@
 // Contenuti della fabbrica-simulatore (documento "Benefici BrainTex e simulatore", 27/11/2026).
 // Simulazione concettuale ed esemplificativa: niente euro, eventi e risultati illustrativi.
-// Le coordinate (x, y) sono su una pianta 0–100 × 0–60, condivisa da mappa 2D e scena 3D.
+// Le coordinate (x, y) sono su una pianta 0–100 × 0–60, condivisa da mappa 2D e scena 3D. Design (a sinistra della
+// tessitura) e confezionista (a destra) stanno fuori dallo stabilimento: agli estremi opposti della filiera.
 import type { Lang } from '../i18n';
 
 type T = Record<Lang, string>;
 const tx = (it: string, en: string): T => ({ it, en });
 
 export type NodeKey =
+  | 'design'
   | 'tessitura'
   | 'greggio'
   | 'finissaggio'
@@ -28,6 +30,7 @@ export interface FactoryNode {
 
 /** Linea di produzione (davanti) e reparti in cui arrivano le conseguenze (dietro e intorno). */
 export const NODES: FactoryNode[] = [
+  { key: 'design', kind: 'department', x: -10, y: 40, name: tx('Design', 'Design') },
   { key: 'tessitura', kind: 'station', x: 12, y: 40, name: tx('Tessitura', 'Weaving') },
   { key: 'greggio', kind: 'station', x: 32, y: 40, name: tx('Controllo del greggio', 'Greige inspection') },
   { key: 'finissaggio', kind: 'station', x: 52, y: 40, name: tx('Tintoria e finissaggio', 'Dyeing and finishing') },
@@ -342,15 +345,18 @@ export const EVENTS: FactoryEvent[] = [
   }),
   ev({
     key: 'progettazione',
-    phase: tx('Progettazione', 'Design'),
-    origin: 'uffici',
+    phase: tx('Design', 'Design'),
+    origin: 'design',
     targets: ['tessitura', 'ambiente'],
-    title: tx('Il progettista disegna la prossima collezione', 'The designer draws the next collection'),
+    title: tx('Il design disegna la prossima collezione', 'Design draws the next collection'),
     action: tx('Nuova collezione', 'New collection'),
-    without: { it: ['Nessun ritorno dalla produzione'], en: ['No feedback from production'] },
+    without: {
+      it: ['Nessun ritorno dalla produzione', 'Le strutture difficili si scoprono in tessitura'],
+      en: ['No feedback from production', 'Difficult structures are discovered in weaving'],
+    },
     with: {
-      it: ['Sa quali strutture e filati danno più difetti', 'Progetta per ridurre lo scarto'],
-      en: ['Knows which structures and yarns cause more defects', 'Designs to reduce waste'],
+      it: ['I dati di qualità tornano indietro fino al design', 'Sa quali strutture e filati danno più difetti', 'Disegna per ridurre lo scarto'],
+      en: ['Quality data flow back to design', 'Knows which structures and yarns cause more defects', 'Designs to reduce waste'],
     },
     indicators: ['processo', 'ambiente'],
   }),
@@ -469,6 +475,7 @@ export const LENSES: RoleLens[] = [
   { key: 'manutenzione', name: tx('Manutenzione', 'Maintenance'), events: ['ago', 'deriva'], indicators: ['macchine'] },
   { key: 'commerciale', name: tx('Commerciale', 'Sales'), events: ['contestazione', 'preventivo', 'confezione', 'fornitore'], indicators: ['fiducia', 'consegne'] },
   { key: 'sostenibilita', name: tx('Sostenibilità', 'Sustainability'), events: ['tintoria', 'passaporto', 'progettazione'], indicators: ['ambiente', 'norme'] },
+  { key: 'design', name: tx('Design e progettazione', 'Design and product development'), events: ['progettazione', 'filato', 'articolo'], indicators: ['processo', 'ambiente'] },
   { key: 'operatore', name: tx('Operatore', 'Operator'), events: ['turno', 'operatore'], indicators: ['serenita'] },
 ];
 
@@ -479,8 +486,8 @@ export const TOUR: { focus: NodeKey | null; events: string[]; title: T; text: T 
     events: [],
     title: tx('Un’azienda intera, non solo una linea', 'A whole company, not just a line'),
     text: tx(
-      'Davanti c’è la linea: tessitura, controllo del greggio, tintoria e finissaggio, controllo finito. Dietro ci sono i reparti in cui arrivano le conseguenze di ogni difetto. Usa l’interruttore per vedere la stessa giornata senza e con BrainTex.',
-      'In front is the line: weaving, greige inspection, dyeing and finishing, final inspection. Behind are the departments where the consequences of every defect land. Use the switch to see the same day without and with BrainTex.',
+      'Davanti c’è la linea: tessitura, controllo del greggio, tintoria e finissaggio, controllo finito. Dietro ci sono i reparti in cui arrivano le conseguenze di ogni difetto. Ai due capi, il design dove nasce l’articolo e il confezionista che lo riceve: con BrainTex i dati tornano indietro fino al design. Usa l’interruttore per vedere la stessa giornata senza e con BrainTex.',
+      'In front is the line: weaving, greige inspection, dyeing and finishing, final inspection. Behind are the departments where the consequences of every defect land. At either end, the design studio where the article is born and the garment maker who receives it: with BrainTex the data flow back to design. Use the switch to see the same day without and with BrainTex.',
     ),
   },
   {
