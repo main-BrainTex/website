@@ -66,6 +66,26 @@ const ALL_FAQS: Faq[] = [
     keys: tx('persone lavoro sostituire personale controllore addetto', 'people jobs replace staff inspector worker'),
   },
   {
+    id: 'operatori-valutati',
+    group: 'sistema',
+    q: tx('BrainTex controlla o valuta il lavoro degli operatori?', 'Does BrainTex monitor or assess the operators’ work?'),
+    a: tx(
+      'No. BrainTex misura le prestazioni del sistema e del processo, mai quelle delle persone. Le conferme e le correzioni degli operatori servono solo a insegnargli il tuo tessuto.',
+      'No. BrainTex measures the performance of the system and the process, never that of people. Operators’ confirmations and corrections only serve to teach it your fabric.',
+    ),
+    keys: tx('controllo dipendenti valutazione persone sorveglianza sindacato privacy operatori', 'employee monitoring assessment people surveillance union privacy operators'),
+  },
+  {
+    id: 'facile',
+    group: 'sistema',
+    q: tx('È difficile da usare in reparto?', 'Is it hard to use on the shop floor?'),
+    a: tx(
+      'L’app del tablet è pensata per il reparto, con brevi tutorial al suo interno. Nei primi turni affianchiamo chi la usa, in presenza e da remoto.',
+      'The tablet app is designed for the shop floor, with short tutorials built in. In the first shifts we work alongside the people using it, on site and remotely.',
+    ),
+    keys: tx('facile uso app tablet formazione imparare semplice tutorial', 'easy use app tablet training learn simple tutorial'),
+  },
+  {
     id: 'nuovo-articolo',
     group: 'sistema',
     q: tx('Quanto ci mette a imparare un nuovo articolo?', 'How long does it take to learn a new article?'),
@@ -84,6 +104,27 @@ const ALL_FAQS: Faq[] = [
       'Yes. BrainTex tells a defect apart from an intended variation of pattern or structure, indicates its class and severity and avoids needless alarms.',
     ),
     keys: tx('fantasia jacquard righe quadri struttura falsi allarmi', 'jacquard stripes checks structure false alarms'),
+  },
+  {
+    id: 'capitolato',
+    group: 'sistema',
+    q: tx('Segue il capitolato dei miei clienti?', 'Does it follow my customers’ specifications?'),
+    a: tx(
+      'Sì. Quali difetti cercare, come chiamarli e quanto pesano lo decidi tu: classi e gravità seguono il tuo capitolato e quello dei tuoi clienti, con i nomi del tuo reparto.',
+      'Yes. Which defects to look for, what to call them and how much they weigh is your call: classes and severity follow your specifications and your customers’, with the names your department uses.',
+    ),
+    keys: tx('capitolato classi gravità bonifiche punti tolleranze nomi difetti cliente', 'specification classes severity points tolerances defect names customer'),
+    link: 'glossary',
+  },
+  {
+    id: 'macchina',
+    group: 'sistema',
+    q: tx('Può dialogare con la macchina?', 'Can it talk to the machine?'),
+    a: tx(
+      'Sì: si sincronizza con l’avanzamento del tessuto e, quando serve, avvisa o ferma la macchina. Come farlo su ogni macchina lo decidiamo insieme nell’analisi funzionale.',
+      'Yes: it syncs with the fabric’s progress and, when needed, alerts or stops the machine. How to do it on each machine is decided together in the functional analysis.',
+    ),
+    keys: tx('fermo macchina stop segnale telaio sincronizzazione allarme guasto', 'machine stop signal loom sync alarm fault'),
   },
   {
     id: 'velocita',
@@ -114,6 +155,28 @@ const ALL_FAQS: Faq[] = [
     keys: tx('consumo elettrico watt corrente energia', 'power consumption watt electricity energy'),
   },
   {
+    id: 'confezionisti',
+    group: 'sistema',
+    q: tx('Sono un confezionista: a cosa mi serve?', 'I am a garment maker: what is it for?'),
+    a: tx(
+      'Al controllo in accettazione: ogni pezza verificata all’arrivo, prima di stenderla e tagliarla, con la mappa dei difetti utile al taglio. Più resa dal tessuto, meno scarti e contestazioni documentate al fornitore.',
+      'For incoming inspection: every piece checked on arrival, before spreading and cutting, with a defect map useful for cutting. Better fabric yield, less waste and documented claims to the supplier.',
+    ),
+    keys: tx('confezione brand taglio accettazione arrivo fornitore tessuto resa', 'garment brand cutting incoming arrival supplier fabric yield'),
+    link: 'product',
+  },
+  {
+    id: 'conto-terzi',
+    group: 'sistema',
+    q: tx('Faccio controllo qualità conto terzi: cosa cambia per me?', 'I run third-party quality control: what changes for me?'),
+    a: tx(
+      'BrainTex lavora accanto ai tuoi operatori in specola: meno fatica per chi controlla, un’ispezione circa 2,5 volte più veloce di quella manuale, più metri con le stesse persone e un report per ogni committente.',
+      'BrainTex works alongside your operators at the inspection frame: less strain for inspectors, inspection about 2.5 times faster than manual, more metres with the same people and a report for every client.',
+    ),
+    keys: tx('conto terzi controllo specola committente capacità servizio', 'third party inspection frame client capacity service'),
+    link: 'product',
+  },
+  {
     id: 'costo',
     group: 'progetto',
     q: tx('Quanto costa?', 'How much does it cost?'),
@@ -122,6 +185,17 @@ const ALL_FAQS: Faq[] = [
       'It depends on your production: machines, stages and articles. We assess it together in the feasibility study, after seeing your department. Write to us to get started.',
     ),
     keys: tx('prezzo preventivo offerta costi investimento listino', 'price quote offer costs investment'),
+    link: 'contact',
+  },
+  {
+    id: 'prova',
+    group: 'progetto',
+    q: tx('Si può fare una prova sul nostro tessuto?', 'Can we run a trial on our fabric?'),
+    a: tx(
+      'Non facciamo prove di pochi giorni: BrainTex migliora nel tempo, imparando dalle conferme e dalle correzioni dei tuoi operatori, e qualche giorno non basterebbe a mostrarne il valore. Si parte dall’analisi di fattibilità; in una demo ti mostriamo il sistema al lavoro.',
+      'We do not run trials of a few days: BrainTex improves over time, learning from your operators’ confirmations and corrections, and a few days would not be enough to show its value. We start from the feasibility study; in a demo we show you the system at work.',
+    ),
+    keys: tx('prova test demo campione provare tessuto periodo gratuito', 'trial test demo sample try fabric free period'),
     link: 'contact',
   },
   {
@@ -144,6 +218,54 @@ const ALL_FAQS: Faq[] = [
       'Onboarding on the shop floor, on site and remotely, working alongside your people. Then we stay in touch: every suggestion from you and your operators is taken into account.',
     ),
     keys: tx('supporto formazione onboarding affiancamento manutenzione aiuto remoto', 'help training onboarding maintenance remote support'),
+  },
+  {
+    id: 'sopralluogo',
+    fullOnly: true,
+    group: 'progetto',
+    q: tx('Cosa serve da parte nostra per il sopralluogo?', 'What do you need from us for the site visit?'),
+    a: tx(
+      'Un referente, l’accesso al reparto e qualche informazione su macchine, articoli e turni. Puoi prepararle nel Configuratore: quello che sai lo scrivi, il resto lo vediamo insieme.',
+      'A contact person, access to the department and some information on machines, articles and shifts. You can prepare it in the Configurator: write what you know, we will see the rest together.',
+    ),
+    keys: tx('sopralluogo preparare informazioni referente reparto analisi funzionale configuratore', 'site visit prepare information contact department functional analysis configurator'),
+    link: 'configurator',
+  },
+  {
+    id: 'pilota',
+    fullOnly: true,
+    group: 'progetto',
+    q: tx('Come si valuta il pilota?', 'How is the pilot assessed?'),
+    a: tx(
+      'Con metriche concordate: si parte dai tuoi numeri di oggi e si fissano gli obiettivi, poi a ogni stato di avanzamento li rivediamo insieme. Misurano il processo e il sistema, mai le persone. Puoi prepararle nel Calcolatore.',
+      'With agreed metrics: we start from today’s figures and set the targets, then review them together at every progress review. They measure the process and the system, never people. You can prepare them in the Calculator.',
+    ),
+    keys: tx('pilota sal stato avanzamento metriche obiettivi kpi valutazione risultati', 'pilot progress review metrics targets kpi assessment results'),
+    link: 'calculator',
+  },
+  {
+    id: 'calcolatore',
+    fullOnly: true,
+    group: 'progetto',
+    q: tx('Nel Calcolatore ci sono i vostri prezzi?', 'Does the Calculator contain your prices?'),
+    a: tx(
+      'No. I costi li inserisci tu, oppure li inseriamo insieme dopo il preventivo; il resto parte dai tuoi numeri e dai miglioramenti che ti aspetti. È una stima indicativa, non un’offerta.',
+      'No. You enter the costs, or we enter them together after the quotation; the rest starts from your figures and the improvements you expect. It is an indicative estimate, not an offer.',
+    ),
+    keys: tx('calcolatore prezzi costi investimento rientro cinque anni stima', 'calculator prices costs investment payback five years estimate'),
+    link: 'calculator',
+  },
+  {
+    id: 'salvare',
+    fullOnly: true,
+    group: 'progetto',
+    q: tx('Posso salvare quello che ho inserito e riprenderlo dopo?', 'Can I save what I entered and pick it up later?'),
+    a: tx(
+      'Sì. Resta in questo browser anche se chiudi la pagina, e con “Salva il progetto” lo scarichi in un file da riaprire quando vuoi, anche su un altro computer. A noi non arriva nulla finché non ce lo mandi tu.',
+      'Yes. It stays in this browser even if you close the page, and with “Save the project” you download it as a file to reopen whenever you like, even on another computer. Nothing reaches us until you send it.',
+    ),
+    keys: tx('salvare file progetto riprendere memoria browser riaprire condividere', 'save file project resume memory browser reopen share'),
+    link: 'configurator',
   },
   {
     id: 'su-misura',
@@ -176,6 +298,24 @@ const ALL_FAQS: Faq[] = [
       'Models are trained for each individual customer and are not used for other companies; the handling of images and data is set out in the contract.',
     ),
     keys: tx('proprietà riservatezza privacy immagini modelli sicurezza concorrenti', 'ownership confidentiality privacy images models security competitors'),
+  },
+  {
+    id: 'sostenibilita',
+    group: 'dati',
+    q: tx('Aiuta con la sostenibilità e il passaporto digitale di prodotto?', 'Does it help with sustainability and the digital product passport?'),
+    a: tx(
+      'Fermando i difetti prima si sprecano meno tessuto, acqua, energia e prodotti chimici. E i dati di ogni pezza sono utili per il passaporto digitale di prodotto (ESPR) e le regole PEFCR.',
+      'Stopping defects earlier wastes less fabric, water, energy and chemicals. And each piece’s data are useful for the digital product passport (ESPR) and the PEFCR rules.',
+    ),
+    keys: tx('sostenibilità ambiente acqua energia passaporto digitale espr pefcr esg co2', 'sustainability environment water energy digital passport espr pefcr esg co2'),
+    link: 'sustainability',
+  },
+  {
+    id: 'brevetto',
+    group: 'sistema',
+    q: tx('La tecnologia è protetta?', 'Is the technology protected?'),
+    a: tx('Sì: la tecnologia BrainTex è protetta da una domanda di brevetto depositata.', 'Yes: BrainTex technology is protected by a filed patent application.'),
+    keys: tx('brevetto proprietà intellettuale protezione tecnologia', 'patent intellectual property protection technology'),
   },
   {
     id: 'report',
