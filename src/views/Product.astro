@@ -98,7 +98,7 @@ const t = {
     glossaryLink: 'Leggi la guida ai difetti e il glossario tessile',
     trialEyebrow: 'Prova tu',
     trialTitle: 'Mettiti al posto dell’operatore.',
-    trialFeatures: 'Quali funzioni ti servono? Sceglile nel Simulatore',
+    trialFeatures: 'Quali funzioni ti servono? Sceglile nel tuo progetto',
     trialLead: 'L’app del tablet, come in reparto: segnalazioni con la posizione del difetto e la luce di allerta, filtri, allarmi, capitolato, storico delle pezze, assistenza e tutorial. Con dati di esempio.',
     howEyebrow: 'Come ragiona',
     howTitle: 'Non conta difetti: impara, distingue, si adatta.',
@@ -269,7 +269,7 @@ const t = {
     glossaryLink: 'Read the defect guide and textile glossary',
     trialEyebrow: 'Try it',
     trialTitle: 'Step into the operator’s shoes.',
-    trialFeatures: 'Which features do you need? Choose them in the Simulator',
+    trialFeatures: 'Which features do you need? Choose them in your project',
     trialLead: 'The tablet app, as on the floor: alerts with the defect position and the alert light, filters, alarms, specification, piece history, support and tutorials. With sample data.',
     howEyebrow: 'How it thinks',
     howTitle: 'It doesn’t just count defects: it learns, distinguishes, adapts.',
@@ -465,7 +465,7 @@ const t = {
 
   <FoldSection lang={lang} id="prova" eyebrow={t.trialEyebrow} title={t.trialTitle} lead={t.trialLead}>
     <TabletTrial lang={lang} />
-    <p class="trial-link"><a href={`${href('simulator', lang)}#funzioni`}>{t.trialFeatures} →</a></p>
+    <p class="trial-link"><a href={`${href('project', lang)}#funzioni`}>{t.trialFeatures} →</a></p>
   </FoldSection>
       </>
     )
@@ -515,7 +515,7 @@ const t = {
                 {i === 0 && (
                   <>
                     {' '}
-                    <a href={`${href('simulator', lang)}#fattibilita`}>{t.needLink}</a>
+                    <a href={`${href('project', lang)}#fattibilita`}>{t.needLink}</a>
                   </>
                 )}
               </p>

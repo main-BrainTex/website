@@ -514,7 +514,7 @@ const variants = JSON.stringify({
     // Messaggio già scritto (?domanda=...): dall'assistente delle FAQ o dalle fiere.
     const question = new URLSearchParams(location.search).get('domanda')?.slice(0, 4000);
     if (question && !messageField.value) messageField.value = question;
-    // Riepilogo del Simulatore (?riepilogo=1, solo versione completa): troppo lungo per l'indirizzo, arriva dalla memoria del browser e poi si cancella.
+    // Riepilogo di Il tuo progetto (?riepilogo=1, solo versione completa): troppo lungo per l'indirizzo, arriva dalla memoria del browser e poi si cancella.
     if (__FULL_EDITION__ && new URLSearchParams(location.search).has('riepilogo') && !messageField.value) {
       try {
         messageField.value = (localStorage.getItem('braintex-riepilogo') ?? '').slice(0, 10000);

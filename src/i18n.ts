@@ -8,6 +8,7 @@ export const ROUTES = {
   home: { it: '/', en: '/en' },
   product: { it: '/prodotto', en: '/en/product' },
   simulator: { it: '/simulatore', en: '/en/simulator' },
+  project: { it: '/progetto', en: '/en/project' },
   benefits: { it: '/benefici', en: '/en/benefits' },
   about: { it: '/chi-siamo', en: '/en/about' },
   careers: { it: '/lavora-con-noi', en: '/en/careers' },
@@ -25,7 +26,7 @@ export const ROUTES = {
 export type RouteKey = keyof typeof ROUTES;
 
 /** Pagine solo nella versione completa (area riservata): nella versione pubblica non vengono generate. */
-export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator'];
+export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator', 'project'];
 
 /**
  * Pagine solo nella versione pubblica (decisione 01/12/2026): nella completa, chi valuta BrainTex non ne ha bisogno.
@@ -72,6 +73,7 @@ export const UI = {
     nav: {
       product: 'Prodotto',
       simulator: 'Simulatore',
+      project: 'Il tuo progetto',
       benefits: 'Benefici',
       about: 'Chi siamo',
       careers: 'Lavora con noi',
@@ -114,6 +116,7 @@ export const UI = {
     nav: {
       product: 'Product',
       simulator: 'Simulator',
+      project: 'Your project',
       benefits: 'Benefits',
       about: 'About us',
       careers: 'Careers',

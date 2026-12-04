@@ -1,4 +1,4 @@
-// Elenco delle funzioni che il visitatore può scegliere nel Simulatore (solo versione completa, decisione 01/12/2026).
+// Elenco delle funzioni che il visitatore può scegliere in Il tuo progetto (solo versione completa, decisione 01/12/2026).
 // Serve a capire quali funzioni sono ritenute primarie, per definire in seguito una versione di base e gli add-on.
 // Bozza da far approvare a bt. Regole: nessuna distinzione tra funzioni pronte e in sviluppo, nessun prezzo,
 // nessun dettaglio tecnico riservato. I codici restano stabili (finiscono nelle email dei riepiloghi).

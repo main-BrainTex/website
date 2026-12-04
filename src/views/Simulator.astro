@@ -3,12 +3,6 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import FactorySim from '../components/factory/FactorySim.astro';
-import LineConfigurator from '../components/plan/LineConfigurator.astro';
-import FeaturePicker from '../components/plan/FeaturePicker.astro';
-import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
-import FoldSection from '../components/FoldSection.astro';
-import FeasibilitySheet from '../components/plan/FeasibilitySheet.astro';
-import PlanSummary from '../components/plan/PlanSummary.astro';
 import { EVENTS, TOUR } from '../data/factory';
 import { href, type Lang } from '../i18n';
 
@@ -33,33 +27,9 @@ const t = {
     without: 'Senza BrainTex',
     with: 'Con BrainTex',
     seeAll: 'Tutti i benefici, per area e per ruolo',
-    ctaTitle: 'Vuoi vederla sulla tua produzione?',
-    ctaText: 'La simulazione è un esempio. Dal vivo, sui tuoi tessuti, è un’altra cosa: parliamone.',
-    ctaButton: 'Richiedi una demo',
-    jumpLabel: 'In questa pagina',
-    jumps: [
-      ['configura', 'Configura la tua linea'],
-      ['funzioni', 'Scegli le funzioni'],
-      ['calcolatore', 'Fai i conti'],
-      ['fattibilita', 'Prepara il sopralluogo'],
-      ['riepilogo', 'Il tuo riepilogo'],
-    ],
-    featuresEyebrow: 'Le funzioni',
-    featuresTitle: 'Cosa ti serve davvero?',
-    featuresLead: 'Scegli le funzioni che vorresti nel tuo BrainTex. Le tue scelte finiscono nel riepilogo, se decidi di mandarcelo.',
-    configEyebrow: 'La tua linea',
-    configTitle: 'Dalla simulazione alla tua azienda.',
-    configLead: 'Scegli le fasi e le postazioni che hai: vedi dove lavora BrainTex e cosa ricevi in ognuna.',
-    calcEyebrow: 'Fai i conti',
-    calcTitle: 'Quanto ti costa oggi la non qualità, e quanto vale cambiare?',
-    calcLead: 'Parti dai tuoi numeri di oggi, aggiungi i miglioramenti che ti aspetti e dai un peso ai benefici che non stanno in una fattura.',
-    siteEyebrow: 'Prepara il sopralluogo',
-    siteTitle: 'Raccontaci il tuo reparto.',
-    siteLead: 'Il primo passo è l’analisi di fattibilità, con un sopralluogo. Se ci dici prima come lavorate, arriviamo già preparati e il tempo in reparto si usa meglio.',
-    featuresStatus: { plan: 'features' as const, one: '1 funzione scelta', many: '{n} funzioni scelte' },
-    siteStatus: { plan: 'site' as const, one: '1 risposta', many: '{n} risposte' },
-    summaryEyebrow: 'Il tuo riepilogo',
-    summaryTitle: 'Tutto in una pagina, da tenere o da mandarci.',
+    ctaTitle: 'Dalla simulazione alla tua azienda.',
+    ctaText: 'La simulazione è un esempio. Ora tocca alla tua azienda: descrivi la tua linea, scegli le funzioni e fai i conti con i tuoi numeri.',
+    ctaButton: 'Prepara il tuo progetto',
   },
   en: {
     title: 'Simulator: a day at the mill, without and with BrainTex',
@@ -76,33 +46,9 @@ const t = {
     without: 'Without BrainTex',
     with: 'With BrainTex',
     seeAll: 'All the benefits, by area and by role',
-    ctaTitle: 'Want to see it on your production?',
-    ctaText: 'The simulation is an example. Live, on your own fabrics, it is another story: let’s talk.',
-    ctaButton: 'Request a demo',
-    jumpLabel: 'On this page',
-    jumps: [
-      ['configura', 'Configure your line'],
-      ['funzioni', 'Choose the features'],
-      ['calcolatore', 'Do the maths'],
-      ['fattibilita', 'Prepare the site visit'],
-      ['riepilogo', 'Your summary'],
-    ],
-    featuresEyebrow: 'The features',
-    featuresTitle: 'What do you really need?',
-    featuresLead: 'Choose the features you would like in your BrainTex. Your choices go into the summary, if you decide to send it to us.',
-    configEyebrow: 'Your line',
-    configTitle: 'From the simulation to your company.',
-    configLead: 'Choose the stages and stations you have: see where BrainTex works and what you get at each one.',
-    calcEyebrow: 'Do the maths',
-    calcTitle: 'What does poor quality cost you today, and what is change worth?',
-    calcLead: 'Start from today’s figures, add the improvements you expect and weigh the benefits that never appear on an invoice.',
-    siteEyebrow: 'Prepare the site visit',
-    siteTitle: 'Tell us about your department.',
-    siteLead: 'The first step is the feasibility study, with a site visit. If you tell us beforehand how you work, we arrive prepared and the time on the shop floor is better spent.',
-    featuresStatus: { plan: 'features' as const, one: '1 feature chosen', many: '{n} features chosen' },
-    siteStatus: { plan: 'site' as const, one: '1 answer', many: '{n} answers' },
-    summaryEyebrow: 'Your summary',
-    summaryTitle: 'Everything on one page, to keep or to send us.',
+    ctaTitle: 'From the simulation to your company.',
+    ctaText: 'The simulation is an example. Now it is your company’s turn: describe your line, choose the features and do the maths with your own figures.',
+    ctaButton: 'Prepare your project',
   },
 }[lang];
 
@@ -113,9 +59,6 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
 <Base lang={lang} routeKey="simulator" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead}>
     <p class="factory-note">{t.note}</p>
-    <nav class="jump" aria-label={t.jumpLabel}>
-      {t.jumps.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
-    </nav>
   </PageHero>
 
   <section class="section tour" data-tour={tour}>
@@ -180,59 +123,10 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
     </div>
   </section>
 
-  <FoldSection lang={lang} id="configura" eyebrow={t.configEyebrow} title={t.configTitle} lead={t.configLead}>
-    <LineConfigurator lang={lang} />
-  </FoldSection>
-
-  <FoldSection lang={lang} id="funzioni" class="section--surface" eyebrow={t.featuresEyebrow} title={t.featuresTitle} lead={t.featuresLead} status={t.featuresStatus}>
-    <FeaturePicker lang={lang} />
-  </FoldSection>
-
-  <FoldSection lang={lang} id="calcolatore" class="section--raised" eyebrow={t.calcEyebrow} title={t.calcTitle} lead={t.calcLead}>
-    <BenefitCalculator lang={lang} />
-  </FoldSection>
-
-  <FoldSection lang={lang} id="fattibilita" eyebrow={t.siteEyebrow} title={t.siteTitle} lead={t.siteLead} status={t.siteStatus}>
-    <FeasibilitySheet lang={lang} />
-  </FoldSection>
-
-  <section class="section section--surface" id="riepilogo">
-    <div class="wrap">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow">{t.summaryEyebrow}</p>
-        <h2>{t.summaryTitle}</h2>
-      </div>
-      <PlanSummary lang={lang} />
-    </div>
-  </section>
-
-  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
+  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('project', lang)} />
 </Base>
 
 <style>
-  .jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
-  }
-
-  .jump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0.4rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 0.9rem;
-    text-decoration: none;
-  }
-
-  .jump a:hover,
-  .jump a:focus-visible {
-    border-color: var(--accent);
-  }
-
   .factory-note {
     margin-top: 1rem;
     font-style: italic;

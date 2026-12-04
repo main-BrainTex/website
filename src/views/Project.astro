@@ -1,0 +1,155 @@
+---
+// "Il tuo progetto" (solo versione completa, decisione 04/12/2026): gli strumenti per portare BrainTex nella propria
+// azienda, separati dal Simulatore e messi in ordine, con passi numerati e il riepilogo come punto d'arrivo.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import FoldSection from '../components/FoldSection.astro';
+import LineConfigurator from '../components/plan/LineConfigurator.astro';
+import FeaturePicker from '../components/plan/FeaturePicker.astro';
+import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
+import FeasibilitySheet from '../components/plan/FeasibilitySheet.astro';
+import PlanSummary from '../components/plan/PlanSummary.astro';
+import { type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    title: 'Il tuo progetto BrainTex, un passo alla volta',
+    description: 'Descrivi la tua linea, scegli le funzioni, fai i conti con i tuoi numeri e prepara il sopralluogo: alla fine il riepilogo da tenere o da mandarci.',
+    eyebrow: 'Il tuo progetto',
+    h1: 'Porta BrainTex nella tua azienda, un passo alla volta.',
+    lead: 'Quattro passi, tutti facoltativi: puoi farli in ordine o solo quelli che ti interessano. Alla fine trovi il riepilogo da stampare o da mandarci. Finché non lo invii, nulla esce dal tuo browser.',
+    jumpLabel: 'I passi',
+    step: 'Passo {n} di 4',
+    next: 'Passo successivo',
+    toSummary: 'Vai al riepilogo',
+    steps: [
+      { id: 'configura', short: 'La tua linea', title: 'Com’è fatta la tua linea?', lead: 'Scegli le fasi e le postazioni che hai: vedi dove lavora BrainTex e cosa ricevi in ognuna.' },
+      { id: 'funzioni', short: 'Le funzioni', title: 'Cosa ti serve davvero?', lead: 'Scegli le funzioni che vorresti nel tuo BrainTex. Le tue scelte finiscono nel riepilogo, se decidi di mandarcelo.' },
+      { id: 'calcolatore', short: 'I conti', title: 'Quanto ti costa oggi la non qualità, e quanto vale cambiare?', lead: 'Parti dai tuoi numeri di oggi, aggiungi i miglioramenti che ti aspetti e dai un peso ai benefici che non stanno in una fattura.' },
+      { id: 'fattibilita', short: 'Il sopralluogo', title: 'Raccontaci il tuo reparto.', lead: 'Il primo passo insieme è l’analisi di fattibilità, con un sopralluogo. Se ci dici prima come lavorate, arriviamo già preparati e il tempo in reparto si usa meglio.' },
+    ],
+    featuresStatus: { plan: 'features' as const, one: '1 funzione scelta', many: '{n} funzioni scelte' },
+    siteStatus: { plan: 'site' as const, one: '1 risposta', many: '{n} risposte' },
+    summaryShort: 'Il riepilogo',
+    summaryEyebrow: 'Il tuo riepilogo',
+    summaryTitle: 'Tutto in una pagina, da tenere o da mandarci.',
+  },
+  en: {
+    title: 'Your BrainTex project, one step at a time',
+    description: 'Describe your line, choose the features, do the maths with your own figures and prepare the site visit: then a summary to keep or send us.',
+    eyebrow: 'Your project',
+    h1: 'Bring BrainTex into your company, one step at a time.',
+    lead: 'Four steps, all optional: follow them in order or only the ones you care about. At the end you find a summary to print or send us. Until you send it, nothing leaves your browser.',
+    jumpLabel: 'The steps',
+    step: 'Step {n} of 4',
+    next: 'Next step',
+    toSummary: 'Go to the summary',
+    steps: [
+      { id: 'configura', short: 'Your line', title: 'What does your line look like?', lead: 'Choose the stages and stations you have: see where BrainTex works and what you get at each one.' },
+      { id: 'funzioni', short: 'The features', title: 'What do you really need?', lead: 'Choose the features you would like in your BrainTex. Your choices go into the summary, if you decide to send it to us.' },
+      { id: 'calcolatore', short: 'The maths', title: 'What does poor quality cost you today, and what is change worth?', lead: 'Start from today’s figures, add the improvements you expect and weigh the benefits that never appear on an invoice.' },
+      { id: 'fattibilita', short: 'The site visit', title: 'Tell us about your department.', lead: 'Our first step together is the feasibility study, with a site visit. If you tell us beforehand how you work, we arrive prepared and the time on the shop floor is better spent.' },
+    ],
+    featuresStatus: { plan: 'features' as const, one: '1 feature chosen', many: '{n} features chosen' },
+    siteStatus: { plan: 'site' as const, one: '1 answer', many: '{n} answers' },
+    summaryShort: 'The summary',
+    summaryEyebrow: 'Your summary',
+    summaryTitle: 'Everything on one page, to keep or to send us.',
+  },
+}[lang];
+
+const stepLabel = (i: number) => t.step.replace('{n}', String(i + 1));
+const [line, features, calc, site] = t.steps;
+---
+
+<Base lang={lang} routeKey="project" title={t.title} description={t.description}>
+  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead}>
+    <nav class="jump" aria-label={t.jumpLabel}>
+      {
+        t.steps.map((s, i) => (
+          <a href={`#${s.id}`}>
+            <span class="jump__n" aria-hidden="true">{i + 1}</span>
+            {s.short}
+          </a>
+        ))
+      }
+      <a href="#riepilogo">{t.summaryShort}</a>
+    </nav>
+  </PageHero>
+
+  <FoldSection lang={lang} id={line.id} eyebrow={stepLabel(0)} title={line.title} lead={line.lead}>
+    <LineConfigurator lang={lang} />
+    <p class="next-step"><a class="btn btn--ghost" href={`#${features.id}`}>{t.next}: {features.short} →</a></p>
+  </FoldSection>
+  <FoldSection lang={lang} id={features.id} eyebrow={stepLabel(1)} title={features.title} lead={features.lead} status={t.featuresStatus}>
+    <FeaturePicker lang={lang} />
+    <p class="next-step"><a class="btn btn--ghost" href={`#${calc.id}`}>{t.next}: {calc.short} →</a></p>
+  </FoldSection>
+  <FoldSection lang={lang} id={calc.id} eyebrow={stepLabel(2)} title={calc.title} lead={calc.lead}>
+    <BenefitCalculator lang={lang} />
+    <p class="next-step"><a class="btn btn--ghost" href={`#${site.id}`}>{t.next}: {site.short} →</a></p>
+  </FoldSection>
+  <FoldSection lang={lang} id={site.id} eyebrow={stepLabel(3)} title={site.title} lead={site.lead} status={t.siteStatus}>
+    <FeasibilitySheet lang={lang} />
+    <p class="next-step"><a class="btn" href="#riepilogo">{t.toSummary} →</a></p>
+  </FoldSection>
+
+  <section class="section section--surface" id="riepilogo">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.summaryEyebrow}</p>
+        <h2>{t.summaryTitle}</h2>
+      </div>
+      <PlanSummary lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .jump a:hover,
+  .jump a:focus-visible {
+    border-color: var(--accent);
+  }
+
+  .jump__n {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg-deep);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .next-step {
+    display: flex;
+    justify-content: flex-end;
+    margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+  }
+</style>
