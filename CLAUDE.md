@@ -85,6 +85,7 @@ Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il domin
 - Nessun riferimento ai clienti: niente nomi, loghi o casi riconoscibili.
 - Nessun dettaglio tecnico riservato: niente numero o tipo di telecamere, LED e angoli, fornitori, schemi hardware. Hardware sempre stilizzato e generico ("unità di ispezione").
 - Fasi in cui si applica BrainTex: tessitura (maglieria e telai), finissaggio (rameuse, lavaggio), controllo del greggio, controllo finito (specola), controllo in accettazione per chi riceve il tessuto (es. confezionisti; aggiunto il 28/11/2026). Decisione (27/11/2026): NON indicare cosa è pronto e cosa è in sviluppo; i dettagli si discutono con il cliente.
+- Niente prove sul tessuto del cliente (decisione 04/12/2026): non si promettono prove, demo o simulazioni sul suo tessuto; la demo è una presentazione del sistema con il team.
 - Brevetto: solo "domanda di brevetto depositata".
 - Numeri pubblicabili: oltre 4 milioni di metri ispezionati (valore in configurazione, aggiornato a mano); meno di 2 minuti per imparare un nuovo articolo; oltre il 50% di scarti e rilavorazioni in meno; velocità di ispezione circa 2,5 volte quella manuale, fino a 1 m/s; assorbimento di circa 300 W. Altri numeri solo se approvati.
 - Statistiche di settore solo con la fonte originale verificata e linkata accanto al dato.
