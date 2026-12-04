@@ -83,7 +83,7 @@ Fase attuale: solo progettazione e anteprima. Il sito Wix resta online; il domin
 
 ## Vincoli di contenuto (fatti da rispettare)
 - Nessun riferimento ai clienti: niente nomi, loghi o casi riconoscibili.
-- Nessun dettaglio tecnico riservato: niente numero o tipo di telecamere, LED e angoli, fornitori, schemi hardware. Hardware sempre stilizzato e generico ("unità di ispezione").
+- Nessun dettaglio tecnico riservato: niente numero o tipo di telecamere, LED e angoli, fornitori, schemi hardware. Hardware sempre stilizzato e generico ("unità di ispezione"). Eccezione (decisione 04/12/2026): solo nella completa, in Prodotto, foto vere dell'hardware montato e schermate dell'app fornite da bt, senza clienti, articoli o macchine riconoscibili e senza dettagli ravvicinati di telecamere e LED.
 - Fasi in cui si applica BrainTex: tessitura (maglieria e telai), finissaggio (rameuse, lavaggio), controllo del greggio, controllo finito (specola), controllo in accettazione per chi riceve il tessuto (es. confezionisti; aggiunto il 28/11/2026). Decisione (27/11/2026): NON indicare cosa è pronto e cosa è in sviluppo; i dettagli si discutono con il cliente.
 - Niente prove sul tessuto del cliente (decisione 04/12/2026): non si promettono prove, demo o simulazioni sul suo tessuto; la demo è una presentazione del sistema con il team.
 - Brevetto: solo "domanda di brevetto depositata".
