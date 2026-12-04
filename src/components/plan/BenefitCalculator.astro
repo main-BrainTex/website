@@ -14,38 +14,73 @@ interface Props {
 const { lang } = Astro.props;
 
 /** `quick`: il campo c'è anche nella versione rapida (gli altri solo nell'analisi completa). */
-type Field = { name: string; label: string; unit: string; value: number | ''; max: number; step: number; quick?: true };
-type Item = { key: string; label: string; costLabel: string; quick?: true };
+type Field = { name: string; label: string; summary?: string; unit: string; value: number | ''; max: number; step: number };
+/** Una voce: i numeri di oggi e, tranne che per la produzione, il miglioramento atteso accanto. */
+type Block = { key: string; title: string; hint?: string; quick?: true; fields: Field[] };
 type Indirect = { key: string; label: string; text: string };
 
 const it = {
-  todayTitle: 'Oggi: quanto ti costa la non qualità',
-  todayText: 'I tuoi numeri di un anno. I valori di partenza sono solo un esempio: sostituiscili con i tuoi.',
-  today: [
-    { name: 'meters', quick: true, label: 'Metri prodotti o controllati all’anno', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
-    { name: 'value', quick: true, label: 'Valore medio del tessuto', unit: '€/m', value: 12, max: 500, step: 0.1 },
-    { name: 'scrap', quick: true, label: 'Scarti e seconde scelte', unit: '% dei metri', value: 3, max: 50, step: 0.1 },
-    { name: 'rework', label: 'Metri rilavorati', unit: '% dei metri', value: '', max: 50, step: 0.1 },
-    { name: 'reworkCost', label: 'Costo medio di una rilavorazione', unit: '€/m', value: '', max: 200, step: 0.1 },
-    { name: 'hours', quick: true, label: 'Ore di controllo manuale all’anno', unit: 'ore', value: 4000, max: 500_000, step: 10 },
-    { name: 'hourCost', quick: true, label: 'Costo orario del controllo', unit: '€/ora', value: 30, max: 500, step: 0.5 },
-    { name: 'claims', quick: true, label: 'Contestazioni all’anno', unit: '', value: 12, max: 10_000, step: 1 },
-    { name: 'claimCost', quick: true, label: 'Costo medio di una contestazione', unit: '€', value: 1500, max: 1_000_000, step: 10 },
-    { name: 'downtime', label: 'Ore di fermo macchina per guasti all’anno', unit: 'ore', value: '', max: 100_000, step: 1 },
-    { name: 'downtimeCost', label: 'Costo di un’ora di fermo', unit: '€/ora', value: '', max: 100_000, step: 10 },
-    { name: 'other', label: 'Altri costi della non qualità (ricontrolli, spedizioni urgenti, sconti)', unit: '€/anno', value: '', max: 100_000_000, step: 100 },
-  ] as Field[],
-  gainTitle: 'Con BrainTex: i miglioramenti che ti aspetti',
-  gainText: 'Per ogni voce indica di quanto pensi di ridurre il costo di oggi. Le stime sono tue: il calcolatore non ne contiene.',
+  inputsTitle: 'I tuoi numeri',
+  inputsText: 'Per ogni voce: quanto ti costa oggi e di quanto pensi di ridurla con BrainTex. I numeri già scritti sono solo un esempio; le stime di miglioramento sono tue, il calcolatore non ne contiene.',
+  blocks: [
+    {
+      key: 'base',
+      quick: true,
+      title: 'La tua produzione',
+      fields: [
+        { name: 'meters', label: 'Metri all’anno', summary: 'Metri prodotti o controllati all’anno', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
+        { name: 'value', label: 'Valore medio del tessuto', unit: '€/m', value: 12, max: 500, step: 0.1 },
+      ],
+    },
+    {
+      key: 'scrap',
+      quick: true,
+      title: 'Scarti e seconde scelte',
+      fields: [{ name: 'scrap', label: 'Oggi', summary: 'Scarti e seconde scelte', unit: '% dei metri', value: 3, max: 50, step: 0.1 }],
+    },
+    {
+      key: 'rework',
+      title: 'Rilavorazioni',
+      fields: [
+        { name: 'rework', label: 'Metri rilavorati', unit: '% dei metri', value: '', max: 50, step: 0.1 },
+        { name: 'reworkCost', label: 'Costo per metro', summary: 'Costo medio di una rilavorazione', unit: '€/m', value: '', max: 200, step: 0.1 },
+      ],
+    },
+    {
+      key: 'inspection',
+      quick: true,
+      title: 'Controllo manuale',
+      fields: [
+        { name: 'people', label: 'Persone al controllo', summary: 'Persone al controllo, a tempo pieno', unit: 'a tempo pieno', value: 2, max: 1000, step: 0.5 },
+        { name: 'personCost', label: 'Costo annuo di una persona', unit: '€/anno', value: 45_000, max: 500_000, step: 500 },
+      ],
+    },
+    {
+      key: 'claims',
+      quick: true,
+      title: 'Contestazioni',
+      fields: [
+        { name: 'claims', label: 'Quante all’anno', summary: 'Contestazioni all’anno', unit: '', value: 12, max: 10_000, step: 1 },
+        { name: 'claimCost', label: 'Costo medio di una', summary: 'Costo medio di una contestazione', unit: '€', value: 1500, max: 1_000_000, step: 10 },
+      ],
+    },
+    {
+      key: 'downtime',
+      title: 'Fermi macchina per guasti',
+      fields: [
+        { name: 'downtime', label: 'Ore all’anno', summary: 'Ore di fermo per guasti all’anno', unit: 'ore', value: '', max: 100_000, step: 1 },
+        { name: 'downtimeCost', label: 'Costo di un’ora', summary: 'Costo di un’ora di fermo', unit: '€/ora', value: '', max: 100_000, step: 10 },
+      ],
+    },
+    {
+      key: 'other',
+      title: 'Altri costi',
+      hint: 'Ricontrolli, spedizioni urgenti, sconti',
+      fields: [{ name: 'other', label: 'All’anno', summary: 'Altri costi della non qualità', unit: '€/anno', value: '', max: 100_000_000, step: 100 }],
+    },
+  ] as Block[],
+  gainLabel: 'Con BrainTex',
   gainPlaceholder: 'la tua stima',
-  items: [
-    { key: 'scrap', quick: true, label: 'Scarti e seconde scelte', costLabel: 'Scarti e seconde scelte' },
-    { key: 'rework', label: 'Rilavorazioni', costLabel: 'Rilavorazioni' },
-    { key: 'inspection', quick: true, label: 'Tempo di controllo', costLabel: 'Controllo manuale' },
-    { key: 'claims', quick: true, label: 'Contestazioni', costLabel: 'Contestazioni' },
-    { key: 'downtime', label: 'Fermi per guasti', costLabel: 'Fermi per guasti' },
-    { key: 'other', label: 'Altri costi', costLabel: 'Altri costi' },
-  ] as Item[],
   less: 'in meno',
   indirectTitle: 'I benefici che non stanno in una fattura',
   indirectText: 'Valgono anche se non si misurano facilmente. Indica quanto contano per te e, se vuoi, dai loro un valore annuo.',
@@ -86,33 +121,67 @@ const it = {
 };
 
 const en: typeof it = {
-  todayTitle: 'Today: what poor quality costs you',
-  todayText: 'Your figures for one year. The starting values are only an example: replace them with your own.',
-  today: [
-    { name: 'meters', quick: true, label: 'Metres produced or inspected per year', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
-    { name: 'value', quick: true, label: 'Average fabric value', unit: '€/m', value: 12, max: 500, step: 0.1 },
-    { name: 'scrap', quick: true, label: 'Waste and seconds', unit: '% of metres', value: 3, max: 50, step: 0.1 },
-    { name: 'rework', label: 'Reworked metres', unit: '% of metres', value: '', max: 50, step: 0.1 },
-    { name: 'reworkCost', label: 'Average rework cost', unit: '€/m', value: '', max: 200, step: 0.1 },
-    { name: 'hours', quick: true, label: 'Manual inspection hours per year', unit: 'hours', value: 4000, max: 500_000, step: 10 },
-    { name: 'hourCost', quick: true, label: 'Hourly inspection cost', unit: '€/hour', value: 30, max: 500, step: 0.5 },
-    { name: 'claims', quick: true, label: 'Claims per year', unit: '', value: 12, max: 10_000, step: 1 },
-    { name: 'claimCost', quick: true, label: 'Average cost of a claim', unit: '€', value: 1500, max: 1_000_000, step: 10 },
-    { name: 'downtime', label: 'Machine downtime hours from breakdowns per year', unit: 'hours', value: '', max: 100_000, step: 1 },
-    { name: 'downtimeCost', label: 'Cost of one hour of downtime', unit: '€/hour', value: '', max: 100_000, step: 10 },
-    { name: 'other', label: 'Other costs of poor quality (re-inspections, rush shipments, discounts)', unit: '€/year', value: '', max: 100_000_000, step: 100 },
+  inputsTitle: 'Your figures',
+  inputsText: 'For each item: what it costs you today and how much you expect to cut it with BrainTex. The figures already filled in are only an example; the improvement estimates are yours, the calculator contains none.',
+  blocks: [
+    {
+      key: 'base',
+      quick: true,
+      title: 'Your production',
+      fields: [
+        { name: 'meters', label: 'Metres per year', summary: 'Metres produced or inspected per year', unit: 'm', value: 1_000_000, max: 100_000_000, step: 1000 },
+        { name: 'value', label: 'Average fabric value', unit: '€/m', value: 12, max: 500, step: 0.1 },
+      ],
+    },
+    {
+      key: 'scrap',
+      quick: true,
+      title: 'Waste and seconds',
+      fields: [{ name: 'scrap', label: 'Today', summary: 'Waste and seconds', unit: '% of metres', value: 3, max: 50, step: 0.1 }],
+    },
+    {
+      key: 'rework',
+      title: 'Rework',
+      fields: [
+        { name: 'rework', label: 'Reworked metres', unit: '% of metres', value: '', max: 50, step: 0.1 },
+        { name: 'reworkCost', label: 'Cost per metre', summary: 'Average rework cost', unit: '€/m', value: '', max: 200, step: 0.1 },
+      ],
+    },
+    {
+      key: 'inspection',
+      quick: true,
+      title: 'Manual inspection',
+      fields: [
+        { name: 'people', label: 'People on inspection', summary: 'People on inspection, full time', unit: 'full time', value: 2, max: 1000, step: 0.5 },
+        { name: 'personCost', label: 'Annual cost of one person', unit: '€/year', value: 45_000, max: 500_000, step: 500 },
+      ],
+    },
+    {
+      key: 'claims',
+      quick: true,
+      title: 'Claims',
+      fields: [
+        { name: 'claims', label: 'How many a year', summary: 'Claims per year', unit: '', value: 12, max: 10_000, step: 1 },
+        { name: 'claimCost', label: 'Average cost of one', summary: 'Average cost of a claim', unit: '€', value: 1500, max: 1_000_000, step: 10 },
+      ],
+    },
+    {
+      key: 'downtime',
+      title: 'Downtime from breakdowns',
+      fields: [
+        { name: 'downtime', label: 'Hours a year', summary: 'Downtime hours from breakdowns per year', unit: 'hours', value: '', max: 100_000, step: 1 },
+        { name: 'downtimeCost', label: 'Cost of one hour', summary: 'Cost of one hour of downtime', unit: '€/hour', value: '', max: 100_000, step: 10 },
+      ],
+    },
+    {
+      key: 'other',
+      title: 'Other costs',
+      hint: 'Re-inspections, rush shipments, discounts',
+      fields: [{ name: 'other', label: 'Per year', summary: 'Other costs of poor quality', unit: '€/year', value: '', max: 100_000_000, step: 100 }],
+    },
   ],
-  gainTitle: 'With BrainTex: the improvements you expect',
-  gainText: 'For each item, say how much you expect to cut today’s cost. The estimates are yours: the calculator contains none.',
+  gainLabel: 'With BrainTex',
   gainPlaceholder: 'your estimate',
-  items: [
-    { key: 'scrap', quick: true, label: 'Waste and seconds', costLabel: 'Waste and seconds' },
-    { key: 'rework', label: 'Rework', costLabel: 'Rework' },
-    { key: 'inspection', quick: true, label: 'Inspection time', costLabel: 'Manual inspection' },
-    { key: 'claims', quick: true, label: 'Claims', costLabel: 'Claims' },
-    { key: 'downtime', label: 'Downtime from breakdowns', costLabel: 'Downtime from breakdowns' },
-    { key: 'other', label: 'Other costs', costLabel: 'Other costs' },
-  ],
   less: 'less',
   indirectTitle: 'The benefits that never appear on an invoice',
   indirectText: 'They count even if they are hard to measure. Say how much they matter to you and, if you like, give them an annual value.',
@@ -154,8 +223,9 @@ const en: typeof it = {
 
 const t = { it, en }[lang];
 const id = (name: string) => `calc-${name}`;
+const items = t.blocks.filter((b) => b.key !== 'base');
 const labels = JSON.stringify({
-  items: Object.fromEntries(t.items.map((i) => [i.key, i.costLabel])),
+  items: Object.fromEntries(items.map((i) => [i.key, i.title])),
   indirect: Object.fromEntries(t.indirect.map((i) => [i.key, i.label])),
   costToday: t.costToday,
   measurable: t.measurable,
@@ -174,44 +244,47 @@ const labels = JSON.stringify({
 <form class="ecalc card" data-ecalc={labels} novalidate>
   <div class="ecalc__inputs">
     <fieldset>
-      <legend>{t.todayTitle}</legend>
-      <p class="ecalc__hint">{t.todayText}</p>
+      <legend>{t.inputsTitle}</legend>
+      <p class="ecalc__hint">{t.inputsText}</p>
       {
-        t.today.map((f) => (
-          <div class="ecalc__field" data-depth={f.quick ? undefined : 'full'}>
-            <label for={id(f.name)}>{f.label}</label>
-            <span class="ecalc__unit">
-              <input id={id(f.name)} type="number" name={f.name} value={f.value} min="0" max={f.max} step={f.step} inputmode="decimal" data-label={f.label} data-unit={f.unit} />
-              <span aria-hidden="true">{f.unit}</span>
-            </span>
-          </div>
-        ))
-      }
-    </fieldset>
-
-    <fieldset>
-      <legend>{t.gainTitle}</legend>
-      <p class="ecalc__hint">{t.gainText}</p>
-      {
-        t.items.map((i) => (
-          <div class="ecalc__field" data-depth={i.quick ? undefined : 'full'}>
-            <label for={id(`gain-${i.key}`)}>{i.label}</label>
-            <span class="ecalc__unit">
-              <input
-                id={id(`gain-${i.key}`)}
-                type="number"
-                name={`gain-${i.key}`}
-                min="0"
-                max="100"
-                step="1"
-                inputmode="decimal"
-                placeholder={t.gainPlaceholder}
-                data-label={`${i.label} ${t.less}`}
-                data-unit="%"
-              />
-              <span aria-hidden="true">% {t.less}</span>
-            </span>
-          </div>
+        t.blocks.map((b) => (
+          <fieldset class="ecalc__block" data-depth={b.quick ? undefined : 'full'}>
+            <legend>
+              {b.title}
+              {b.hint && <span class="ecalc__block-hint">{b.hint}</span>}
+            </legend>
+            <div class="ecalc__row">
+              {b.fields.map((f) => (
+                <div class="ecalc__field">
+                  <label for={id(f.name)}>{f.label}</label>
+                  <span class="ecalc__unit">
+                    <input id={id(f.name)} type="number" name={f.name} value={f.value} min="0" max={f.max} step={f.step} inputmode="decimal" data-label={f.summary ?? f.label} data-unit={f.unit} />
+                    {f.unit && <span aria-hidden="true">{f.unit}</span>}
+                  </span>
+                </div>
+              ))}
+              {b.key !== 'base' && (
+                <div class="ecalc__field ecalc__field--gain">
+                  <label for={id(`gain-${b.key}`)}>{t.gainLabel}</label>
+                  <span class="ecalc__unit">
+                    <input
+                      id={id(`gain-${b.key}`)}
+                      type="number"
+                      name={`gain-${b.key}`}
+                      min="0"
+                      max="100"
+                      step="1"
+                      inputmode="decimal"
+                      placeholder={t.gainPlaceholder}
+                      data-label={`${b.title} ${t.less}`}
+                      data-unit="%"
+                    />
+                    <span aria-hidden="true">% {t.less}</span>
+                  </span>
+                </div>
+              )}
+            </div>
+          </fieldset>
         ))
       }
     </fieldset>
@@ -266,9 +339,9 @@ const labels = JSON.stringify({
     </p>
     <ul class="plain bars" aria-label={t.costBars}>
       {
-        t.items.map((i) => (
+        items.map((i) => (
           <li class="bars__row" data-depth={i.quick ? undefined : 'full'}>
-            <span class="bars__label">{i.costLabel}</span>
+            <span class="bars__label">{i.title}</span>
             <span class="bars__value" data-out={`cost-${i.key}`}>–</span>
             <span class="bars__track" aria-hidden="true">
               <span class="bars__bar" data-bar={`cost-${i.key}`} />
@@ -347,23 +420,50 @@ const labels = JSON.stringify({
     font-weight: 700;
   }
 
-  .ecalc__field {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
-    align-items: center;
-    gap: 0.4rem 1rem;
-    padding: 0.5rem 0;
+  .ecalc__block {
+    min-width: 0;
+    margin: 0;
+    padding: 0.85rem 0 0.9rem;
+    border: 0;
     border-bottom: 1px solid var(--line);
   }
 
-  @media (max-width: 34rem) {
-    .ecalc__field {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .ecalc__block > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .ecalc__block-hint {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .ecalc__row {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.6rem 1rem;
+  }
+
+  .ecalc__field {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
   }
 
   .ecalc__field label {
-    font-size: 0.92rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .ecalc__field--gain label {
+    color: var(--green-300);
+    font-weight: 700;
   }
 
   .ecalc__unit {
@@ -690,6 +790,7 @@ const labels = JSON.stringify({
 <script>
   import { keepForm, setPlan } from '../../lib/plan-state';
 
+  const HOURS_PER_PERSON = 1720;
   const form = document.querySelector<HTMLFormElement>('[data-ecalc]');
   if (form) {
     // Campi ripristinati se il visitatore era già passato di qui (stesso browser, o progetto riaperto da un file).
@@ -716,13 +817,15 @@ const labels = JSON.stringify({
 
     const update = () => {
       save();
-      // 1) Costo di oggi
+      // 1) Costo di oggi. Il controllo si chiede in persone, più facili da stimare delle ore; le ore servono al
+      // simulatore e alle metriche dei SAL (una persona a tempo pieno lavora circa 1.720 ore all'anno).
+      const hours = v('people') * HOURS_PER_PERSON;
       const scrapM = (v('meters') * v('scrap')) / 100;
       const reworkM = (v('meters') * v('rework')) / 100;
       const cost: Record<string, number> = {
         scrap: scrapM * v('value'),
         rework: reworkM * v('reworkCost'),
-        inspection: v('hours') * v('hourCost'),
+        inspection: v('people') * v('personCost'),
         claims: v('claims') * v('claimCost'),
         downtime: v('downtime') * v('downtimeCost'),
         other: v('other'),
@@ -773,7 +876,7 @@ const labels = JSON.stringify({
       );
 
       const metersSaved = scrapM * gainPct('scrap');
-      const hoursFreed = v('hours') * gainPct('inspection');
+      const hoursFreed = hours * gainPct('inspection');
       out('metersSaved', num.format(metersSaved));
       out('hoursFreed', num.format(hoursFreed));
 
@@ -787,7 +890,7 @@ const labels = JSON.stringify({
             meters: v('meters'),
             scrap: v('scrap'),
             rework: v('rework'),
-            hours: v('hours'),
+            hours,
             claims: v('claims'),
             downtime: v('downtime'),
             ...Object.fromEntries(Object.keys(cost).filter((k) => field(`gain-${k}`)?.value !== '').map((k) => [`gain-${k}`, v(`gain-${k}`)])),
