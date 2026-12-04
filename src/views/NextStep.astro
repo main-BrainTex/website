@@ -4,12 +4,10 @@
 // può preparare il sopralluogo e scrive dal modulo, con il messaggio già composto. Sostituisce Contatti nella riservata.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import FoldSection from '../components/FoldSection.astro';
 import PlanSummary from '../components/plan/PlanSummary.astro';
 import ProjectBar from '../components/plan/ProjectBar.astro';
-import FeasibilitySheet from '../components/plan/FeasibilitySheet.astro';
 import ContactForm from '../components/ContactForm.astro';
-import { type Lang } from '../i18n';
+import { href, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -32,10 +30,9 @@ const t = {
     ],
     summaryEyebrow: 'Il tuo riepilogo',
     summaryTitle: 'Quello che hai preparato, in una pagina.',
-    siteEyebrow: 'Facoltativo',
-    siteTitle: 'Vuoi preparare il sopralluogo?',
-    siteLead: 'Raccontaci il tuo reparto: arriviamo già preparati e il tempo in reparto si usa meglio. Le risposte finiscono nel riepilogo.',
-    siteStatus: { plan: 'ambiente' as const, one: '1 risposta', many: '{n} risposte' },
+    siteText: 'Vuoi prepararci al sopralluogo? Nel Configuratore racconti macchine, sistemi da valutare, informatica e spazio in reparto: arriviamo già preparati.',
+    siteLink: 'Completa il Configuratore',
+    more: '(Il riepilogo completo è troppo lungo per il messaggio: salvo il file del progetto e ve lo mando quando mi rispondete.)',
     formEyebrow: 'Scrivici',
     formTitle: 'Il messaggio è già pronto.',
     formLead: 'Contiene il passo che hai scelto e il riepilogo: puoi modificarlo prima di inviarlo.',
@@ -57,10 +54,9 @@ const t = {
     ],
     summaryEyebrow: 'Your summary',
     summaryTitle: 'What you prepared, on one page.',
-    siteEyebrow: 'Optional',
-    siteTitle: 'Want to prepare the site visit?',
-    siteLead: 'Tell us about your department: we arrive prepared and the time on the floor is better spent. Your answers go into the summary.',
-    siteStatus: { plan: 'ambiente' as const, one: '1 answer', many: '{n} answers' },
+    siteText: 'Want to help us prepare the site visit? In the Configurator you describe machines, systems to assess, IT and space in the department: we arrive prepared.',
+    siteLink: 'Complete the Configurator',
+    more: '(The full summary is too long for the message: I will save the project file and send it when you reply.)',
     formEyebrow: 'Write to us',
     formTitle: 'Your message is ready.',
     formLead: 'It contains the step you chose and the summary: you can edit it before sending.',
@@ -72,6 +68,7 @@ const t = {
 const texts = JSON.stringify({
   intro: t.intro,
   disclaimer: t.disclaimer,
+  more: t.more,
   messages: Object.fromEntries(t.choices.map((c) => [c.key, c.message])),
 });
 ---
@@ -106,12 +103,10 @@ const texts = JSON.stringify({
         <h2>{t.summaryTitle}</h2>
       </div>
       <PlanSummary lang={lang} />
+      <p class="next-site" id="fattibilita">{t.siteText} <a href={`${href('configurator', lang)}#sistemi`}>{t.siteLink} →</a></p>
     </div>
   </section>
 
-  <FoldSection lang={lang} id="fattibilita" eyebrow={t.siteEyebrow} title={t.siteTitle} lead={t.siteLead} status={t.siteStatus}>
-    <FeasibilitySheet lang={lang} />
-  </FoldSection>
 
   <section class="section" id="modulo">
     <div class="wrap next-form">
@@ -182,20 +177,29 @@ const texts = JSON.stringify({
     color: var(--text-muted);
   }
 
+  .next-site {
+    max-width: 52rem;
+    margin: 1.5rem 0 0;
+  }
+
+  .next-site a {
+    font-weight: 700;
+  }
+
   .next-form {
     max-width: 52rem;
   }
 </style>
 
 <script>
-  import { onPlan, planText } from '../lib/plan-state';
+  import { onPlan, planText, type PlanState } from '../lib/plan-state';
 
   // Il messaggio si compone da solo (passo scelto + riepilogo) finché il visitatore non lo modifica a mano.
   const root = __FULL_EDITION__ ? document.querySelector<HTMLElement>('[data-next]') : null;
   const message = document.querySelector<HTMLTextAreaElement>('#cf-message');
   const audience = document.querySelector<HTMLSelectElement>('#cf-audience');
   if (__FULL_EDITION__ && root && message) {
-    const T = JSON.parse(root.dataset.next ?? '{}') as { intro: string; disclaimer: string; messages: Record<string, string> };
+    const T = JSON.parse(root.dataset.next ?? '{}') as { intro: string; disclaimer: string; more: string; messages: Record<string, string> };
     const radios = [...root.querySelectorAll<HTMLInputElement>('input[name="passo"]')];
     const params = new URLSearchParams(location.search);
     // Dai collegamenti del sito: ?tema=demo o ?tema=call preselezionano il passo; ?domanda= è già un messaggio scritto.
@@ -203,18 +207,20 @@ const texts = JSON.stringify({
     const preset = fromTopic[params.get('tema') ?? ''];
     if (preset) radios.find((r) => r.value === preset)!.checked = true;
     let edited = params.has('domanda') || (params.has('tema') && !preset);
-    let summary = '';
+    let state: PlanState = {};
 
     const compose = () => {
       if (edited) return;
       const chosen = radios.find((r) => r.checked);
-      message.value = [chosen ? T.messages[chosen.value] : T.intro, summary].filter(Boolean).join('\n\n').slice(0, 10000);
+      const head = chosen ? T.messages[chosen.value] : T.intro;
+      // Il messaggio arriva al massimo a 10000 caratteri: le sezioni che non ci stanno restano nel file del progetto.
+      message.value = [head, planText(state, T.disclaimer, 10000 - head.length - 2, T.more)].filter(Boolean).join('\n\n');
     };
 
     message.addEventListener('input', () => (edited = true));
     radios.forEach((r) => r.addEventListener('change', compose));
     onPlan((s) => {
-      summary = planText(s, T.disclaimer);
+      state = s;
       compose();
     });
     if (audience && !params.has('chi')) audience.value = 'cliente';

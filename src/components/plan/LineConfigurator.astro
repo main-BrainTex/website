@@ -1,6 +1,6 @@
 ---
-// Configuratore della linea (versione completa): il visitatore sceglie fasi e postazioni della sua azienda
-// e vede dove si installa BrainTex e cosa riceve. Gira solo nel browser; alimenta il riepilogo.
+// Parco macchine (versione completa): il visitatore sceglie fasi e macchine della sua azienda, con marca, altezza e
+// velocità, e vede dove si installa BrainTex e cosa riceve. Gira solo nel browser; alimenta il riepilogo.
 import type { Lang } from '../../i18n';
 
 interface Props {
@@ -13,8 +13,11 @@ type PhaseId = 'telaio' | 'maglieria' | 'greggio' | 'finissaggio' | 'finito' | '
 const t = {
   it: {
     legend: 'Le fasi della tua azienda',
-    hint: 'Spunta le fasi che hai e indica quante macchine o postazioni.',
+    hint: 'Spunta le fasi che hai e indica quante macchine o postazioni; se vuoi, anche marca, altezza e velocità.',
     count: 'Quante',
+    make: 'Marca e modello',
+    width: 'Altezza massima',
+    speed: 'Velocità tipica',
     extrasLegend: 'E poi',
     flowLabel: 'La tua linea, dalla prima all’ultima fase',
     empty: 'Scegli almeno una fase per vedere dove lavora BrainTex.',
@@ -74,8 +77,11 @@ const t = {
   },
   en: {
     legend: 'Your company’s stages',
-    hint: 'Tick the stages you have and say how many machines or stations.',
+    hint: 'Tick the stages you have and say how many machines or stations; if you like, also make, width and speed.',
     count: 'How many',
+    make: 'Make and model',
+    width: 'Maximum width',
+    speed: 'Typical speed',
     extrasLegend: 'And also',
     flowLabel: 'Your line, from the first stage to the last',
     empty: 'Choose at least one stage to see where BrainTex works.',
@@ -167,6 +173,20 @@ const texts = JSON.stringify({
                 <input type="number" name={`count-${id}`} min="1" max="999" step="1" value="1" inputmode="numeric" />
                 <span aria-hidden="true">{t.phases[id].unit}</span>
               </label>
+              <div class="config__more" data-more={id}>
+                <label>
+                  <span>{t.make}</span>
+                  <input type="text" id={`make-${id}`} maxlength="120" data-detail={t.make} />
+                </label>
+                <label>
+                  <span>{t.width} (cm)</span>
+                  <input type="number" id={`width-${id}`} min="0" max="1000" step="1" inputmode="numeric" data-detail={t.width} data-unit="cm" />
+                </label>
+                <label>
+                  <span>{t.speed} (m/min)</span>
+                  <input type="number" id={`speed-${id}`} min="0" max="1000" step="any" inputmode="decimal" data-detail={t.speed} data-unit="m/min" />
+                </label>
+              </div>
             </li>
           ))
         }
@@ -300,6 +320,41 @@ const texts = JSON.stringify({
     font: inherit;
   }
 
+  .config__more {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 0.5rem 0.75rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .config__more[hidden] {
+    display: none;
+  }
+
+  .config__more label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .config__more input {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .config__more input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .config__count input:disabled {
     opacity: 0.45;
   }
@@ -420,6 +475,7 @@ const texts = JSON.stringify({
         const id = b.value;
         const count = countOf(id);
         count.disabled = !b.checked;
+        form.querySelector<HTMLElement>(`[data-more="${id}"]`)!.hidden = !b.checked;
         form.querySelector(`[data-flow="${id}"]`)?.classList.toggle('is-on', b.checked);
         const badge = form.querySelector<HTMLElement>(`[data-flow-count="${id}"]`);
         if (badge) badge.textContent = b.checked ? withUnit(id) : '';
@@ -436,11 +492,18 @@ const texts = JSON.stringify({
           lines: [
             ...on.map((id) => ({
               label: texts.phases[id].label,
-              value: withUnit(id),
+              value: [
+                withUnit(id),
+                ...[...form.querySelectorAll<HTMLInputElement>(`[data-more="${id}"] [data-detail]`)]
+                  .filter((el) => el.value.trim() !== '')
+                  .map((el) => `${el.dataset.detail}: ${el.value.trim()}${el.dataset.unit ? ` ${el.dataset.unit}` : ''}`),
+              ].join(' · '),
             })),
             ...extras.filter((e) => e.checked).map((e) => ({ label: texts.extras[e.value], value: texts.yes })),
           ],
         },
+        // Per lo scenario del simulatore: le fasi che il visitatore ha, con quante macchine.
+        facts: { phases: Object.fromEntries(on.map((id) => [id, nOf(id)])) },
       });
     };
 

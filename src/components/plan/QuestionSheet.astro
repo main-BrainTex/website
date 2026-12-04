@@ -1,0 +1,220 @@
+---
+// Scheda di domande del Configuratore (solo versione completa): l'azienda, gli obiettivi, l'informatica, lo spazio
+// per l'installazione (domande in src/data/analysis.ts). Tutto facoltativo; le risposte restano nel browser e vanno
+// nel riepilogo con la chiave `name`. Chiede solo dati del cliente, mai nulla dell'hardware BrainTex.
+import type { Lang } from '../../i18n';
+import type { QuestionGroup } from '../../data/analysis';
+import type { SectionKey } from '../../lib/plan-state';
+
+interface Props {
+  lang: Lang;
+  /** Chiave della sezione del riepilogo (e dei campi ricordati). */
+  name: SectionKey;
+  summaryTitle: string;
+  groups: QuestionGroup[];
+  hint?: string;
+  /** Campo il cui valore passa agli altri strumenti (es. il nome dell'azienda per il file del progetto). */
+  fact?: { field: string; key: string };
+}
+const { lang, name, summaryTitle, groups, hint, fact } = Astro.props;
+
+const choose = { it: 'Scegli…', en: 'Choose…' }[lang];
+const fid = (id: string) => `${name}-${id}`;
+const texts = JSON.stringify({ name, summaryTitle, fact: fact ? { field: fid(fact.field), key: fact.key } : null });
+---
+
+<form class="site card" data-sheet={texts} novalidate>
+  {hint && <p class="site__hint">{hint}</p>}
+  <div class="site__groups">
+    {
+      groups.map((g) => (
+        <fieldset class="site__group">
+          <legend>{g.legend[lang]}</legend>
+          {g.fields.map((f) =>
+            f.kind === 'checks' ? (
+              <fieldset class="site__field site__field--wide" data-checks={f.label[lang]}>
+                <legend>{f.label[lang]}</legend>
+                <div class="site__checks">
+                  {f.options[lang].map((o) => (
+                    <label class="site__check">
+                      <input type="checkbox" name={fid(f.id)} value={o} />
+                      <span>{o}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ) : (
+              <div class={`site__field${f.kind === 'area' ? ' site__field--wide' : ''}`}>
+                <label for={fid(f.id)}>
+                  {f.label[lang]}
+                  {f.kind === 'number' && f.unit[lang] && <span class="site__unit"> ({f.unit[lang]})</span>}
+                </label>
+                {f.kind === 'text' && <input id={fid(f.id)} type="text" maxlength="200" data-label={f.label[lang]} placeholder={f.hint?.[lang]} />}
+                {f.kind === 'area' && <textarea id={fid(f.id)} rows="3" maxlength="1500" data-label={f.label[lang]} placeholder={f.hint?.[lang]} />}
+                {f.kind === 'number' && (
+                  <input id={fid(f.id)} type="number" min="0" step="any" inputmode="decimal" data-label={f.label[lang]} data-unit={f.unit[lang]} />
+                )}
+                {f.kind === 'select' && (
+                  <select id={fid(f.id)} data-label={f.label[lang]}>
+                    <option value="">{choose}</option>
+                    {f.options[lang].map((o) => (
+                      <option>{o}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            ),
+          )}
+        </fieldset>
+      ))
+    }
+  </div>
+</form>
+
+<style>
+  .site__hint {
+    color: var(--text-muted);
+  }
+
+  .site__groups {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .site__group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .site__group legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .site__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .site__field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .site__field > label,
+  .site__field legend {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  fieldset.site__field {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  fieldset.site__field legend {
+    margin-bottom: 0.4rem;
+    padding: 0;
+    color: var(--text);
+  }
+
+  .site__unit {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .site__checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+  }
+
+  .site__check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    font-size: 0.92rem;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .site__check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--accent);
+  }
+
+  .site__check input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .site__field input:not([type='checkbox']),
+  .site__field select,
+  .site__field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .site__field textarea {
+    resize: vertical;
+  }
+
+  .site__field input:not([type='checkbox']):focus-visible,
+  .site__field select:focus-visible,
+  .site__field textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+</style>
+
+<script>
+  import { keepForm, setPlan, type SectionKey } from '../../lib/plan-state';
+
+  // Più schede nella stessa pagina: ognuna ha la sua chiave.
+  document.querySelectorAll<HTMLFormElement>('[data-sheet]').forEach((form) => {
+    const T = JSON.parse(form.dataset.sheet ?? '{}') as { name: SectionKey; summaryTitle: string; fact: { field: string; key: string } | null };
+    // Campi ripristinati se il visitatore era già passato di qui (stesso browser, o progetto riaperto da un file).
+    const save = keepForm(form, T.name);
+    // Nell'ordine della pagina: campi singoli e gruppi di caselle.
+    const items = [...form.querySelectorAll<HTMLElement>('[data-label], [data-checks]')];
+
+    const update = () => {
+      save();
+      const lines = items
+        .map((el) =>
+          el instanceof HTMLFieldSetElement
+            ? {
+                label: el.dataset.checks ?? '',
+                value: [...el.querySelectorAll<HTMLInputElement>('input:checked')].map((b) => b.value).join(', '),
+                unit: '',
+              }
+            : { label: el.dataset.label ?? '', value: (el as HTMLInputElement).value.trim(), unit: el.dataset.unit },
+        )
+        .filter((l) => l.value !== '')
+        .map((l) => ({ label: l.label, value: l.unit ? `${l.value} ${l.unit}` : l.value }));
+      const fact = T.fact ? (form.querySelector<HTMLInputElement>(`#${T.fact.field}`)?.value.trim() ?? '') : null;
+      setPlan({ [T.name]: { title: T.summaryTitle, lines }, ...(T.fact ? { facts: { [T.fact.key]: fact ?? '' } } : {}) });
+    };
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+  });
+</script>

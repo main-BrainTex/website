@@ -1,0 +1,238 @@
+---
+// I sistemi da valutare (solo versione completa, decisione 04/12/2026): una scheda per ogni sistema, come il one pager
+// di analisi funzionale (per sistema, non per stabilimento), con il flusso operativo della macchina. Il visitatore
+// aggiunge e toglie le schede; tutto resta nel browser e va nel riepilogo.
+import type { Lang } from '../../i18n';
+import { SYSTEM_FIELDS, SYSTEM_PHASES } from '../../data/analysis';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    hint: 'Una scheda per ogni macchina su cui pensi di usare BrainTex. Basta la prima per il pilota: le altre servono a valutare l’estensione.',
+    system: 'Sistema {n}',
+    phase: 'Fase',
+    choose: 'Scegli…',
+    add: 'Aggiungi un sistema',
+    remove: 'Togli questa scheda',
+    summaryTitle: 'I sistemi da valutare',
+  },
+  en: {
+    hint: 'One card for each machine where you would use BrainTex. The first one is enough for the pilot: the others help assess the roll-out.',
+    system: 'System {n}',
+    phase: 'Stage',
+    choose: 'Choose…',
+    add: 'Add a system',
+    remove: 'Remove this card',
+    summaryTitle: 'Systems to assess',
+  },
+}[lang];
+
+const fields = [{ id: 'fase', kind: 'select' as const, label: { it: t.phase, en: t.phase }, options: SYSTEM_PHASES }, ...SYSTEM_FIELDS];
+const pilot = SYSTEM_FIELDS.find((f) => f.id === 'ruolo');
+const texts = JSON.stringify({ system: t.system, summaryTitle: t.summaryTitle, pilot: pilot && 'options' in pilot ? pilot.options[lang][0] : '' });
+---
+
+<form class="systems" data-systems={texts} novalidate>
+  <p class="systems__hint">{t.hint}</p>
+  <input type="hidden" id="sys-count" value="1" />
+  <ol class="plain systems__list" data-systems-list></ol>
+  <button type="button" class="btn btn--ghost" data-systems-add>+ {t.add}</button>
+
+  <template data-systems-tpl>
+    <li class="system card">
+      <div class="system__head">
+        <h3 class="system__title" data-sys-title></h3>
+        <button type="button" class="system__remove" data-sys-remove>{t.remove}</button>
+      </div>
+      <div class="system__grid">
+        {
+          fields.map((f) => (
+            <div class={`system__field${f.kind === 'area' ? ' system__field--wide' : ''}`}>
+              <label data-for={f.id}>{f.label[lang]}</label>
+              {f.kind === 'select' && 'options' in f && (
+                <select data-f={f.id} data-label={f.label[lang]}>
+                  <option value="">{t.choose}</option>
+                  {f.options[lang].map((o) => (
+                    <option>{o}</option>
+                  ))}
+                </select>
+              )}
+              {f.kind === 'text' && <input type="text" maxlength="200" data-f={f.id} data-label={f.label[lang]} placeholder={'hint' in f ? f.hint?.[lang] : undefined} />}
+              {f.kind === 'area' && <textarea rows="3" maxlength="1500" data-f={f.id} data-label={f.label[lang]} placeholder={'hint' in f ? f.hint?.[lang] : undefined} />}
+            </div>
+          ))
+        }
+      </div>
+    </li>
+  </template>
+</form>
+
+<style>
+  .systems__hint {
+    color: var(--text-muted);
+  }
+
+  .systems__list {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .system__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .system__title {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+
+  .system__remove {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .system__remove:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .system__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .system__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .system__field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .system__field label {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .system__field input,
+  .system__field select,
+  .system__field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .system__field textarea {
+    resize: vertical;
+  }
+
+  .system__field input:focus-visible,
+  .system__field select:focus-visible,
+  .system__field textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+</style>
+
+<script>
+  import { keepForm, savedForm, setPlan } from '../../lib/plan-state';
+
+  const form = __FULL_EDITION__ ? document.querySelector<HTMLFormElement>('[data-systems]') : null;
+  if (__FULL_EDITION__ && form) {
+    const T = JSON.parse(form.dataset.systems ?? '{}') as { system: string; summaryTitle: string; pilot: string };
+    const list = form.querySelector<HTMLOListElement>('[data-systems-list]')!;
+    const tpl = form.querySelector<HTMLTemplateElement>('[data-systems-tpl]')!;
+    const count = form.querySelector<HTMLInputElement>('#sys-count')!;
+    const MAX = 30;
+    type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+    const cards = () => [...list.querySelectorAll<HTMLLIElement>('.system')];
+
+    // Ogni campo prende un id con il numero della scheda: così si ricorda e si ritrova nel file del progetto.
+    const number = () => {
+      cards().forEach((card, i) => {
+        const n = i + 1;
+        card.querySelector('[data-sys-title]')!.textContent = T.system.replace('{n}', String(n));
+        card.querySelectorAll<Field>('[data-f]').forEach((el) => {
+          el.id = `sys-${n}-${el.dataset.f}`;
+          card.querySelector<HTMLLabelElement>(`[data-for="${el.dataset.f}"]`)!.htmlFor = el.id;
+        });
+        card.querySelector<HTMLButtonElement>('[data-sys-remove]')!.hidden = cards().length === 1;
+      });
+      count.value = String(cards().length);
+    };
+    const addCard = () => {
+      list.append(tpl.content.cloneNode(true));
+      number();
+    };
+
+    const saved = Number(savedForm('sistemi')['v:sys-count']);
+    const start = Number.isFinite(saved) && saved > 0 ? Math.min(saved, MAX) : 1;
+    for (let i = 0; i < start; i++) addCard();
+    const save = keepForm(form, 'sistemi');
+
+    const update = () => {
+      save();
+      const lines: { label: string; value: string }[] = [];
+      let used = 0;
+      let pilots = 0;
+      cards().forEach((card, i) => {
+        const name = T.system.replace('{n}', String(i + 1));
+        const filled = [...card.querySelectorAll<Field>('[data-f]')].filter((el) => el.value.trim() !== '');
+        if (!filled.length) return;
+        used += 1;
+        if (card.querySelector<HTMLSelectElement>('[data-f="ruolo"]')?.value === T.pilot) pilots += 1;
+        for (const el of filled) lines.push({ label: `${name} · ${el.dataset.label}`, value: el.value.trim() });
+      });
+      setPlan({ sistemi: { title: T.summaryTitle, lines }, facts: { sistemi: used, pilota: pilots } });
+    };
+
+    form.querySelector('[data-systems-add]')!.addEventListener('click', () => {
+      if (cards().length >= MAX) return;
+      addCard();
+      update();
+      cards().at(-1)?.querySelector<HTMLElement>('[data-f]')?.focus();
+    });
+    // Togliendo una scheda le successive scalano di numero: i valori si spostano con loro.
+    list.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest('[data-sys-remove]');
+      if (!btn) return;
+      const card = btn.closest<HTMLLIElement>('.system')!;
+      const next = card.nextElementSibling ?? card.previousElementSibling;
+      card.remove();
+      number();
+      update();
+      (next?.querySelector<HTMLElement>('[data-f]') ?? form.querySelector<HTMLElement>('[data-systems-add]'))?.focus();
+    });
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+  }
+</script>

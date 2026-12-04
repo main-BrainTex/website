@@ -20,6 +20,9 @@ const t = {
     chosenOf: '{n} su {tot}',
     codes: 'Codici',
     summaryTitle: 'Le funzioni che ti servono',
+    propose: 'Una funzione che non c’è e ti servirebbe',
+    proposeHint: 'Descrivila con parole tue, una per riga',
+    proposals: 'Funzioni proposte',
   },
   en: {
     hint: 'Tick the features you need. There are no right answers: it helps us understand what really matters to you.',
@@ -30,11 +33,14 @@ const t = {
     chosenOf: '{n} of {tot}',
     codes: 'Codes',
     summaryTitle: 'The features you need',
+    propose: 'A feature that is missing and you would need',
+    proposeHint: 'Describe it in your own words, one per line',
+    proposals: 'Proposed features',
   },
 }[lang];
 
 const total = FEATURE_GROUPS.reduce((a, g) => a + g.features.length, 0);
-const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitle: t.summaryTitle, total });
+const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitle: t.summaryTitle, proposals: t.proposals, total });
 ---
 
 <form class="features card" data-features={texts} novalidate>
@@ -69,6 +75,10 @@ const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitl
   <p class="features__count" aria-live="polite">
     {t.chosen}: <strong data-features-count>{t.chosenOf.replace('{n}', '0').replace('{tot}', String(total))}</strong>
   </p>
+  <div class="features__propose">
+    <label for="feat-proposte">{t.propose}</label>
+    <textarea id="feat-proposte" rows="3" maxlength="2000" placeholder={t.proposeHint}></textarea>
+  </div>
 </form>
 
 <style>
@@ -144,6 +154,34 @@ const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitl
     outline-offset: 2px;
   }
 
+  .features__propose {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+  }
+
+  .features__propose label {
+    font-weight: 700;
+  }
+
+  .features__propose textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: inherit;
+    resize: vertical;
+  }
+
+  .features__propose textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
   .features__count {
     margin: 1.25rem 0 0;
   }
@@ -156,20 +194,26 @@ const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitl
   if (form) {
     // Campi ripristinati se il visitatore era già passato di qui (stesso browser, o progetto riaperto da un file).
     const save = keepForm(form, 'funzioni');
-    const T = JSON.parse(form.dataset.features ?? '{}') as { chosenOf: string; codes: string; summaryTitle: string; total: number };
+    const T = JSON.parse(form.dataset.features ?? '{}') as { chosenOf: string; codes: string; summaryTitle: string; proposals: string; total: number };
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="feature"]')];
 
     const update = () => {
       save();
       const on = boxes.filter((b) => b.checked);
       form.querySelector('[data-features-count]')!.textContent = T.chosenOf.replace('{n}', String(on.length)).replace('{tot}', String(T.total));
-      // Nel riepilogo: la riga dei codici (formato fisso, per l'analisi) e poi le funzioni per nome.
+      // Nel riepilogo: la riga dei codici (formato fisso, per l'analisi), le funzioni per nome e le proposte.
+      const proposals = (form.querySelector<HTMLTextAreaElement>('#feat-proposte')?.value ?? '')
+        .split('\n')
+        .map((x) => x.trim())
+        .filter(Boolean);
       setPlan({
         features: {
           title: T.summaryTitle,
-          lines: on.length
-            ? [{ label: T.codes, value: on.map((b) => b.value).join(', ') }, ...on.map((b) => ({ label: b.dataset.name ?? b.value, value: b.value }))]
-            : [],
+          lines: [
+            ...(on.length ? [{ label: T.codes, value: on.map((b) => b.value).join(', ') }] : []),
+            ...on.map((b) => ({ label: b.dataset.name ?? b.value, value: b.value })),
+            ...(proposals.length ? [{ label: T.proposals, value: proposals.join(' · ') }] : []),
+          ],
         },
       });
     };
@@ -183,6 +227,7 @@ const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitl
       g.querySelector('[data-fgroup-none]')!.addEventListener('click', () => set(false));
     });
     form.addEventListener('change', update);
+    form.addEventListener('input', update);
     form.addEventListener('submit', (e) => e.preventDefault());
     update();
   }

@@ -1,0 +1,354 @@
+---
+// Difetti e capitolato (solo versione completa, decisione 04/12/2026): quali difetti contano per il visitatore, come
+// li chiama il suo reparto e quanto sono gravi, più quelli che mancano. L'elenco di partenza viene dal Glossario
+// tessile e non dice nulla di ciò che il sistema rileva. Tutto resta nel browser e va nel riepilogo.
+import type { Lang } from '../../i18n';
+import { DEFECTS, DEFECT_PHASES, type DefectPhase } from '../../data/glossary';
+import { SEVERITY } from '../../data/analysis';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    hint: 'Spunta i difetti che contano per te e, se vuoi, scrivi come li chiamate in reparto e quanto sono gravi. L’elenco viene dal Glossario tessile: serve a parlare la stessa lingua, non dice cosa rileva il sistema.',
+    rulesLegend: 'Le regole che seguite',
+    capitolato: 'I vostri clienti vi chiedono un capitolato di qualità?',
+    capitolatoOpts: ['Sì, sempre', 'A volte', 'No'],
+    punti: 'Come si conta un difetto',
+    puntiHint: 'Per esempio: sistema a punti, tolleranze per metro',
+    gruppi: 'Gruppi di difetti che usate',
+    gruppiHint: 'Per esempio: di tessitura, di tintura, di finissaggio',
+    yourName: 'Come lo chiamate',
+    inDept: 'in reparto',
+    severity: 'Gravità',
+    choose: 'Scegli…',
+    extraLegend: 'Difetti che mancano nell’elenco',
+    extraName: 'Nome del difetto',
+    extraWhere: 'Dove nasce',
+    extraWhereHint: 'Fase o macchina',
+    add: 'Aggiungi un difetto',
+    remove: 'Togli',
+    chosen: 'sì',
+    newOne: 'non in elenco',
+    summaryTitle: 'Difetti e capitolato',
+  },
+  en: {
+    hint: 'Tick the defects that matter to you and, if you like, write what your department calls them and how serious they are. The list comes from the Textile glossary: it helps us speak the same language, it does not say what the system detects.',
+    rulesLegend: 'The rules you follow',
+    capitolato: 'Do your customers ask for a quality specification?',
+    capitolatoOpts: ['Yes, always', 'Sometimes', 'No'],
+    punti: 'How a defect is counted',
+    puntiHint: 'For example: point system, tolerances per metre',
+    gruppi: 'Defect groups you use',
+    gruppiHint: 'For example: weaving, dyeing, finishing',
+    yourName: 'What you call it',
+    inDept: 'your name',
+    severity: 'Severity',
+    choose: 'Choose…',
+    extraLegend: 'Defects missing from the list',
+    extraName: 'Defect name',
+    extraWhere: 'Where it arises',
+    extraWhereHint: 'Stage or machine',
+    add: 'Add a defect',
+    remove: 'Remove',
+    chosen: 'yes',
+    newOne: 'not in the list',
+    summaryTitle: 'Defects and specification',
+  },
+}[lang];
+
+const phases = Object.keys(DEFECT_PHASES) as DefectPhase[];
+const texts = JSON.stringify({ summaryTitle: t.summaryTitle, chosen: t.chosen, newOne: t.newOne, inDept: t.inDept, severity: t.severity, extraWhere: t.extraWhere });
+---
+
+<form class="defects card" data-defects={texts} novalidate>
+  <p class="defects__hint">{t.hint}</p>
+
+  <fieldset class="defects__rules">
+    <legend>{t.rulesLegend}</legend>
+    <div class="defects__field">
+      <label for="dif-capitolato">{t.capitolato}</label>
+      <select id="dif-capitolato" data-label={t.capitolato}>
+        <option value="">{t.choose}</option>
+        {t.capitolatoOpts.map((o) => <option>{o}</option>)}
+      </select>
+    </div>
+    <div class="defects__field">
+      <label for="dif-punti">{t.punti}</label>
+      <input id="dif-punti" type="text" maxlength="200" data-label={t.punti} placeholder={t.puntiHint} />
+    </div>
+    <div class="defects__field">
+      <label for="dif-gruppi">{t.gruppi}</label>
+      <input id="dif-gruppi" type="text" maxlength="300" data-label={t.gruppi} placeholder={t.gruppiHint} />
+    </div>
+  </fieldset>
+
+  {
+    phases.map((ph) => (
+      <fieldset class="defects__phase">
+        <legend>{DEFECT_PHASES[ph][lang]}</legend>
+        <ul class="plain defects__list">
+          {DEFECTS.filter((d) => d.phase === ph).map((d) => (
+            <li class="defect" data-defect={d.id} data-name={d.name[lang]}>
+              <label class="defect__check">
+                <input type="checkbox" name="dif" value={d.id} />
+                <span>
+                  {d.name[lang]}
+                  <span class="defect__aka">{d.aka[lang]}</span>
+                </span>
+              </label>
+              <div class="defect__more" data-defect-more hidden>
+                <label>
+                  <span>{t.yourName}</span>
+                  <input type="text" id={`dif-nome-${d.id}`} maxlength="120" data-k="name" />
+                </label>
+                <label>
+                  <span>{t.severity}</span>
+                  <select id={`dif-grav-${d.id}`} data-k="sev">
+                    <option value="">{t.choose}</option>
+                    {SEVERITY[lang].map((o) => (
+                      <option>{o}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+    ))
+  }
+
+  <fieldset class="defects__phase">
+    <legend>{t.extraLegend}</legend>
+    <input type="hidden" id="dif-extra-count" value="0" />
+    <ul class="plain defects__list" data-extra-list></ul>
+    <button type="button" class="btn btn--ghost" data-extra-add>+ {t.add}</button>
+  </fieldset>
+
+  <template data-extra-tpl>
+    <li class="defect defect--extra">
+      <label>
+        <span>{t.extraName}</span>
+        <input type="text" maxlength="120" data-x="name" />
+      </label>
+      <label>
+        <span>{t.extraWhere}</span>
+        <input type="text" maxlength="120" data-x="where" placeholder={t.extraWhereHint} />
+      </label>
+      <label>
+        <span>{t.severity}</span>
+        <select data-x="sev">
+          <option value="">{t.choose}</option>
+          {SEVERITY[lang].map((o) => <option>{o}</option>)}
+        </select>
+      </label>
+      <button type="button" class="defect__remove" data-extra-remove>{t.remove}</button>
+    </li>
+  </template>
+</form>
+
+<style>
+  .defects {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .defects__hint {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .defects__rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .defects__field,
+  .defect__more label,
+  .defect--extra label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+  }
+
+  .defects__field label {
+    font-weight: 700;
+  }
+
+  input[type='text'],
+  select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid rgb(169 196 214 / 0.45);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+    color: var(--text);
+    font: inherit;
+  }
+
+  input[type='text']:focus-visible,
+  select:focus-visible,
+  input[type='checkbox']:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .defects__list {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .defect {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .defect:has(input[name='dif']:checked) {
+    border-color: var(--accent);
+  }
+
+  .defect__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding-top: 0.35rem;
+    cursor: pointer;
+  }
+
+  .defect__check input {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--accent);
+  }
+
+  .defect__aka {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .defect__more {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem 1rem;
+    margin: 0.5rem 0 0.25rem 1.8rem;
+  }
+
+  .defect__more[hidden] {
+    display: none;
+  }
+
+  .defect--extra {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: end;
+    gap: 0.75rem 1rem;
+  }
+
+  .defect__remove {
+    min-height: 2.75rem;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+    justify-self: start;
+  }
+</style>
+
+<script>
+  import { keepForm, savedForm, setPlan } from '../../lib/plan-state';
+
+  const form = __FULL_EDITION__ ? document.querySelector<HTMLFormElement>('[data-defects]') : null;
+  if (__FULL_EDITION__ && form) {
+    const T = JSON.parse(form.dataset.defects ?? '{}') as Record<string, string>;
+    const list = form.querySelector<HTMLUListElement>('[data-extra-list]')!;
+    const tpl = form.querySelector<HTMLTemplateElement>('[data-extra-tpl]')!;
+    const count = form.querySelector<HTMLInputElement>('#dif-extra-count')!;
+    const MAX = 40;
+    const extras = () => [...list.querySelectorAll<HTMLLIElement>('.defect--extra')];
+    const number = () => {
+      extras().forEach((row, i) => row.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-x]').forEach((el) => (el.id = `dif-x${i + 1}-${el.dataset.x}`)));
+      count.value = String(extras().length);
+    };
+    const addRow = () => {
+      list.append(tpl.content.cloneNode(true));
+      number();
+    };
+    const saved = Number(savedForm('difetti')['v:dif-extra-count']);
+    for (let i = 0; i < Math.min(Number.isFinite(saved) ? saved : 0, MAX); i++) addRow();
+    const save = keepForm(form, 'difetti');
+
+    const val = (el: Element | null) => (el as HTMLInputElement | null)?.value.trim() ?? '';
+    const update = () => {
+      save();
+      const lines: { label: string; value: string }[] = [];
+      form.querySelectorAll<HTMLElement>('.defects__rules [data-label]').forEach((el) => {
+        if (val(el)) lines.push({ label: el.dataset.label ?? '', value: val(el) });
+      });
+      let n = 0;
+      form.querySelectorAll<HTMLLIElement>('[data-defect]').forEach((li) => {
+        const on = li.querySelector<HTMLInputElement>('input[name="dif"]')!.checked;
+        li.querySelector<HTMLElement>('[data-defect-more]')!.hidden = !on;
+        if (!on) return;
+        n += 1;
+        const parts = [val(li.querySelector('[data-k="name"]')) && `${T.inDept}: ${val(li.querySelector('[data-k="name"]'))}`, val(li.querySelector('[data-k="sev"]')) && `${T.severity}: ${val(li.querySelector('[data-k="sev"]'))}`].filter(Boolean);
+        lines.push({ label: li.dataset.name ?? '', value: parts.length ? parts.join(' · ') : T.chosen });
+      });
+      for (const row of extras()) {
+        const name = val(row.querySelector('[data-x="name"]'));
+        if (!name) continue;
+        n += 1;
+        const parts = [T.newOne, val(row.querySelector('[data-x="where"]')) && `${T.extraWhere}: ${val(row.querySelector('[data-x="where"]'))}`, val(row.querySelector('[data-x="sev"]')) && `${T.severity}: ${val(row.querySelector('[data-x="sev"]'))}`].filter(Boolean);
+        lines.push({ label: name, value: parts.join(' · ') });
+      }
+      setPlan({ difetti: { title: T.summaryTitle, lines }, facts: { difetti: n } });
+    };
+
+    form.querySelector('[data-extra-add]')!.addEventListener('click', () => {
+      if (extras().length >= MAX) return;
+      addRow();
+      update();
+      extras().at(-1)?.querySelector<HTMLInputElement>('[data-x="name"]')?.focus();
+    });
+    list.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest('[data-extra-remove]');
+      if (!btn) return;
+      btn.closest('li')?.remove();
+      number();
+      update();
+      form.querySelector<HTMLElement>('[data-extra-add]')?.focus();
+    });
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+  }
+</script>

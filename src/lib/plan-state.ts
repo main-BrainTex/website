@@ -16,13 +16,13 @@ export interface PlanSection {
 /** Sezioni del riepilogo, nell'ordine in cui compaiono. */
 export const SECTION_KEYS = [
   'azienda',
+  'progetto',
   'config',
   'features',
   'difetti',
   'sistemi',
   'it',
   'ambiente',
-  'progetto',
   'inputs',
   'results',
   'invest',
