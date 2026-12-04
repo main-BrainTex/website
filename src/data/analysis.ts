@@ -1,6 +1,7 @@
 // Domande del Configuratore (solo versione completa, decisione 04/12/2026): la base dell'analisi funzionale.
-// Le usa il cliente prima del sopralluogo e BrainTex durante l'analisi, anche senza il cliente. Tutto facoltativo;
-// solo dati del cliente e ruoli, mai nomi di persone né dettagli dell'hardware BrainTex. Bozza da far approvare a bt.
+// Le usa il cliente prima del sopralluogo e BrainTex durante l'analisi, anche senza il cliente. Tutto facoltativo e
+// anonimo (decisione 04/12/2026): nessun nome, né dell'azienda né delle persone (solo ruoli), e nessun dettaglio
+// dell'hardware BrainTex. Bozza da far approvare a bt.
 import type { Lang } from '../i18n';
 
 type T = Record<Lang, string>;
@@ -26,7 +27,6 @@ export const COMPANY: QuestionGroup[] = [
   {
     legend: tx('Chi siete', 'Who you are'),
     fields: [
-      { id: 'nome', quick: true, kind: 'text', label: tx('Nome dell’azienda', 'Company name'), hint: tx('Facoltativo: dà il nome al file del progetto', 'Optional: it names the project file') },
       {
         id: 'attivita',
         quick: true,
@@ -38,7 +38,7 @@ export const COMPANY: QuestionGroup[] = [
         ),
       },
       { id: 'stabilimenti', kind: 'number', label: tx('Stabilimenti', 'Plants'), unit: tx('', '') },
-      { id: 'luogo', kind: 'text', label: tx('Dove si trovano', 'Where they are'), hint: tx('Città o zona', 'Town or area') },
+      { id: 'luogo', kind: 'text', label: tx('Dove si trovano', 'Where they are'), hint: tx('Provincia o zona', 'Province or area') },
       {
         id: 'persone',
         kind: 'select',

@@ -141,18 +141,9 @@ export function keepForm(form: HTMLFormElement, name: string): () => void {
   };
 }
 
-/** Il nome del file del progetto: azienda (se c'è) e data. */
+/** Il nome del file del progetto: solo la data, niente nomi (tutto anonimo, decisione 04/12/2026). */
 export function projectFileName(): string {
-  const company = typeof state.facts?.azienda === 'string' ? state.facts.azienda : '';
-  const slug = company
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 40);
-  const day = new Date().toISOString().slice(0, 10);
-  return `braintex-progetto${slug ? `-${slug}` : ''}-${day}.json`;
+  return `braintex-progetto-${new Date().toISOString().slice(0, 10)}.json`;
 }
 
 /** Il progetto come file da scaricare: stato del riepilogo e campi compilati. */

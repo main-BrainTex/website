@@ -78,7 +78,7 @@ const status = { one: t.one, many: t.many };
   <DepthSwitch lang={lang} />
 
   <FoldSection lang={lang} id="azienda" eyebrow={t.company[0]} title={t.company[1]} lead={t.company[2]} status={{ plan: 'azienda', ...status }}>
-    <QuestionSheet lang={lang} name="azienda" summaryTitle={t.company[3]} groups={COMPANY} fact={{ field: 'nome', key: 'azienda' }} />
+    <QuestionSheet lang={lang} name="azienda" summaryTitle={t.company[3]} groups={COMPANY} />
   </FoldSection>
 
   <FoldSection lang={lang} id="obiettivi" eyebrow={t.goals[0]} title={t.goals[1]} lead={t.goals[2]} status={{ plan: 'progetto', ...status }}>

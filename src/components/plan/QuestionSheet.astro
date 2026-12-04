@@ -13,14 +13,12 @@ interface Props {
   summaryTitle: string;
   groups: QuestionGroup[];
   hint?: string;
-  /** Campo il cui valore passa agli altri strumenti (es. il nome dell'azienda per il file del progetto). */
-  fact?: { field: string; key: string };
 }
-const { lang, name, summaryTitle, groups, hint, fact } = Astro.props;
+const { lang, name, summaryTitle, groups, hint } = Astro.props;
 
 const choose = { it: 'Scegli…', en: 'Choose…' }[lang];
 const fid = (id: string) => `${name}-${id}`;
-const texts = JSON.stringify({ name, summaryTitle, fact: fact ? { field: fid(fact.field), key: fact.key } : null });
+const texts = JSON.stringify({ name, summaryTitle });
 ---
 
 <form class="site card" data-sheet={texts} novalidate>
@@ -188,7 +186,7 @@ const texts = JSON.stringify({ name, summaryTitle, fact: fact ? { field: fid(fac
 
   // Più schede nella stessa pagina: ognuna ha la sua chiave.
   document.querySelectorAll<HTMLFormElement>('[data-sheet]').forEach((form) => {
-    const T = JSON.parse(form.dataset.sheet ?? '{}') as { name: SectionKey; summaryTitle: string; fact: { field: string; key: string } | null };
+    const T = JSON.parse(form.dataset.sheet ?? '{}') as { name: SectionKey; summaryTitle: string };
     // Campi ripristinati se il visitatore era già passato di qui (stesso browser, o progetto riaperto da un file).
     const save = keepForm(form, T.name);
     // Nell'ordine della pagina: campi singoli e gruppi di caselle.
@@ -208,8 +206,7 @@ const texts = JSON.stringify({ name, summaryTitle, fact: fact ? { field: fid(fac
         )
         .filter((l) => l.value !== '')
         .map((l) => ({ label: l.label, value: l.unit ? `${l.value} ${l.unit}` : l.value }));
-      const fact = T.fact ? (form.querySelector<HTMLInputElement>(`#${T.fact.field}`)?.value.trim() ?? '') : null;
-      setPlan({ [T.name]: { title: T.summaryTitle, lines }, ...(T.fact ? { facts: { [T.fact.key]: fact ?? '' } } : {}) });
+      setPlan({ [T.name]: { title: T.summaryTitle, lines } });
     };
 
     form.addEventListener('input', update);
