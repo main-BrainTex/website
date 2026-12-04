@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import FoldSection from '../components/FoldSection.astro';
-import { IS_FULL_EDITION, STATS } from '../config';
+import { STATS } from '../config';
 import { href, type Lang } from '../i18n';
 
 interface Props {
@@ -15,9 +14,8 @@ const millions = Math.floor(STATS.metersInspected / 1_000_000);
 const t = {
   it: {
     title: 'Investitori',
-    description: IS_FULL_EDITION
-      ? 'BrainTex per gli investitori: dalla visione artificiale per il controllo qualità alla fabbrica intelligente. Dove stiamo andando, perché adesso e perché noi.'
-      : 'BrainTex per gli investitori: dalla visione artificiale per il controllo qualità alla fabbrica intelligente. Presentazione e call su richiesta.',
+    description:
+      'BrainTex per gli investitori: dalla visione artificiale per il controllo qualità alla fabbrica intelligente. Dove stiamo andando, perché adesso e perché noi.',
     eyebrow: 'Investitori',
     h1: 'Dalla visione artificiale alla fabbrica intelligente.',
     lead: 'Partiamo dal tessile, dove il controllo a vista è ancora la norma. La stessa tecnologia può portare valore ovunque un materiale scorra in rotoli.',
@@ -37,7 +35,7 @@ const t = {
       why: [
         { title: 'Già al lavoro in produzione', text: `Oltre ${millions} milioni di metri di tessuto ispezionati in aziende vere, non in laboratorio.` },
         { title: 'Tecnologia protetta', text: 'Domanda di brevetto depositata e modelli addestrati sul tessuto di ogni singolo cliente.' },
-        { title: 'Dati che valgono sempre di più', text: 'Ogni pezza ispezionata aggiunge informazioni: il valore del sistema cresce con l’uso.' },
+        { title: 'Dati che valgono sempre di più', text: 'In ogni azienda, ogni pezza ispezionata aggiunge informazioni: il valore del sistema cresce con l’uso.' },
         { title: 'Il vento della normativa', text: 'Con il passaporto digitale di prodotto (ESPR) i dati di filiera contano sempre di più. Quelli di BrainTex sono dati utili anche per questo.' },
         { title: 'Riconosciuti dall’ecosistema', text: 'Forbes Under 30 2026, Premio Nazionale per l’Innovazione 2025 (Top 4 Industrial e Premio Venture CDP), Start Up Now 2025.' },
         { title: 'Nati al Politecnico, cresciuti nel distretto', text: 'Incubati in I3P, l’incubatore del Politecnico di Torino, con la sede operativa a Biella, nel cuore del tessile.' },
@@ -49,9 +47,8 @@ const t = {
   },
   en: {
     title: 'Investors',
-    description: IS_FULL_EDITION
-      ? 'BrainTex for investors: from machine vision for quality control to the smart factory. Where we are heading, why now and why us.'
-      : 'BrainTex for investors: from machine vision for quality control to the smart factory. Presentation and call on request.',
+    description:
+      'BrainTex for investors: from machine vision for quality control to the smart factory. Where we are heading, why now and why us.',
     eyebrow: 'Investors',
     h1: 'From machine vision to the smart factory.',
     lead: 'We start from textiles, where visual inspection is still the norm. The same technology can add value wherever material runs in rolls.',
@@ -71,7 +68,7 @@ const t = {
       why: [
         { title: 'Already at work in production', text: `Over ${millions} million metres of fabric inspected in real companies, not in a lab.` },
         { title: 'Protected technology', text: 'A filed patent application and models trained on each customer’s own fabric.' },
-        { title: 'Data that keeps gaining value', text: 'Every inspected piece adds information: the value of the system grows with use.' },
+        { title: 'Data that keeps gaining value', text: 'In every company, each inspected piece adds information: the value of the system grows with use.' },
         { title: 'Regulation is moving towards data', text: 'With the Digital Product Passport (ESPR), supply chain data matters more and more. BrainTex data is useful for this too.' },
         { title: 'Recognised by the ecosystem', text: 'Forbes Under 30 2026, National Innovation Award 2025 (Top 4 Industrial and CDP Venture Award), Start Up Now 2025.' },
         { title: 'Born at the Politecnico, grown in the district', text: 'Incubated at I3P, the Politecnico di Torino incubator, with our operational site in Biella, at the heart of textiles.' },
@@ -87,7 +84,7 @@ const t = {
 <Base lang={lang} routeKey="investors" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
 
-  <section class:list={['section', { inv__intro: !IS_FULL_EDITION }]}>
+  <section class="section">
     <div class="wrap">
       <div class="split">
         <div data-reveal>
@@ -100,41 +97,40 @@ const t = {
     </div>
   </section>
 
-  {
-    IS_FULL_EDITION && (
-      <>
-        <FoldSection lang={lang} title={t.investors.pathTitle}>
-          <ol class="path plain">
-            {
-              t.investors.path.map((p, i) => (
-                <li class="card path__step" data-reveal={String(i + 1)}>
-                  <span class="path__when">{p.step}</span>
-                  <strong class="path__what">{p.title}</strong>
-                  <p>{p.text}</p>
-                </li>
-              ))
-            }
-          </ol>
-        </FoldSection>
-
-        <FoldSection lang={lang} title={t.investors.whyTitle}>
-          <ul class="grid grid--3 plain">
-            {
-              t.investors.why.map((w, i) => (
-                <li class="card" data-reveal={String((i % 3) + 1)}>
-                  <h3>{w.title}</h3>
-                  <p>{w.text}</p>
-                </li>
-              ))
-            }
-          </ul>
-        </FoldSection>
-      </>
-    )
-  }
-
-  <section class="section inv__end">
+  <section class="section section--raised">
     <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>{t.investors.pathTitle}</h2>
+      </div>
+      <ol class="path plain">
+        {
+          t.investors.path.map((p, i) => (
+            <li class="card path__step" data-reveal={String(i + 1)}>
+              <span class="path__when">{p.step}</span>
+              <strong class="path__what">{p.title}</strong>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>{t.investors.whyTitle}</h2>
+      </div>
+      <ul class="grid grid--3 plain">
+        {
+          t.investors.why.map((w, i) => (
+            <li class="card" data-reveal={String((i % 3) + 1)}>
+              <h3>{w.title}</h3>
+              <p>{w.text}</p>
+            </li>
+          ))
+        }
+      </ul>
       <div class="inv__cta" data-reveal>
         <p class="lead">{t.investors.ctaText}</p>
         <div class="actions">
@@ -150,14 +146,6 @@ const t = {
   .card h3 {
     margin: 0 0 0.5rem;
     font-size: 1.1rem;
-  }
-
-  .inv__intro {
-    padding-bottom: 0;
-  }
-
-  .inv__end {
-    padding-top: 0;
   }
 
   .card p {

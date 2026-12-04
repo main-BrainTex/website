@@ -17,7 +17,7 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
   { key: 'resources', items: ['glossary', 'faq'] },
 ]
   // Nella versione completa Investitori non sta nel menu ma solo nel footer (decisione 01/12/2026).
-  .map((g) => ({ ...g, items: g.items.filter((k) => isPublished(k) && !(IS_FULL_EDITION && k === 'investors')) }))
+  .map((g) => ({ ...g, items: g.items.filter((k) => isPublished(k)) }))
   .filter((g) => g.items.length > 0);
 ---
 

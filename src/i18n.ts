@@ -32,7 +32,7 @@ export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator', 'project'];
  * Pagine solo nella versione pubblica (decisione 01/12/2026): nella completa, chi valuta BrainTex non ne ha bisogno.
  * I collegamenti a queste pagine dalla completa portano al sito pubblico.
  */
-export const PUBLIC_ONLY_ROUTES: readonly RouteKey[] = ['about', 'careers', 'partners', 'press'];
+export const PUBLIC_ONLY_ROUTES: readonly RouteKey[] = ['about', 'careers', 'partners', 'press', 'investors'];
 
 /** true se la pagina esiste nell'edizione che si sta compilando. */
 export const isPublished = (key: RouteKey) =>
