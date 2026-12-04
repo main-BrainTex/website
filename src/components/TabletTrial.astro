@@ -5,6 +5,7 @@
 // Tutto gira nel browser; nessun dettaglio tecnico (niente soglie, telecamere o parametri dell'AI).
 import { SEVERITY_NAMES, type Severity } from '../data/samples';
 import { withBase, type Lang } from '../i18n';
+import FabricScanner from './FabricScanner.astro';
 
 interface Props {
   lang: Lang;
@@ -51,6 +52,7 @@ const t = {
     close: 'Chiudi il menu',
     views: {
       inspect: 'Ispezione',
+      piece: 'Scheda della pezza',
       history: 'Storico pezze',
       archive: 'Archivio',
       filters: 'Filtri',
@@ -62,6 +64,17 @@ const t = {
     lamp: 'Luce di allerta',
     lampOff: 'Luce spenta',
     lampOn: 'Luce accesa: {name}',
+    live: 'In diretta',
+    toConfirm: 'Da confermare',
+    pieceRows: [
+      ['Articolo', 'Esempio 100'],
+      ['Disegno e colore', 'Tinta unita, blu'],
+      ['Lotto', 'L-24'],
+      ['Altezza', '150 cm'],
+      ['Macchina', 'Telaio 07'],
+      ['Capitolato', 'Standard di esempio'],
+    ],
+    pieceLabel: 'Pezza',
     piece: 'Pezza {code}',
     meters: '{m} m ispezionati',
     proposal: 'BrainTex propone',
@@ -96,7 +109,7 @@ const t = {
     sent: 'Esempio: in reparto la pezza parte verso chi scegli tu, come il cliente, il confezionista o il laboratorio.',
     filtersText: 'Scegli cosa vedere sul tablet. BrainTex conta tutto comunque: nascondere una categoria non la fa sparire dal report.',
     show: 'Mostra sul tablet',
-    alarmsText: 'Scegli per quali categorie si accende la luce sopra il tablet: così guardi il tablet solo quando serve.',
+    alarmsText: 'Scegli per quali categorie si accende la luce sopra il tablet: così guardi il tablet solo quando serve. Nella vista in diretta l’allarme scatta se la stessa categoria si ripete 3 volte in 2 metri (regola di esempio).',
     lightFor: 'Accendi la luce',
     sound: 'Anche un avviso sonoro leggero',
     categoriesText: 'Le categorie di difetto, raggruppate, con la gravità prevista dal capitolato del cliente attivo.',
@@ -138,6 +151,7 @@ const t = {
     close: 'Close the menu',
     views: {
       inspect: 'Inspection',
+      piece: 'Piece record',
       history: 'Piece history',
       archive: 'Archive',
       filters: 'Filters',
@@ -149,6 +163,17 @@ const t = {
     lamp: 'Alert light',
     lampOff: 'Light off',
     lampOn: 'Light on: {name}',
+    live: 'Live',
+    toConfirm: 'To confirm',
+    pieceRows: [
+      ['Article', 'Sample 100'],
+      ['Pattern and colour', 'Plain, blue'],
+      ['Lot', 'L-24'],
+      ['Width', '150 cm'],
+      ['Machine', 'Loom 07'],
+      ['Specification', 'Sample standard'],
+    ],
+    pieceLabel: 'Piece',
     piece: 'Piece {code}',
     meters: '{m} m inspected',
     proposal: 'BrainTex suggests',
@@ -183,7 +208,7 @@ const t = {
     sent: 'Example: on the floor the piece goes to whoever you choose, such as the customer, the garment maker or the lab.',
     filtersText: 'Choose what to see on the tablet. BrainTex counts everything anyway: hiding a category does not remove it from the report.',
     show: 'Show on the tablet',
-    alarmsText: 'Choose which categories turn on the light above the tablet: you only look at the tablet when needed.',
+    alarmsText: 'Choose which categories turn on the light above the tablet: you only look at the tablet when needed. In the live view the alarm goes off when the same category occurs 3 times within 2 metres (sample rule).',
     lightFor: 'Turn on the light',
     sound: 'Also a soft sound alert',
     categoriesText: 'Defect categories, grouped, with the severity set by the active customer’s specification.',
@@ -305,6 +330,9 @@ const firstCat = CATS.find((c) => c.id === first.cat)!;
 
       {/* Ispezione */}
       <section class="view" data-view="inspect" aria-label={t.views.inspect}>
+        <p class="sub">{t.live}</p>
+        <FabricScanner lang={lang} />
+        <p class="sub">{t.toConfirm}</p>
         <div class="sig" data-sig>
           <img class="sig__img" src={withBase(`/schemi/${firstCat.sketch}.svg`)} alt={t.alt} width="240" height="160" data-sig-img />
           <div class="sig__body">
@@ -346,6 +374,24 @@ const firstCat = CATS.find((c) => c.id === first.cat)!;
         </div>
         <p class="sub">{t.log}</p>
         <ol class="plain log" data-log aria-live="polite"></ol>
+      </section>
+
+      {/* Scheda della pezza */}
+      <section class="view" data-view="piece" aria-label={t.views.piece} hidden>
+        <dl class="piece">
+          <div>
+            <dt>{t.pieceLabel}</dt>
+            <dd data-piece-code></dd>
+          </div>
+          {
+            t.pieceRows.map(([term, value]) => (
+              <div>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
       </section>
 
       {/* Storico */}
@@ -640,6 +686,23 @@ const firstCat = CATS.find((c) => c.id === first.cat)!;
 
   .view[hidden] {
     display: none;
+  }
+
+  .piece {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.75rem 1rem;
+    margin: 0;
+  }
+
+  .piece dt {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .piece dd {
+    margin: 0;
+    font-weight: 700;
   }
 
   .view__text,
@@ -1077,7 +1140,7 @@ const firstCat = CATS.find((c) => c.id === first.cat)!;
       }
     });
     const goto = (view: string) => {
-      qa('[data-view]').forEach((v) => (v.hidden = v.dataset.view !== view));
+      qa('section[data-view]').forEach((v) => (v.hidden = v.dataset.view !== view));
       qa<HTMLButtonElement>('[data-goto]').forEach((b) => (b.dataset.goto === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
       q('[data-view-title]').textContent = qa<HTMLButtonElement>('[data-goto]').find((b) => b.dataset.goto === view)!.textContent!.trim();
       if (view === 'history') renderHistory();
@@ -1096,6 +1159,9 @@ const firstCat = CATS.find((c) => c.id === first.cat)!;
       if (name) lampTimer = window.setTimeout(() => lamp(null), 4000);
     };
 
+    // Gli allarmi della vista in diretta (FabricScanner) accendono la stessa luce.
+    root.addEventListener('scanner-alarm', (e) => lamp((e as CustomEvent<{ name: string }>).detail.name));
+
     // ---- Ispezione ----------------------------------------------------------------------------------
     const log = (text: string, cls = '') => {
       const list = q('[data-log]');
@@ -1113,6 +1179,7 @@ const firstCat = CATS.find((c) => c.id === first.cat)!;
     };
     const header = () => {
       q('[data-piece-code]').textContent = fill(T.piece, { code: `P-0${pieceNo}` });
+      q('[data-view="piece"] [data-piece-code]').textContent = `P-0${pieceNo}`;
       const at = D.signals[Math.min(index, D.signals.length - 1)]?.at ?? 0;
       q('[data-piece-meters]').textContent = fill(T.meters, { m: fmt(index >= D.signals.length ? 50 : at) });
     };
