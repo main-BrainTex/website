@@ -1,0 +1,396 @@
+---
+// Lo scenario "la tua azienda" (solo versione completa, decisione 04/12/2026): accanto alla fabbrica di esempio, le
+// fasi del Configuratore e le stime del Calcolatore tradotte in metri e ore. Niente euro (stanno nel Calcolatore) e
+// nessun numero sulle prestazioni di BrainTex: i miglioramenti sono quelli che si aspetta il visitatore.
+import { EVENTS, NODES } from '../../data/factory';
+import { href, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    empty: 'Compila il Configuratore e il Calcolatore: qui la simulazione prende le tue fasi e i tuoi numeri.',
+    toConfigurator: 'Vai al Configuratore',
+    toCalculator: 'Vai al Calcolatore',
+    toggle: 'Mostra nella fabbrica solo le mie fasi',
+    phasesTitle: 'Le tue fasi',
+    absent: 'non nella tua azienda',
+    machines: { one: '1 macchina', many: '{n} macchine' },
+    yearTitle: 'Il tuo anno, con le tue stime',
+    rows: {
+      inspected: 'metri controllati',
+      scrapToday: 'metri scartati o declassati oggi',
+      reworkToday: 'metri rilavorati oggi',
+      scrapSaved: 'metri non più scartati',
+      reworkSaved: 'metri non più rilavorati',
+      hoursFreed: 'ore di controllo liberate',
+      claimsLess: 'contestazioni in meno',
+      downtimeLess: 'ore di fermo in meno',
+    },
+    perYear: 'all’anno',
+    perMonth: 'al mese',
+    noGains: 'Nel Calcolatore indica i miglioramenti che ti aspetti per vedere cosa cambia.',
+    eventsTitle: 'Gli eventi delle tue fasi',
+    play: 'Guardalo nella fabbrica',
+    note: 'Simulazione esemplificativa: eventi e risultati sono illustrativi. I numeri vengono dai tuoi dati e dalle tue stime.',
+    locale: 'it-IT',
+  },
+  en: {
+    empty: 'Fill in the Configurator and the Calculator: here the simulation picks up your stages and your figures.',
+    toConfigurator: 'Go to the Configurator',
+    toCalculator: 'Go to the Calculator',
+    toggle: 'Show only my stages in the mill',
+    phasesTitle: 'Your stages',
+    absent: 'not in your company',
+    machines: { one: '1 machine', many: '{n} machines' },
+    yearTitle: 'Your year, with your estimates',
+    rows: {
+      inspected: 'metres inspected',
+      scrapToday: 'metres wasted or downgraded today',
+      reworkToday: 'metres reworked today',
+      scrapSaved: 'metres no longer wasted',
+      reworkSaved: 'metres no longer reworked',
+      hoursFreed: 'inspection hours freed',
+      claimsLess: 'fewer claims',
+      downtimeLess: 'fewer downtime hours',
+    },
+    perYear: 'per year',
+    perMonth: 'per month',
+    noGains: 'Enter the improvements you expect in the Calculator to see what changes.',
+    eventsTitle: 'The events in your stages',
+    play: 'Watch it in the mill',
+    note: 'Illustrative simulation: events and results are examples. The figures come from your data and your estimates.',
+    locale: 'en-GB',
+  },
+}[lang];
+
+// Fasi del Configuratore → postazioni della fabbrica.
+const PHASE_NODE: Record<string, string> = {
+  telaio: 'tessitura',
+  maglieria: 'tessitura',
+  greggio: 'greggio',
+  finissaggio: 'finissaggio',
+  finito: 'controllo',
+  accettazione: 'confezionista',
+};
+const stations = NODES.filter((n) => n.kind === 'station' || n.key === 'confezionista');
+const events = EVENTS.filter((e) => stations.some((s) => s.key === e.origin));
+const texts = JSON.stringify({ phaseNode: PHASE_NODE, machines: t.machines, absent: t.absent, locale: t.locale });
+const ROWS = ['inspected', 'scrapToday', 'reworkToday', 'scrapSaved', 'reworkSaved', 'hoursFreed', 'claimsLess', 'downtimeLess'] as const;
+---
+
+<div class="yours" data-yours={texts}>
+  <div class="yours__empty" data-yours-empty>
+    <p>{t.empty}</p>
+    <p class="yours__links">
+      <a href={href('configurator', lang)}>{t.toConfigurator} →</a>
+      <a href={href('calculator', lang)}>{t.toCalculator} →</a>
+    </p>
+  </div>
+
+  <div class="yours__body" data-yours-body hidden>
+    <div class="yours__grid">
+      <div class="card">
+        <h3>{t.phasesTitle}</h3>
+        <ul class="plain yours__phases">
+          {
+            stations.map((n) => (
+              <li data-station={n.key}>
+                <span>{n.name[lang]}</span>
+                <span class="yours__count" data-station-count />
+              </li>
+            ))
+          }
+        </ul>
+        <button type="button" class="btn btn--ghost yours__toggle" aria-pressed="false" data-yours-toggle>{t.toggle}</button>
+      </div>
+
+      <div class="card">
+        <h3>{t.yearTitle}</h3>
+        <table class="yours__table">
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">{t.perYear}</th>
+              <th scope="col">{t.perMonth}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ROWS.map((k) => (
+                <tr data-yrow={k}>
+                  <th scope="row">{t.rows[k]}</th>
+                  <td data-y="year" />
+                  <td data-y="month" />
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="yours__hint" data-yours-nogains hidden>{t.noGains}</p>
+      </div>
+    </div>
+
+    <div class="yours__events" data-yours-events>
+      <h3>{t.eventsTitle}</h3>
+      <ul class="plain">
+        {
+          events.map((e) => (
+            <li data-event-origin={e.origin}>
+              <span class="yours__phase">{e.phase[lang]}</span>
+              <span>{e.title[lang]}</span>
+              <button type="button" class="yours__play" data-yours-play={e.key}>
+                {t.play}
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <p class="yours__note">{t.note}</p>
+</div>
+
+<style>
+  .yours {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .yours__empty p {
+    margin: 0 0 0.5rem;
+  }
+
+  .yours__empty[hidden],
+  .yours__body[hidden],
+  .yours__hint[hidden] {
+    display: none;
+  }
+
+  .yours__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-weight: 700;
+  }
+
+  .yours__body {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .yours__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+  }
+
+  .yours h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+  }
+
+  .yours__phases {
+    display: grid;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .yours__phases li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+  }
+
+  .yours__phases li.is-absent {
+    color: var(--text-muted);
+  }
+
+  .yours__count {
+    font-weight: 700;
+    color: var(--ok);
+    text-align: right;
+  }
+
+  .is-absent .yours__count {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .yours__toggle[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .yours__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .yours__table th,
+  .yours__table td {
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+    text-align: right;
+  }
+
+  .yours__table tbody th {
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .yours__table thead th {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .yours__table tr[hidden] {
+    display: none;
+  }
+
+  .yours__hint,
+  .yours__note {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .yours__events ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .yours__events li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .yours__events li[hidden] {
+    display: none;
+  }
+
+  .yours__phase {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .yours__play {
+    margin-left: auto;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .yours__play:focus-visible,
+  .yours__toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  import { onPlan } from '../../lib/plan-state';
+  import { initFactorySim } from '../../lib/factory/ui';
+
+  const root = __FULL_EDITION__ ? document.querySelector<HTMLElement>('[data-yours]') : null;
+  const simRoot = document.querySelector<HTMLElement>('[data-sim]');
+  if (__FULL_EDITION__ && root && simRoot) {
+    const T = JSON.parse(root.dataset.yours ?? '{}') as {
+      phaseNode: Record<string, string>;
+      machines: { one: string; many: string };
+      absent: string;
+      locale: string;
+    };
+    const fmt = new Intl.NumberFormat(T.locale, { maximumFractionDigits: 0 });
+    const toggle = root.querySelector<HTMLButtonElement>('[data-yours-toggle]')!;
+    let present = new Set<string>();
+
+    const applyMap = () => {
+      const on = toggle.getAttribute('aria-pressed') === 'true';
+      simRoot.querySelectorAll<SVGGElement>('[data-node]').forEach((n) => {
+        const station = root.querySelector(`[data-station="${n.dataset.node}"]`);
+        n.classList.toggle('is-absent', on && Boolean(station) && !present.has(n.dataset.node!));
+      });
+    };
+
+    onPlan((s) => {
+      const phases = (s.facts?.phases ?? {}) as Record<string, number>;
+      const calc = (s.facts?.calc ?? {}) as Record<string, number>;
+      const hasData = Object.keys(phases).length > 0 || Boolean(calc.meters);
+      root.querySelector<HTMLElement>('[data-yours-empty]')!.hidden = hasData;
+      root.querySelector<HTMLElement>('[data-yours-body]')!.hidden = !hasData;
+      if (!hasData) return;
+
+      // Fasi: quante macchine per postazione della fabbrica.
+      const perNode: Record<string, number> = {};
+      for (const [phase, n] of Object.entries(phases)) {
+        const node = T.phaseNode[phase];
+        if (node) perNode[node] = (perNode[node] ?? 0) + n;
+      }
+      present = new Set(Object.keys(perNode));
+      root.querySelectorAll<HTMLElement>('[data-station]').forEach((li) => {
+        const n = perNode[li.dataset.station!];
+        li.classList.toggle('is-absent', !n);
+        li.querySelector('[data-station-count]')!.textContent = n ? (n === 1 ? T.machines.one : T.machines.many.replace('{n}', String(n))) : T.absent;
+      });
+      root.querySelectorAll<HTMLElement>('[data-event-origin]').forEach((li) => (li.hidden = present.size > 0 && !present.has(li.dataset.eventOrigin!)));
+      applyMap();
+
+      // L'anno in metri e ore: numeri di oggi e miglioramenti attesi dal visitatore.
+      const g = (k: string) => (typeof calc[`gain-${k}`] === 'number' ? calc[`gain-${k}`] / 100 : null);
+      const scrapM = ((calc.meters ?? 0) * (calc.scrap ?? 0)) / 100;
+      const reworkM = ((calc.meters ?? 0) * (calc.rework ?? 0)) / 100;
+      const rows: Record<string, number | null> = {
+        inspected: calc.meters || null,
+        scrapToday: calc.meters ? scrapM : null,
+        reworkToday: calc.meters ? reworkM : null,
+        scrapSaved: g('scrap') === null ? null : scrapM * g('scrap')!,
+        reworkSaved: g('rework') === null ? null : reworkM * g('rework')!,
+        hoursFreed: g('inspection') === null ? null : (calc.hours ?? 0) * g('inspection')!,
+        claimsLess: g('claims') === null ? null : (calc.claims ?? 0) * g('claims')!,
+        downtimeLess: g('downtime') === null ? null : (calc.downtime ?? 0) * g('downtime')!,
+      };
+      for (const [k, v] of Object.entries(rows)) {
+        const tr = root.querySelector<HTMLElement>(`[data-yrow="${k}"]`)!;
+        tr.hidden = v === null;
+        if (v === null) continue;
+        tr.querySelector('[data-y="year"]')!.textContent = fmt.format(v);
+        tr.querySelector('[data-y="month"]')!.textContent = fmt.format(v / 12);
+      }
+      root.querySelector<HTMLElement>('[data-yours-nogains]')!.hidden = ['scrapSaved', 'reworkSaved', 'hoursFreed', 'claimsLess', 'downtimeLess'].some((k) => rows[k] !== null);
+    });
+
+    toggle.addEventListener('click', () => {
+      toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true'));
+      applyMap();
+    });
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-yours-play]');
+      if (!btn) return;
+      initFactorySim(simRoot).play(btn.dataset.yoursPlay!);
+      simRoot.scrollIntoView({ block: 'center' });
+    });
+  }
+</script>

@@ -407,6 +407,11 @@ const node = (key: string) => NODES.find((n) => n.key === key)!;
     stroke-dasharray: 6 5;
   }
 
+  /* Scenario "la tua azienda": le postazioni che il visitatore non ha restano in secondo piano. */
+  .map__node.is-absent {
+    opacity: 0.3;
+  }
+
   .map__node--dept text {
     font-size: 15px;
   }

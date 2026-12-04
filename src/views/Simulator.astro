@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import FactorySim from '../components/factory/FactorySim.astro';
+import YourScenario from '../components/factory/YourScenario.astro';
 import { EVENTS, TOUR } from '../data/factory';
 import { href, type Lang } from '../i18n';
 
@@ -21,6 +22,9 @@ const t = {
     lead: 'Un’azienda tessile intera, dalla tessitura al confezionista. Scorri le tappe o fai accadere tu gli eventi e guarda come cambiano le conseguenze nei reparti.',
     note: 'Simulazione esemplificativa: eventi e risultati sono illustrativi.',
     tourLabel: 'Tappe della visita',
+    yoursEyebrow: 'La tua azienda',
+    yoursTitle: 'La simulazione, con i tuoi numeri.',
+    yoursLead: 'Le fasi del tuo Configuratore e le stime del tuo Calcolatore, tradotte in metri e ore. Gli euro restano nel Calcolatore.',
     allEyebrow: 'Tutti gli eventi',
     allTitle: 'I momenti di una giornata in fabbrica.',
     allLead: 'Ogni evento ha due finali. La differenza non sta solo nel difetto fermato, ma in tutto ciò che succede dopo.',
@@ -40,6 +44,9 @@ const t = {
     lead: 'A whole textile company, from weaving to the garment maker. Scroll through the stops or trigger events yourself and see how the consequences change across departments.',
     note: 'Illustrative simulation: events and results are examples.',
     tourLabel: 'Tour stops',
+    yoursEyebrow: 'Your company',
+    yoursTitle: 'The simulation, with your figures.',
+    yoursLead: 'The stages from your Configurator and the estimates from your Calculator, turned into metres and hours. The euros stay in the Calculator.',
     allEyebrow: 'All events',
     allTitle: 'The moments of a day at the mill.',
     allLead: 'Every event has two endings. The difference is not just the defect that gets stopped, but everything that happens next.',
@@ -77,6 +84,17 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
       <div class="tour__sim">
         <FactorySim lang={lang} />
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="tua-azienda">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.yoursEyebrow}</p>
+        <h2>{t.yoursTitle}</h2>
+        <p class="lead">{t.yoursLead}</p>
+      </div>
+      <YourScenario lang={lang} />
     </div>
   </section>
 
