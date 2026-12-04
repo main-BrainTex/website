@@ -16,7 +16,7 @@ const { lang } = Astro.props;
 const t = UI[lang];
 const f = t.footer;
 const links = (
-  ['product', 'simulator', 'configurator', 'calculator', 'next', 'benefits', 'sustainability', 'about', 'careers', 'partners', 'investors', 'press', 'faq', 'glossary', 'contact'] as RouteKey[]
+  ['product', 'configurator', 'calculator', 'simulator', 'next', 'benefits', 'sustainability', 'about', 'careers', 'partners', 'investors', 'press', 'faq', 'glossary', 'contact'] as RouteKey[]
 ).filter(isPublished);
 // Nella versione pubblica, link all'area riservata (versione completa), se configurata.
 const reservedUrl = IS_FULL_EDITION ? '' : RESERVED_URL;

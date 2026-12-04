@@ -11,7 +11,7 @@ const { lang, routeKey } = Astro.props;
 const t = UI[lang];
 const other = LANGS.find((l) => l !== lang)!;
 // Nella completa (decisione 04/12/2026) niente gruppi: una voce per pagina, e Il prossimo passo come pulsante.
-const fullItems: RouteKey[] = ['product', 'simulator', 'configurator', 'calculator'];
+const fullItems: RouteKey[] = ['product', 'configurator', 'calculator', 'simulator'];
 const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
   { key: 'solution', items: ['product', 'simulator', 'benefits', 'sustainability'] },
   { key: 'collab', items: ['partners', 'investors', 'careers'] },
