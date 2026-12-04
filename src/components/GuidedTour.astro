@@ -407,6 +407,8 @@ const data = JSON.stringify({
 
       const go = (i: number) => {
         const s = steps[i];
+        // Dopo l'ultima tappa il giro si chiude e riporta all'inizio.
+        if (i >= steps.length) return finish();
         if (!s) return close();
         // La tappa è su un'altra pagina: ci si va, e la tappa viaggia nell'indirizzo.
         if (norm(new URL(s.url, location.href).pathname) !== here) {
@@ -437,6 +439,13 @@ const data = JSON.stringify({
         schedule();
         title.focus({ preventScroll: true });
       };
+
+      function finish() {
+        const start = steps[0];
+        close();
+        if (start && norm(new URL(start.url, location.href).pathname) !== here) location.href = start.url;
+        else scrollTo({ top: 0 });
+      }
 
       function close() {
         index = -1;
