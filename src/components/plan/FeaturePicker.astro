@@ -150,14 +150,17 @@ const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitl
 </style>
 
 <script>
-  import { setPlan } from '../../lib/plan-state';
+  import { keepForm, setPlan } from '../../lib/plan-state';
 
   const form = document.querySelector<HTMLFormElement>('[data-features]');
   if (form) {
+    // Campi ripristinati se il visitatore era già passato di qui (stessa scheda del browser).
+    const save = keepForm(form, 'funzioni');
     const T = JSON.parse(form.dataset.features ?? '{}') as { chosenOf: string; codes: string; summaryTitle: string; total: number };
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="feature"]')];
 
     const update = () => {
+      save();
       const on = boxes.filter((b) => b.checked);
       form.querySelector('[data-features-count]')!.textContent = T.chosenOf.replace('{n}', String(on.length)).replace('{tot}', String(T.total));
       // Nel riepilogo: la riga dei codici (formato fisso, per l'analisi) e poi le funzioni per nome.

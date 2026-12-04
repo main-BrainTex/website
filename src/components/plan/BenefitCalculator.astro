@@ -728,10 +728,12 @@ const labels = JSON.stringify({
 </style>
 
 <script>
-  import { setPlan } from '../../lib/plan-state';
+  import { keepForm, setPlan } from '../../lib/plan-state';
 
   const form = document.querySelector<HTMLFormElement>('[data-ecalc]');
   if (form) {
+    // Campi ripristinati se il visitatore era già passato di qui (stessa scheda del browser).
+    const save = keepForm(form, 'calcolo');
     const L = JSON.parse(form.dataset.ecalc ?? '{}') as Record<string, string> & {
       items: Record<string, string>;
       indirect: Record<string, string>;
@@ -753,6 +755,7 @@ const labels = JSON.stringify({
     const li = (text: string) => Object.assign(document.createElement('li'), { textContent: text });
 
     const update = () => {
+      save();
       // 1) Costo di oggi
       const scrapM = (v('meters') * v('scrap')) / 100;
       const reworkM = (v('meters') * v('rework')) / 100;

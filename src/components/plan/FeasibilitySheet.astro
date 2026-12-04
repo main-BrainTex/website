@@ -203,14 +203,17 @@ const texts = JSON.stringify({ summaryTitle: t.summaryTitle });
 </style>
 
 <script>
-  import { setPlan } from '../../lib/plan-state';
+  import { keepForm, setPlan } from '../../lib/plan-state';
 
   const form = document.querySelector<HTMLFormElement>('[data-site-sheet]');
   if (form) {
+    // Campi ripristinati se il visitatore era già passato di qui (stessa scheda del browser).
+    const save = keepForm(form, 'reparto');
     const T = JSON.parse(form.dataset.siteSheet ?? '{}') as { summaryTitle: string };
     const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-label]')];
 
     const update = () => {
+      save();
       setPlan({
         site: {
           title: T.summaryTitle,
