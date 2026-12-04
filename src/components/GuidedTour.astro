@@ -1,7 +1,8 @@
 ---
-// Giro guidato della versione completa (decisione 04/12/2026): tappe tra le pagine lungo il percorso capire → provare →
-// valutare → preparare → mandare. La pagina si oscura e resta in evidenza l'elemento da guardare, che si può usare.
-// La tappa viaggia nell'indirizzo (?giro=N), quindi niente memoria del browser. Parte dal pulsante in home o dal footer.
+// Giri guidati della versione completa (decisione 04/12/2026). "percorso": tappe tra le pagine lungo capire → provare →
+// valutare → preparare → mandare, parte dal pulsante in home o dal footer. "glossario": come si usa il glossario tessile,
+// parte dal pulsante nella pagina. La pagina si oscura e resta in evidenza l'elemento da guardare, che si può usare.
+// Giro e tappa viaggiano nell'indirizzo (?giro=N per il percorso, ?giro=glossario-N), quindi niente memoria del browser.
 import { href, type Lang, type RouteKey } from '../i18n';
 
 interface Props {
@@ -19,7 +20,7 @@ const PHASE = {
   send: { it: 'Mandare', en: 'Send' },
 };
 
-const STEPS: Step[] = [
+const PATH_STEPS: Step[] = [
   {
     page: 'home',
     target: '.scanner',
@@ -112,6 +113,70 @@ const STEPS: Step[] = [
   },
 ];
 
+const GLOSSARY_PHASE = { it: 'Glossario tessile', en: 'Textile glossary' };
+const GLOSSARY_STEPS: Step[] = [
+  {
+    page: 'glossary',
+    target: '.gl__search',
+    phase: GLOSSARY_PHASE,
+    title: { it: 'Cerca una parola', en: 'Search for a word' },
+    text: {
+      it: 'Scrivi un termine, un difetto o un nome di reparto: la ricerca guarda anche gli altri nomi e le descrizioni.',
+      en: 'Type a term, a defect or a shop-floor name: the search also looks at the other names and the descriptions.',
+    },
+  },
+  {
+    page: 'glossary',
+    target: '#difetti .gl__group',
+    phase: GLOSSARY_PHASE,
+    title: { it: 'I difetti, fase per fase', en: 'Defects, stage by stage' },
+    text: {
+      it: 'La guida ai difetti segue il percorso del tessuto: ogni fase ha i suoi. Tocca un nome per aprirlo.',
+      en: 'The defect guide follows the fabric’s path: every stage has its own. Tap a name to open it.',
+    },
+  },
+  {
+    page: 'glossary',
+    target: '#difetti .gl__item',
+    phase: GLOSSARY_PHASE,
+    title: { it: 'Dentro un difetto', en: 'Inside a defect' },
+    text: {
+      it: 'Gli altri nomi con cui lo chiamano, uno schema, come si riconosce e da dove nasce di solito.',
+      en: 'The other names it goes by, a sketch, how to spot it and where it usually comes from.',
+    },
+  },
+  {
+    page: 'glossary',
+    target: '.machine',
+    phase: GLOSSARY_PHASE,
+    title: { it: 'Le macchine', en: 'The machines' },
+    text: {
+      it: 'Uno schema per macchina: i numeri seguono il percorso del tessuto. Sotto, i difetti che nascono lì, con il collegamento alla loro scheda.',
+      en: 'One sketch per machine: the numbers follow the fabric’s path. Below, the defects that start there, linked to their entry.',
+    },
+  },
+  {
+    page: 'glossary',
+    target: '#termini .gl__group',
+    phase: GLOSSARY_PHASE,
+    title: { it: 'Le parole, dalla fibra alla confezione', en: 'The words, from fibre to garment' },
+    text: {
+      it: 'I termini sono raggruppati dalle fibre fino alla confezione, e accanto a ciascuno ci sono i nomi che si sentono in reparto.',
+      en: 'Terms are grouped from fibres all the way to garment making, each with the names you hear on the shop floor.',
+    },
+  },
+  {
+    page: 'glossary',
+    target: '.gl__feedback',
+    phase: GLOSSARY_PHASE,
+    title: { it: 'Una lingua che cresce', en: 'A language that grows' },
+    text: {
+      it: 'Manca una parola, o in reparto la chiamate in un altro modo? Suggeriscila: il glossario cresce con chi lo usa.',
+      en: 'A word is missing, or you call it something else on the floor? Suggest it: the glossary grows with the people who use it.',
+    },
+  },
+];
+
 const t = {
   it: { label: 'Giro guidato', step: 'Tappa {n} di {tot}', back: 'Indietro', next: 'Avanti', done: 'Fine', close: 'Chiudi il giro guidato' },
   en: { label: 'Guided tour', step: 'Stop {n} of {tot}', back: 'Back', next: 'Next', done: 'Finish', close: 'Close the guided tour' },
@@ -119,7 +184,12 @@ const t = {
 
 const data = JSON.stringify({
   t,
-  steps: STEPS.map((s) => ({ url: href(s.page, lang), target: s.target, phase: s.phase[lang], title: s.title[lang], text: s.text[lang] })),
+  tours: Object.fromEntries(
+    Object.entries({ percorso: PATH_STEPS, glossario: GLOSSARY_STEPS }).map(([name, steps]) => [
+      name,
+      steps.map((s) => ({ url: href(s.page, lang), target: s.target, phase: s.phase[lang], title: s.title[lang], text: s.text[lang] })),
+    ]),
+  ),
 });
 ---
 
@@ -290,7 +360,11 @@ const data = JSON.stringify({
     const root = document.querySelector<HTMLElement>('[data-guide]');
     if (root) {
       type S = { url: string; target: string; phase: string; title: string; text: string };
-      const { t, steps } = JSON.parse(root.dataset.guide ?? '{}') as { t: Record<string, string>; steps: S[] };
+      const { t, tours } = JSON.parse(root.dataset.guide ?? '{}') as { t: Record<string, string>; tours: Record<string, S[]> };
+      let tour = 'percorso';
+      let steps: S[] = tours[tour];
+      // ?giro=3 per il percorso, ?giro=glossario-3 per gli altri giri.
+      const param = (name: string, n: number) => (name === 'percorso' ? String(n) : `${name}-${n}`);
       const q = <E extends Element>(s: string) => root.querySelector<E>(s)!;
       const spot = q<HTMLElement>('[data-guide-spot]');
       const title = q<HTMLElement>('[data-guide-title]');
@@ -326,7 +400,7 @@ const data = JSON.stringify({
         if (!s) return close();
         // La tappa è su un'altra pagina: ci si va, e la tappa viaggia nell'indirizzo.
         if (norm(new URL(s.url, location.href).pathname) !== here) {
-          location.href = `${s.url}?giro=${i + 1}`;
+          location.href = `${s.url}?giro=${param(tour, i + 1)}`;
           return;
         }
         index = i;
@@ -335,6 +409,7 @@ const data = JSON.stringify({
         const found = document.querySelector(s.target);
         const fold = found?.querySelector<HTMLDetailsElement>('details[data-fold]') ?? found?.closest<HTMLDetailsElement>('details[data-fold]');
         if (fold) fold.open = true;
+        if (found instanceof HTMLDetailsElement) found.open = true;
         resize.disconnect();
         target = fold ?? found;
         if (target) {
@@ -371,21 +446,28 @@ const data = JSON.stringify({
       addEventListener('resize', schedule);
 
       // Pulsanti "Fai il giro guidato": partono senza ricaricare la pagina.
+      const begin = (name: string, i: number) => {
+        tour = tours[name] ? name : 'percorso';
+        steps = tours[tour];
+        go(i);
+      };
       document.querySelectorAll<HTMLAnchorElement>('[data-guide-start]').forEach((a) =>
         a.addEventListener('click', (e) => {
           e.preventDefault();
-          go(0);
+          begin(a.dataset.guideStart || 'percorso', 0);
         }),
       );
 
       const params = new URLSearchParams(location.search);
-      const start = Number(params.get('giro'));
-      if (start >= 1 && start <= steps.length) {
+      const m = /^(?:([a-z]+)-)?(\d+)$/.exec(params.get('giro') ?? '');
+      const name = m?.[1] ?? 'percorso';
+      const start = Number(m?.[2]);
+      if (m && tours[name] && start >= 1 && start <= tours[name].length) {
         params.delete('giro');
         const rest = params.toString();
         history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
         // Dopo il caricamento, così le altre parti della pagina (sezioni apribili, simulatore) sono pronte.
-        requestAnimationFrame(() => go(start - 1));
+        requestAnimationFrame(() => begin(name, start - 1));
       }
     }
   }

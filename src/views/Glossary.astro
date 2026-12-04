@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { DEFECT_PHASES, DEFECTS, MACHINES, TERM_GROUPS, TERMS, type DefectPhase, type TermGroup } from '../data/glossary';
+import { IS_FULL_EDITION } from '../config';
 import { canonical, href, withBase, type Lang } from '../i18n';
 
 interface Props {
@@ -17,6 +18,7 @@ const t = {
     eyebrow: 'Glossario tessile',
     h1: 'Le parole del tessile, anche quelle di reparto.',
     lead: 'Ogni mestiere ha la sua lingua. Qui trovi i difetti più comuni del tessuto e i termini che si sentono ogni giorno tra telai, tintorie, specole e tavoli di taglio.',
+    guide: 'Come si usa: fai il giro guidato',
     search: 'Cerca un termine o un difetto',
     searchPlaceholder: 'Es. cimosa, rameuse, trama mancante…',
     noResults: 'Nessun risultato. Forse la chiamate in un altro modo? Diccelo qui sotto.',
@@ -45,6 +47,7 @@ const t = {
     eyebrow: 'Textile glossary',
     h1: 'The words of textiles, shop-floor jargon included.',
     lead: 'Every trade has its own language. Here you will find the most common fabric defects and the terms heard every day among looms, dye houses, inspection tables and cutting tables.',
+    guide: 'How to use it: take the guided tour',
     search: 'Search for a term or a defect',
     searchPlaceholder: 'E.g. selvedge, stenter, mispick…',
     noResults: 'No results. Maybe you call it something else? Let us know below.',
@@ -88,7 +91,17 @@ const jsonLd = {
 ---
 
 <Base lang={lang} routeKey="glossary" title={t.title} description={t.description} jsonLd={jsonLd}>
-  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
+  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead}>
+    {
+      IS_FULL_EDITION && (
+        <p class="gl__guide">
+          <a class="btn btn--ghost" href="?giro=glossario-1" data-guide-start="glossario">
+            {t.guide}
+          </a>
+        </p>
+      )
+    }
+  </PageHero>
 
   <div class="gl" data-glossary>
     <div class="wrap gl__search" role="search">
@@ -225,6 +238,10 @@ const jsonLd = {
 </Base>
 
 <style>
+  .gl__guide {
+    margin-top: 1.5rem;
+  }
+
   .gl__search {
     display: grid;
     gap: 0.5rem;
