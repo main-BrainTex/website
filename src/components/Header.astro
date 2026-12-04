@@ -10,13 +10,14 @@ interface Props {
 const { lang, routeKey } = Astro.props;
 const t = UI[lang];
 const other = LANGS.find((l) => l !== lang)!;
+// Nella completa (decisione 04/12/2026) niente gruppi: una voce per pagina, e Il prossimo passo come pulsante.
+const fullItems: RouteKey[] = ['product', 'simulator', 'configurator', 'calculator'];
 const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
-  { key: 'solution', items: ['product', 'simulator', 'project', 'benefits', 'sustainability'] },
+  { key: 'solution', items: ['product', 'simulator', 'benefits', 'sustainability'] },
   { key: 'collab', items: ['partners', 'investors', 'careers'] },
   { key: 'company', items: ['about', 'press'] },
   { key: 'resources', items: ['glossary', 'faq'] },
 ]
-  // Nella versione completa Investitori non sta nel menu ma solo nel footer (decisione 01/12/2026).
   .map((g) => ({ ...g, items: g.items.filter((k) => isPublished(k)) }))
   .filter((g) => g.items.length > 0);
 ---
@@ -41,6 +42,21 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
     </button>
 
     <nav id="site-nav" class="site-nav" aria-label={t.mainNav}>
+      {
+        IS_FULL_EDITION && (
+          <ul class="site-nav__flat">
+            {fullItems.map((key) => (
+              <li>
+                <a class="site-nav__link" href={href(key, lang)} aria-current={routeKey === key ? 'page' : undefined}>
+                  {t.nav[key]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        !IS_FULL_EDITION && (
       <ul class="site-nav__groups">
         {
           groups.map((g) => (
@@ -62,14 +78,21 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
           ))
         }
       </ul>
-      {/* Nella pubblica il pulsante in evidenza è "Richiedi una demo" e Contatti diventa un collegamento semplice (decisione 01/12/2026). */}
-      <a
-        class:list={[IS_FULL_EDITION ? 'btn site-nav__cta' : 'site-nav__link']}
-        href={href('contact', lang)}
-        aria-current={routeKey === 'contact' ? 'page' : undefined}
-      >
-        {t.nav.contact}
-      </a>
+        )
+      }
+      {/* Nella pubblica il pulsante in evidenza è "Richiedi una demo" e Contatti è un collegamento semplice (01/12/2026);
+          nella completa il pulsante è "Il prossimo passo" (04/12/2026). */}
+      {
+        IS_FULL_EDITION ? (
+          <a class="btn site-nav__cta" href={href('next', lang)} aria-current={routeKey === 'next' ? 'page' : undefined}>
+            {t.nav.next}
+          </a>
+        ) : (
+          <a class="site-nav__link" href={href('contact', lang)} aria-current={routeKey === 'contact' ? 'page' : undefined}>
+            {t.nav.contact}
+          </a>
+        )
+      }
       <a
         class="site-nav__lang"
         href={href(routeKey ?? 'home', other)}
@@ -115,7 +138,8 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
     margin-left: auto;
   }
 
-  .site-nav__groups {
+  .site-nav__groups,
+  .site-nav__flat {
     display: flex;
     gap: 1.75rem;
     margin: 0;
@@ -330,9 +354,14 @@ const groups: { key: keyof typeof t.navGroups; items: RouteKey[] }[] = [
       border-bottom: 1px solid var(--line);
     }
 
-    .site-nav__groups {
+    .site-nav__groups,
+    .site-nav__flat {
       flex-direction: column;
       gap: 0;
+    }
+
+    .site-nav__flat .site-nav__link {
+      display: block;
     }
 
     .nav-group__btn {

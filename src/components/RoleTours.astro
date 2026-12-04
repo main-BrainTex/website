@@ -11,12 +11,19 @@ type L = Record<Lang, string>;
 type Stop = { key: RouteKey; hash: string; title: L; text: L };
 type Role = { id: string; name: L; intro: L; stops: Stop[] };
 
-// L'ultima tappa è sempre il catalogo dei benefici già filtrato sul ruolo (stessi codici di src/data/benefits.ts).
+// Tutte le tappe restano nella riservata. L'ultima è il Simulatore con la lente del ruolo già scelta e la modalità
+// completa aperta (decisione 04/12/2026); per l'IT, che nel Simulatore non ha una lente, i benefici del ruolo in Prodotto.
+const lensFor = (lens: string): Stop => ({
+  key: 'simulator',
+  hash: `?lente=${lens}#demo`,
+  title: { it: 'La giornata con i tuoi occhi', en: 'The day through your eyes' },
+  text: { it: 'Il simulatore con in primo piano gli eventi del tuo ruolo.', en: 'The simulator with your role’s events in the foreground.' },
+});
 const benefitsFor = (role: string): Stop => ({
-  key: 'benefits',
-  hash: `?ruolo=${role}`,
-  title: { it: 'I benefici per il tuo ruolo', en: 'Benefits for your role' },
-  text: { it: 'Il catalogo già filtrato sul tuo ruolo.', en: 'The catalogue already filtered for your role.' },
+  key: 'product',
+  hash: `?ruolo=${role}#benefici`,
+  title: { it: 'Cosa cambia per te', en: 'What changes for you' },
+  text: { it: 'I benefici già filtrati sul tuo ruolo.', en: 'The benefits already filtered for your role.' },
 });
 
 const ROLES: Role[] = [
@@ -25,9 +32,10 @@ const ROLES: Role[] = [
     name: { it: 'Direzione', en: 'Management' },
     intro: { it: 'Il quadro d’insieme: cosa cambia in azienda e quanto vale.', en: 'The big picture: what changes in the company and what it is worth.' },
     stops: [
-      { key: 'simulator', hash: '', title: { it: 'Il simulatore', en: 'The simulator' }, text: { it: 'La stessa giornata, senza e con BrainTex, in tutti i reparti.', en: 'The same day, without and with BrainTex, across all departments.' } },
-      { key: 'project', hash: '#calcolatore', title: { it: 'Il calcolatore', en: 'The calculator' }, text: { it: 'Quanto vale nella tua produzione, con i tuoi numeri.', en: 'What it is worth in your production, with your own figures.' } },
+      { key: 'calculator', hash: '', title: { it: 'Il calcolatore', en: 'The calculator' }, text: { it: 'Quanto vale nella tua produzione, con i tuoi numeri.', en: 'What it is worth in your production, with your own figures.' } },
       { key: 'product', hash: '#cruscotto', title: { it: 'Il cruscotto', en: 'The dashboard' }, text: { it: 'Dove si perde qualità, per macchina, articolo e turno.', en: 'Where quality is lost, by machine, article and shift.' } },
+      benefitsFor('direzione'),
+      lensFor('direzione'),
     ],
   },
   {
@@ -38,6 +46,7 @@ const ROLES: Role[] = [
       { key: 'product', hash: '#report', title: { it: 'Il report di una pezza', en: 'A piece report' }, text: { it: 'Anagrafica, mappa, difetti, commenti e gemello digitale.', en: 'Details, map, defects, comments and digital twin.' } },
       { key: 'product', hash: '#prova', title: { it: 'Prova il tablet', en: 'Try the tablet' }, text: { it: 'Conferma o scarta le segnalazioni e guarda BrainTex imparare.', en: 'Confirm or dismiss alerts and watch BrainTex learn.' } },
       { key: 'glossary', hash: '#difetti', title: { it: 'La guida ai difetti', en: 'The defect guide' }, text: { it: 'Nomi, cause e come si riconoscono, fase per fase.', en: 'Names, causes and how to spot them, stage by stage.' } },
+      lensFor('qualita'),
     ],
   },
   {
@@ -45,9 +54,9 @@ const ROLES: Role[] = [
     name: { it: 'Produzione e manutenzione', en: 'Production and maintenance' },
     intro: { it: 'Fermare il guasto quando nasce, non dopo decine di metri.', en: 'Stopping a fault when it starts, not dozens of metres later.' },
     stops: [
-      { key: 'simulator', hash: '', title: { it: 'Il simulatore', en: 'The simulator' }, text: { it: 'Un ago rotto, una pezza da fermare: come cambia la giornata.', en: 'A broken needle, a piece to stop: how the day changes.' } },
       { key: 'product', hash: '#come-ragiona', title: { it: 'Come ragiona', en: 'How it thinks' }, text: { it: 'Dialoga con la macchina: avvisa o la ferma.', en: 'It talks to the machine: it alerts or stops it.' } },
-      { key: 'project', hash: '#configura', title: { it: 'Configura la tua linea', en: 'Configure your line' }, text: { it: 'Dove si installa sulle tue macchine e cosa ricevi.', en: 'Where it fits on your machines and what you get.' } },
+      { key: 'configurator', hash: '', title: { it: 'Configura la tua linea', en: 'Configure your line' }, text: { it: 'Dove si installa sulle tue macchine e cosa ricevi.', en: 'Where it fits on your machines and what you get.' } },
+      lensFor('manutenzione'),
     ],
   },
   {
@@ -56,8 +65,8 @@ const ROLES: Role[] = [
     intro: { it: 'Dati per rispondere ai clienti e per farsi scegliere.', en: 'Data to answer customers and to be chosen.' },
     stops: [
       { key: 'product', hash: '#report', title: { it: 'Il report di una pezza', en: 'A piece report' }, text: { it: 'La risposta pronta a una contestazione.', en: 'A ready answer to a claim.' } },
-      { key: 'simulator', hash: '', title: { it: 'Il confezionista nel simulatore', en: 'The garment maker in the simulator' }, text: { it: 'Con la mappa dei difetti il taglio li evita e la fiducia nel fornitore cresce.', en: 'With the defect map, cutting avoids defects and trust in the supplier grows.' } },
-      { key: 'sustainability', hash: '', title: { it: 'La sostenibilità', en: 'Sustainability' }, text: { it: 'Meno spreco e dati utili per le nuove norme.', en: 'Less waste and data useful for new regulations.' } },
+      benefitsFor('commerciale'),
+      lensFor('commerciale'),
     ],
   },
   {
@@ -66,8 +75,9 @@ const ROLES: Role[] = [
     intro: { it: 'I dati di qualità dentro i sistemi che usate già.', en: 'Quality data inside the systems you already use.' },
     stops: [
       { key: 'product', hash: '#cruscotto', title: { it: 'Il cruscotto', en: 'The dashboard' }, text: { it: 'Dove convergono i dati di tutte le fasi.', en: 'Where the data of every stage converge.' } },
-      { key: 'project', hash: '#fattibilita', title: { it: 'Prepara il sopralluogo', en: 'Prepare the site visit' }, text: { it: 'Gestionale, rete e spazio in reparto: le informazioni da raccogliere prima.', en: 'Management system, network and space on the floor: the information to gather first.' } },
+      { key: 'next', hash: '#fattibilita', title: { it: 'Prepara il sopralluogo', en: 'Prepare the site visit' }, text: { it: 'Gestionale, rete e spazio in reparto: le informazioni da raccogliere prima.', en: 'Management system, network and space on the floor: the information to gather first.' } },
       { key: 'faq', hash: '#gestionali', title: { it: 'La domanda sul gestionale', en: 'The ERP question' }, text: { it: 'Come arrivano i dati ai sistemi aziendali.', en: 'How the data reach company systems.' } },
+      benefitsFor('it'),
     ],
   },
   {
@@ -77,6 +87,7 @@ const ROLES: Role[] = [
     stops: [
       { key: 'product', hash: '#prova', title: { it: 'Prova il tablet', en: 'Try the tablet' }, text: { it: 'Le segnalazioni come le vedresti in reparto.', en: 'Alerts as you would see them on the floor.' } },
       { key: 'product', hash: '#conto-terzi', title: { it: 'Il benessere di chi controlla', en: 'Inspectors’ well-being' }, text: { it: 'Vista, postura e concentrazione: cosa cambia.', en: 'Eyes, posture and focus: what changes.' } },
+      lensFor('operatore'),
     ],
   },
 ];
@@ -120,7 +131,7 @@ const t = {
         <div class="tours__panel" role="tabpanel" id={`tour-${r.id}`} aria-labelledby={`tour-tab-${r.id}`} tabindex="0" data-tour-panel>
           <p class="tours__intro">{r.intro[lang]}</p>
           <ol class="plain tours__stops">
-            {[...r.stops, benefitsFor(r.id)].map((s, i) => (
+            {r.stops.map((s, i) => (
               <li>
                 <a class="card tours__stop" href={`${href(s.key, lang)}${s.hash}`}>
                   <span class="tours__num" aria-hidden="true">{i + 1}</span>

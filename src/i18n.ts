@@ -8,7 +8,9 @@ export const ROUTES = {
   home: { it: '/', en: '/en' },
   product: { it: '/prodotto', en: '/en/product' },
   simulator: { it: '/simulatore', en: '/en/simulator' },
-  project: { it: '/progetto', en: '/en/project' },
+  configurator: { it: '/configuratore', en: '/en/configurator' },
+  calculator: { it: '/calcolatore', en: '/en/calculator' },
+  next: { it: '/prossimo-passo', en: '/en/next-step' },
   benefits: { it: '/benefici', en: '/en/benefits' },
   about: { it: '/chi-siamo', en: '/en/about' },
   careers: { it: '/lavora-con-noi', en: '/en/careers' },
@@ -26,13 +28,13 @@ export const ROUTES = {
 export type RouteKey = keyof typeof ROUTES;
 
 /** Pagine solo nella versione completa (area riservata): nella versione pubblica non vengono generate. */
-export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator', 'project'];
+export const FULL_ONLY_ROUTES: readonly RouteKey[] = ['simulator', 'configurator', 'calculator', 'next'];
 
 /**
  * Pagine solo nella versione pubblica (decisione 01/12/2026): nella completa, chi valuta BrainTex non ne ha bisogno.
  * I collegamenti a queste pagine dalla completa portano al sito pubblico.
  */
-export const PUBLIC_ONLY_ROUTES: readonly RouteKey[] = ['about', 'careers', 'partners', 'press', 'investors'];
+export const PUBLIC_ONLY_ROUTES: readonly RouteKey[] = ['about', 'careers', 'partners', 'press', 'investors', 'benefits', 'sustainability', 'contact'];
 
 /** true se la pagina esiste nell'edizione che si sta compilando. */
 export const isPublished = (key: RouteKey) =>
@@ -50,6 +52,8 @@ export function withBase(path: string): string {
 
 /** Link interno a una pagina nella lingua data. */
 export function href(key: RouteKey, lang: Lang): string {
+  // Nella completa il contatto è "Il prossimo passo" (decisione 04/12/2026): lì arrivano anche ?chi=, ?tema= e ?domanda=.
+  if (IS_FULL_EDITION && key === 'contact') return withBase(ROUTES.next[lang]);
   // Nella completa, le pagine solo pubbliche si aprono sul sito pubblico.
   if (IS_FULL_EDITION && PUBLIC_ONLY_ROUTES.includes(key)) return `${PUBLIC_SITE_URL}${ROUTES[key][lang].slice(1)}`;
   return withBase(ROUTES[key][lang]);
@@ -73,7 +77,9 @@ export const UI = {
     nav: {
       product: 'Prodotto',
       simulator: 'Simulatore',
-      project: 'Il tuo progetto',
+      configurator: 'Configuratore',
+      calculator: 'Calcolatore',
+      next: 'Il prossimo passo',
       benefits: 'Benefici',
       about: 'Chi siamo',
       careers: 'Lavora con noi',
@@ -117,7 +123,9 @@ export const UI = {
     nav: {
       product: 'Product',
       simulator: 'Simulator',
-      project: 'Your project',
+      configurator: 'Configurator',
+      calculator: 'Calculator',
+      next: 'Your next step',
       benefits: 'Benefits',
       about: 'About us',
       careers: 'Careers',

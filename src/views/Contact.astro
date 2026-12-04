@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ContactForm from '../components/ContactForm.astro';
-import { formatAddress, IS_FULL_EDITION, SITE } from '../config';
+import { formatAddress, SITE } from '../config';
 import type { Lang } from '../i18n';
 
 interface Props {
@@ -17,9 +17,7 @@ const t = {
       'Contatta BrainTex: informazioni sul prodotto, candidature, agenti, investitori, partner, fornitori e stampa. Sede operativa a Biella, nel distretto tessile.',
     eyebrow: 'Contatti',
     h1: 'Parliamone.',
-    lead: IS_FULL_EDITION
-      ? 'Domande sul prodotto, una demo, l’analisi di fattibilità o il riepilogo del tuo progetto: scrivici e ti rispondiamo noi.'
-      : 'Informazioni sul prodotto, candidature, collaborazioni, proposte di fornitura o richieste dalla stampa: scrivici e ti rispondiamo noi.',
+    lead: 'Informazioni sul prodotto, candidature, collaborazioni, proposte di fornitura o richieste dalla stampa: scrivici e ti rispondiamo noi.',
     formTitle: 'Scrivici',
     nextTitle: 'Cosa succede dopo',
     next: [
@@ -39,9 +37,7 @@ const t = {
       'Contact BrainTex: product information, applications, agents, investors, partners, suppliers and press. Operational site in Biella, in the textile district.',
     eyebrow: 'Contact',
     h1: 'Let’s talk.',
-    lead: IS_FULL_EDITION
-      ? 'Product questions, a demo, the feasibility study or the summary of your project: write to us and we will get back to you.'
-      : 'Product information, applications, partnerships, supply proposals or press enquiries: write to us and we will get back to you.',
+    lead: 'Product information, applications, partnerships, supply proposals or press enquiries: write to us and we will get back to you.',
     formTitle: 'Write to us',
     nextTitle: 'What happens next',
     next: [

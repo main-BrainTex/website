@@ -1,0 +1,54 @@
+---
+// Calcolatore del valore (solo versione completa, pagina propria dal 04/12/2026): costo della non qualità, miglioramenti
+// attesi dal visitatore e benefici indiretti, sostenibilità e norme comprese. Le cifre restano nella scheda del browser.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
+import { href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    title: 'Calcolatore: quanto vale BrainTex nella tua produzione',
+    description: 'Parti dai tuoi numeri: quanto costa oggi la non qualità, i miglioramenti che ti aspetti e i benefici che non stanno in una fattura.',
+    eyebrow: 'Calcolatore',
+    h1: 'Quanto ti costa oggi la non qualità, e quanto vale cambiare?',
+    lead: 'Parti dai tuoi numeri di oggi, aggiungi i miglioramenti che ti aspetti e dai un peso ai benefici che non stanno in una fattura. I numeri sono tuoi e restano nel tuo browser.',
+    partsTitle: 'Tre parti: il costo di oggi, i miglioramenti che ti aspetti, i benefici indiretti.',
+    ctaTitle: 'Hai fatto i conti.',
+    ctaText: 'Il risultato è già nel riepilogo: scegli il prossimo passo e ne parliamo con i tuoi numeri davanti.',
+    ctaButton: 'Il prossimo passo',
+  },
+  en: {
+    title: 'Calculator: what BrainTex is worth in your production',
+    description: 'Start from your own figures: what poor quality costs you today, the improvements you expect and the benefits that never appear on an invoice.',
+    eyebrow: 'Calculator',
+    h1: 'What does poor quality cost you today, and what is change worth?',
+    lead: 'Start from today’s figures, add the improvements you expect and weigh the benefits that never appear on an invoice. The figures are yours and stay in your browser.',
+    partsTitle: 'Three parts: today’s cost, the improvements you expect, the indirect benefits.',
+    ctaTitle: 'You have done the maths.',
+    ctaText: 'The result is already in the summary: pick your next step and we will talk with your figures in front of us.',
+    ctaButton: 'Your next step',
+  },
+}[lang];
+---
+
+<Base lang={lang} routeKey="calculator" title={t.title} description={t.description}>
+  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
+
+  <section class="section" id="calcolatore">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <h2>{t.partsTitle}</h2>
+      </div>
+      <BenefitCalculator lang={lang} />
+    </div>
+  </section>
+
+  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('next', lang)} />
+</Base>

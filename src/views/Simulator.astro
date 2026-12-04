@@ -26,10 +26,10 @@ const t = {
     allLead: 'Ogni evento ha due finali. La differenza non sta solo nel difetto fermato, ma in tutto ciò che succede dopo.',
     without: 'Senza BrainTex',
     with: 'Con BrainTex',
-    seeAll: 'Tutti i benefici, per area e per ruolo',
+    onward: 'Ora porta la simulazione sulla tua linea: il Configuratore',
     ctaTitle: 'Dalla simulazione alla tua azienda.',
-    ctaText: 'La simulazione è un esempio. Ora tocca alla tua azienda: descrivi la tua linea, scegli le funzioni e fai i conti con i tuoi numeri.',
-    ctaButton: 'Prepara il tuo progetto',
+    ctaText: 'La simulazione è un esempio. Sui tuoi tessuti è un’altra cosa: scegli il prossimo passo, dalla demo al sopralluogo.',
+    ctaButton: 'Il prossimo passo',
   },
   en: {
     title: 'Simulator: a day at the mill, without and with BrainTex',
@@ -45,10 +45,10 @@ const t = {
     allLead: 'Every event has two endings. The difference is not just the defect that gets stopped, but everything that happens next.',
     without: 'Without BrainTex',
     with: 'With BrainTex',
-    seeAll: 'All the benefits, by area and by role',
+    onward: 'Now bring the simulation onto your line: the Configurator',
     ctaTitle: 'From the simulation to your company.',
-    ctaText: 'The simulation is an example. Now it is your company’s turn: describe your line, choose the features and do the maths with your own figures.',
-    ctaButton: 'Prepare your project',
+    ctaText: 'The simulation is an example. On your own fabrics it is another story: pick your next step, from the demo to the site visit.',
+    ctaButton: 'Your next step',
   },
 }[lang];
 
@@ -119,11 +119,11 @@ const tour = JSON.stringify(TOUR.map((s) => ({ focus: s.focus, events: s.events 
           ))
         }
       </ul>
-      <p class="crosslink"><a href={href('benefits', lang)}>{t.seeAll} →</a></p>
+      <p class="crosslink"><a href={href('configurator', lang)}>{t.onward} →</a></p>
     </div>
   </section>
 
-  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('project', lang)} />
+  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('next', lang)} />
 </Base>
 
 <style>

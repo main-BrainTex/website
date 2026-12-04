@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import FoldSection from '../components/FoldSection.astro';
+import BenefitCatalog from '../components/BenefitCatalog.astro';
 import { Image } from 'astro:assets';
 import imgTessuto from '../assets/fabric/tessuto.png';
 import imgMappa from '../assets/fabric/mappa-di-calore.png';
@@ -98,8 +99,8 @@ const t = {
     glossaryLink: 'Leggi la guida ai difetti e il glossario tessile',
     trialEyebrow: 'Prova tu',
     trialTitle: 'Mettiti al posto dell’operatore.',
-    trialFeatures: 'Quali funzioni ti servono? Sceglile nel tuo progetto',
-    trialLead: 'L’app del tablet, come in reparto: segnalazioni con la posizione del difetto e la luce di allerta, filtri, allarmi, capitolato, storico delle pezze, assistenza e tutorial. Con dati di esempio.',
+    trialFeatures: 'Quali funzioni ti servono? Sceglile nel Configuratore',
+    trialLead: 'L’app del tablet, come in reparto: il tessuto in diretta con i difetti evidenziati, le segnalazioni da confermare, la luce di allerta, filtri, allarmi, capitolato, scheda e storico delle pezze, assistenza e tutorial. Con dati di esempio.',
     howEyebrow: 'Come ragiona',
     howTitle: 'Non conta difetti: impara, distingue, si adatta.',
     concepts: [
@@ -184,15 +185,20 @@ const t = {
     customTitle: 'Hai un’esigenza diversa?',
     customText: 'Di solito non realizziamo progetti su misura. Se però la tua richiesta è in linea con la nostra visione, possiamo valutarla e proporti un’analisi di fattibilità.',
     customCta: 'Raccontaci la tua esigenza',
+    benefitsEyebrow: 'I benefici',
+    benefitsTitle: 'Cosa cambia per te.',
+    benefitsLead: 'Benefici per area e per ruolo, sostenibilità e norme comprese: alcuni li vedi da subito, altri crescono con i dati. Scegli il tuo ruolo per vedere quelli che contano per te.',
     trustEyebrow: 'Dati e proprietà intellettuale',
     trustTitle: 'I tuoi dati restano tuoi.',
     trust: [
       'I modelli sono addestrati per ogni singolo cliente e non vengono usati per altre aziende; il trattamento di immagini e dati è definito nel contratto.',
       'La tecnologia BrainTex è protetta da una domanda di brevetto depositata.',
     ],
-    ctaTitle: 'Provalo sul tuo tessuto.',
-    ctaText: 'Raccontaci la tua produzione: valutiamo insieme dove BrainTex può portare più valore.',
-    ctaButton: 'Contattaci',
+    ctaTitle: IS_FULL_EDITION ? 'Pronto per il prossimo passo?' : 'Provalo sul tuo tessuto.',
+    ctaText: IS_FULL_EDITION
+      ? 'Una demo sul tuo tessuto, il sopralluogo o una call con il team: scegli tu da dove partire.'
+      : 'Raccontaci la tua produzione: valutiamo insieme dove BrainTex può portare più valore.',
+    ctaButton: IS_FULL_EDITION ? 'Il prossimo passo' : 'Contattaci',
   },
   en: {
     title: 'The product: AI-powered textile quality control',
@@ -269,8 +275,8 @@ const t = {
     glossaryLink: 'Read the defect guide and textile glossary',
     trialEyebrow: 'Try it',
     trialTitle: 'Step into the operator’s shoes.',
-    trialFeatures: 'Which features do you need? Choose them in your project',
-    trialLead: 'The tablet app, as on the floor: alerts with the defect position and the alert light, filters, alarms, specification, piece history, support and tutorials. With sample data.',
+    trialFeatures: 'Which features do you need? Choose them in the Configurator',
+    trialLead: 'The tablet app, as on the floor: the fabric live with defects highlighted, alerts to confirm, the alert light, filters, alarms, specification, piece record and history, support and tutorials. With sample data.',
     howEyebrow: 'How it thinks',
     howTitle: 'It doesn’t just count defects: it learns, distinguishes, adapts.',
     concepts: [
@@ -355,15 +361,20 @@ const t = {
     customTitle: 'Do you have a different need?',
     customText: 'We do not usually build custom projects. But if your request fits our vision, we can assess it and offer you a feasibility study.',
     customCta: 'Tell us about your need',
+    benefitsEyebrow: 'The benefits',
+    benefitsTitle: 'What changes for you.',
+    benefitsLead: 'Benefits by area and by role, sustainability and regulations included: some you see straight away, others grow with the data. Choose your role to see the ones that matter to you.',
     trustEyebrow: 'Data and intellectual property',
     trustTitle: 'Your data stays yours.',
     trust: [
       'Models are trained for each individual customer and are not used for other companies; the processing of images and data is defined in the contract.',
       'BrainTex technology is protected by a filed patent application.',
     ],
-    ctaTitle: 'Try it on your fabric.',
-    ctaText: 'Tell us about your production: together we will assess where BrainTex can add the most value.',
-    ctaButton: 'Contact us',
+    ctaTitle: IS_FULL_EDITION ? 'Ready for your next step?' : 'Try it on your fabric.',
+    ctaText: IS_FULL_EDITION
+      ? 'A demo on your fabric, the site visit or a call with the team: you choose where to start.'
+      : 'Tell us about your production: together we will assess where BrainTex can add the most value.',
+    ctaButton: IS_FULL_EDITION ? 'Your next step' : 'Contact us',
   },
 }[lang];
 
@@ -466,7 +477,11 @@ const t = {
 
   <FoldSection lang={lang} id="prova" eyebrow={t.trialEyebrow} title={t.trialTitle} lead={t.trialLead}>
     <TabletTrial lang={lang} />
-    <p class="trial-link"><a href={`${href('project', lang)}#funzioni`}>{t.trialFeatures} →</a></p>
+    <p class="trial-link"><a href={`${href('configurator', lang)}#funzioni`}>{t.trialFeatures} →</a></p>
+  </FoldSection>
+
+  <FoldSection lang={lang} id="benefici" eyebrow={t.benefitsEyebrow} title={t.benefitsTitle} lead={t.benefitsLead}>
+    <BenefitCatalog lang={lang} />
   </FoldSection>
       </>
     )
@@ -516,7 +531,7 @@ const t = {
                 {i === 0 && (
                   <>
                     {' '}
-                    <a href={`${href('project', lang)}#fattibilita`}>{t.needLink}</a>
+                    <a href={`${href('next', lang)}#fattibilita`}>{t.needLink}</a>
                   </>
                 )}
               </p>

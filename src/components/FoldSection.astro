@@ -12,8 +12,8 @@ interface Props {
   eyebrow?: string;
   title: string;
   lead?: string;
-  /** Stato da mostrare a sezione chiusa, letto dal riepilogo di Il tuo progetto. */
-  status?: { plan: 'features' | 'site'; one: string; many: string };
+  /** Stato da mostrare a sezione chiusa, letto dallo stato degli strumenti (plan-state). */
+  status?: { plan: 'site'; one: string; many: string };
 }
 const { lang, id, class: cls = '', eyebrow, title, lead, status } = Astro.props;
 
@@ -218,7 +218,6 @@ const t = { it: { open: 'Apri', close: 'Chiudi' }, en: { open: 'Open', close: 'C
 
       // Stato visibile anche a sezione chiusa: quante scelte o risposte ci sono già.
       const count: Record<string, (s: PlanState) => number> = {
-        features: (s) => Math.max(0, (s.features?.lines.length ?? 0) - 1),
         site: (s) => s.site?.lines.length ?? 0,
       };
       const withStatus = folds.filter((f) => f.dataset.plan && count[f.dataset.plan]);

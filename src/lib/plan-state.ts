@@ -53,6 +53,17 @@ export function onPlan(f: (s: PlanState) => void) {
   f(state);
 }
 
+/** Sezioni del riepilogo nell'ordine del percorso: configuratore, funzioni, calcolatore, scheda del reparto. */
+export const planSections = (s: PlanState) =>
+  [s.config, s.features, s.inputs, s.results, s.site].filter((x): x is PlanSection => Boolean(x && x.lines.length));
+
+/** Il riepilogo come testo semplice, per il messaggio del modulo. */
+export const planText = (s: PlanState, disclaimer: string) =>
+  planSections(s)
+    .map((sec) => [sec.title, ...sec.lines.map((l) => `- ${l.label}: ${l.value}`)].join('\n'))
+    .concat(planSections(s).length ? [disclaimer] : [])
+    .join('\n\n');
+
 /** Cancella scelte e campi compilati in tutti gli strumenti. */
 export function clearPlan() {
   try {

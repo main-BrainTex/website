@@ -1,6 +1,7 @@
 ---
-// Riepilogo di configuratore, funzioni, calcolatore e scheda del reparto (versione completa): si stampa o si salva in PDF,
-// oppure si manda a BrainTex aprendo il modulo di contatto con il testo già scritto.
+// Riepilogo di configuratore, funzioni, calcolatore e scheda del reparto (versione completa, pagina Il prossimo passo):
+// si stampa o si salva in PDF; il testo va anche nel messaggio del modulo sulla stessa pagina. "Ricomincia" cancella
+// le scelte salvate nella scheda del browser.
 import { href, type Lang } from '../../i18n';
 
 interface Props {
@@ -11,43 +12,51 @@ const { lang } = Astro.props;
 const t = {
   it: {
     heading: 'Riepilogo BrainTex',
-    empty: 'Usa gli strumenti qui sopra, anche solo uno: il riepilogo si compone da solo.',
+    empty: 'Ancora vuoto: usa il Configuratore o il Calcolatore, anche solo uno, e il riepilogo si compone da solo. Puoi anche andare avanti senza.',
+    toConfigurator: 'Vai al Configuratore',
+    toCalculator: 'Vai al Calcolatore',
     date: 'Preparato il',
     disclaimer: 'Stima indicativa preparata sul sito di BrainTex con i dati inseriti dal visitatore: non è un’offerta né una promessa di risultato.',
     print: 'Stampa o salva in PDF',
-    send: 'Mandalo a BrainTex',
-    sendNote: 'Si apre il modulo di contatto con il riepilogo già scritto: puoi modificarlo prima di inviarlo.',
-    intro: 'Vi mando il riepilogo preparato sul vostro sito:',
+    clear: 'Ricomincia da capo',
+    clearNote: 'Cancella le scelte salvate in questa scheda del browser.',
     locale: 'it-IT',
   },
   en: {
     heading: 'BrainTex summary',
-    empty: 'Use the tools above, even just one: the summary builds itself.',
+    empty: 'Still empty: use the Configurator or the Calculator, even just one, and the summary builds itself. You can also go ahead without it.',
+    toConfigurator: 'Go to the Configurator',
+    toCalculator: 'Go to the Calculator',
     date: 'Prepared on',
     disclaimer: 'Indicative estimate prepared on the BrainTex website with the visitor’s own data: it is neither an offer nor a promise of results.',
     print: 'Print or save as PDF',
-    send: 'Send it to BrainTex',
-    sendNote: 'The contact form opens with the summary already written: you can edit it before sending.',
-    intro: 'Here is the summary I prepared on your website:',
+    clear: 'Start again',
+    clearNote: 'Clears the choices saved in this browser tab.',
     locale: 'en-GB',
   },
 }[lang];
 
-const texts = JSON.stringify({ date: t.date, intro: t.intro, disclaimer: t.disclaimer, locale: t.locale, contact: `${href('contact', lang)}?chi=cliente` });
+const texts = JSON.stringify({ date: t.date, locale: t.locale });
 ---
 
 <div class="summary card" data-plan-summary={texts}>
   <div class="summary__doc" data-summary-doc>
     <p class="summary__heading">{t.heading}</p>
     <p class="summary__date" data-summary-date></p>
-    <p class="summary__empty" data-summary-empty>{t.empty}</p>
+    <div class="summary__empty" data-summary-empty>
+      <p>{t.empty}</p>
+      <p class="summary__links">
+        <a href={href('configurator', lang)}>{t.toConfigurator} →</a>
+        <a href={href('calculator', lang)}>{t.toCalculator} →</a>
+      </p>
+    </div>
     <div class="summary__sections" data-summary-sections></div>
     <p class="summary__disclaimer">{t.disclaimer}</p>
   </div>
   <div class="summary__actions">
-    <button type="button" class="btn" data-summary-print>{t.print}</button>
-    <a class="btn btn--ghost" href={`${href('contact', lang)}?chi=cliente`} data-summary-send aria-describedby="summary-send-note">{t.send}</a>
-    <p class="summary__note" id="summary-send-note">{t.sendNote}</p>
+    <button type="button" class="btn btn--ghost" data-summary-print>{t.print}</button>
+    <button type="button" class="summary__clear" data-summary-clear aria-describedby="summary-clear-note">{t.clear}</button>
+    <p class="summary__note" id="summary-clear-note">{t.clearNote}</p>
   </div>
 </div>
 
@@ -69,6 +78,39 @@ const texts = JSON.stringify({ date: t.date, intro: t.intro, disclaimer: t.discl
   .summary__note {
     color: var(--text-muted);
     font-size: 0.85rem;
+  }
+
+  .summary__empty[hidden] {
+    display: none;
+  }
+
+  .summary__empty p {
+    margin: 0 0 0.5rem;
+  }
+
+  .summary__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .summary__clear {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .summary__clear:hover,
+  .summary__clear:focus-visible {
+    color: var(--text);
   }
 
   .summary__sections {
@@ -143,26 +185,18 @@ const texts = JSON.stringify({ date: t.date, intro: t.intro, disclaimer: t.discl
 </style>
 
 <script>
-  import { onPlan, type PlanState } from '../../lib/plan-state';
+  import { clearPlan, onPlan, planSections, type PlanState } from '../../lib/plan-state';
 
   const root = document.querySelector<HTMLElement>('[data-plan-summary]');
   if (root) {
-    const T = JSON.parse(root.dataset.planSummary ?? '{}') as {
-      date: string;
-      intro: string;
-      disclaimer: string;
-      locale: string;
-      contact: string;
-    };
+    const T = JSON.parse(root.dataset.planSummary ?? '{}') as { date: string; locale: string };
     const sectionsEl = root.querySelector<HTMLElement>('[data-summary-sections]')!;
     const emptyEl = root.querySelector<HTMLElement>('[data-summary-empty]')!;
-    const send = root.querySelector<HTMLAnchorElement>('[data-summary-send]')!;
-    let sendText = '';
     const today = new Date().toLocaleDateString(T.locale, { day: 'numeric', month: 'long', year: 'numeric' });
     root.querySelector<HTMLElement>('[data-summary-date]')!.textContent = `${T.date} ${today}`;
 
     const render = (s: PlanState) => {
-      const sections = [s.config, s.features, s.inputs, s.results, s.site].filter((x) => x && x.lines.length) as NonNullable<PlanState['config']>[];
+      const sections = planSections(s);
       emptyEl.hidden = sections.length > 0;
       sectionsEl.replaceChildren(
         ...sections.map((sec) => {
@@ -183,30 +217,18 @@ const texts = JSON.stringify({ date: t.date, intro: t.intro, disclaimer: t.discl
           return wrap;
         }),
       );
-      const text = [
-        T.intro,
-        ...sections.map((sec) => [`\n${sec.title}`, ...sec.lines.map((l) => `- ${l.label}: ${l.value}`)].join('\n')),
-        `\n${T.disclaimer}`,
-      ].join('\n');
-      sendText = text;
     };
     onPlan(render);
-
-    // Il riepilogo può essere lungo: passa al modulo di contatto dalla memoria del browser, non dall'indirizzo.
-    // Se la memoria non è disponibile, si ripiega sull'indirizzo (testo tagliato dal modulo se troppo lungo).
-    send.addEventListener('click', () => {
-      try {
-        localStorage.setItem('braintex-riepilogo', sendText);
-        send.href = `${T.contact}&riepilogo=1`;
-      } catch {
-        send.href = `${T.contact}&domanda=${encodeURIComponent(sendText.slice(0, 4000))}`;
-      }
-    });
 
     root.querySelector<HTMLButtonElement>('[data-summary-print]')!.addEventListener('click', () => {
       document.documentElement.classList.add('is-printing-summary');
       addEventListener('afterprint', () => document.documentElement.classList.remove('is-printing-summary'), { once: true });
       print();
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-summary-clear]')!.addEventListener('click', () => {
+      clearPlan();
+      location.reload();
     });
   }
 </script>

@@ -100,22 +100,22 @@ const t = {
     welcome: {
       eyebrow: 'Area riservata',
       h1: 'Benvenuto nell’area riservata di BrainTex.',
-      lead: 'Qui puoi capire come lavora BrainTex, provarlo, valutarlo sui tuoi numeri e preparare il tuo progetto. Se è la prima volta, fai il giro guidato: ti mostriamo dove guardare.',
+      lead: 'Qui puoi capire come lavora BrainTex, provarlo, configurarlo sulla tua linea e fare i conti con i tuoi numeri. Poi scegli tu il prossimo passo. Se è la prima volta, fai il giro guidato: ti mostriamo dove guardare.',
       guide: 'Fai il giro guidato',
-      project: 'Prepara il tuo progetto',
+      next: 'Il prossimo passo',
     },
     pathEyebrow: 'Il percorso',
     pathTitle: 'Cinque passi, nell’ordine che preferisci.',
     path: [
-      { verb: 'Capire', text: 'Come lavora BrainTex, cosa vede e cosa ricevi.', links: [['product', '', 'Il prodotto'], ['glossary', '', 'Le parole del tessile']] },
-      { verb: 'Provare', text: 'L’app del tablet e una giornata in fabbrica, senza e con BrainTex.', links: [['product', '#prova', 'Il tablet'], ['simulator', '', 'Il simulatore']] },
-      { verb: 'Valutare', text: 'I benefici per il tuo ruolo e i conti con i tuoi numeri.', links: [['benefits', '', 'I benefici'], ['project', '#calcolatore', 'I conti']] },
-      { verb: 'Preparare', text: 'La tua linea, le funzioni che ti servono, le informazioni per il sopralluogo.', links: [['project', '', 'Il tuo progetto']] },
-      { verb: 'Mandare', text: 'Il riepilogo, da stampare o da mandarci quando vuoi.', links: [['project', '#riepilogo', 'Il riepilogo']] },
+      { verb: 'Capire', text: 'Come lavora BrainTex, cosa vede, cosa ricevi e cosa cambia per te.', links: [['product', '', 'Il prodotto'], ['glossary', '', 'Le parole del tessile']] },
+      { verb: 'Provare', text: 'Il tablet dell’operatore e una giornata in fabbrica, senza e con BrainTex.', links: [['product', '#prova', 'Il tablet'], ['simulator', '', 'Il simulatore']] },
+      { verb: 'Configurare', text: 'La tua linea e le funzioni che ti servono.', links: [['configurator', '', 'Il configuratore']] },
+      { verb: 'Valutare', text: 'I conti con i tuoi numeri, compresi i benefici che non stanno in una fattura.', links: [['calculator', '', 'Il calcolatore']] },
+      { verb: 'Andare avanti', text: 'Una demo, il sopralluogo, una call o una presentazione per la direzione, con il tuo riepilogo.', links: [['next', '', 'Il prossimo passo']] },
     ] as { verb: string; text: string; links: [RouteKey, string, string][] }[],
     nextTitle: 'Pronto per il prossimo passo?',
-    nextText: 'Prepara il tuo progetto un passo alla volta e mandaci il riepilogo: partiamo da lì per una call con il team.',
-    nextButton: 'Prepara il tuo progetto',
+    nextText: 'Una demo sul tuo tessuto, il sopralluogo, una call con il team o una presentazione per la direzione: scegli tu, il riepilogo arriva con il messaggio.',
+    nextButton: 'Il prossimo passo',
     ctaTitle: 'Collabora con noi!',
     ctaText:
       'Scopri come BrainTex può migliorare il controllo qualità della tua azienda, con una collaborazione che continua nel tempo.',
@@ -208,22 +208,22 @@ const t = {
     welcome: {
       eyebrow: 'Reserved area',
       h1: 'Welcome to the BrainTex reserved area.',
-      lead: 'Here you can understand how BrainTex works, try it, assess it with your own figures and prepare your project. If it is your first time, take the guided tour: we show you where to look.',
+      lead: 'Here you can understand how BrainTex works, try it, configure it on your line and do the maths with your own figures. Then you choose the next step. If it is your first time, take the guided tour: we show you where to look.',
       guide: 'Take the guided tour',
-      project: 'Prepare your project',
+      next: 'Your next step',
     },
     pathEyebrow: 'The path',
     pathTitle: 'Five steps, in whatever order you like.',
     path: [
-      { verb: 'Understand', text: 'How BrainTex works, what it sees and what you get.', links: [['product', '', 'The product'], ['glossary', '', 'The words of textiles']] },
-      { verb: 'Try', text: 'The tablet app and a day at the mill, without and with BrainTex.', links: [['product', '#prova', 'The tablet'], ['simulator', '', 'The simulator']] },
-      { verb: 'Assess', text: 'The benefits for your role and the maths with your own figures.', links: [['benefits', '', 'The benefits'], ['project', '#calcolatore', 'The maths']] },
-      { verb: 'Prepare', text: 'Your line, the features you need, the information for the site visit.', links: [['project', '', 'Your project']] },
-      { verb: 'Send', text: 'The summary, to print or send us whenever you like.', links: [['project', '#riepilogo', 'The summary']] },
+      { verb: 'Understand', text: 'How BrainTex works, what it sees, what you get and what changes for you.', links: [['product', '', 'The product'], ['glossary', '', 'The words of textiles']] },
+      { verb: 'Try', text: 'The operator’s tablet and a day at the mill, without and with BrainTex.', links: [['product', '#prova', 'The tablet'], ['simulator', '', 'The simulator']] },
+      { verb: 'Configure', text: 'Your line and the features you need.', links: [['configurator', '', 'The configurator']] },
+      { verb: 'Assess', text: 'The maths with your own figures, including the benefits that never appear on an invoice.', links: [['calculator', '', 'The calculator']] },
+      { verb: 'Move on', text: 'A demo, the site visit, a call or a presentation for management, with your summary.', links: [['next', '', 'Your next step']] },
     ] as { verb: string; text: string; links: [RouteKey, string, string][] }[],
     nextTitle: 'Ready for the next step?',
-    nextText: 'Prepare your project one step at a time and send us the summary: we will start from there for a call with the team.',
-    nextButton: 'Prepare your project',
+    nextText: 'A demo on your fabric, the site visit, a call with the team or a presentation for management: you choose, and the summary comes with your message.',
+    nextButton: 'Your next step',
     ctaTitle: 'Let’s work together!',
     ctaText:
       'Find out how BrainTex can improve your company’s quality control, through a partnership that grows over time.',
@@ -273,7 +273,7 @@ const jsonLd = {
 
 <Base lang={lang} routeKey="home" title={t.title} description={t.description} jsonLd={jsonLd}>
   <section class="hero">
-    <div class="wrap hero__grid">
+    <div class:list={['wrap hero__grid', { 'hero__grid--solo': IS_FULL_EDITION }]}>
       <div class="hero__text">
         {
           IS_FULL_EDITION ? (
@@ -285,8 +285,8 @@ const jsonLd = {
                 <a class="btn" href="?giro=1" data-guide-start>
                   {t.welcome.guide}
                 </a>
-                <a class="btn btn--ghost" href={href('project', lang)}>
-                  {t.welcome.project}
+                <a class="btn btn--ghost" href={href('next', lang)}>
+                  {t.welcome.next}
                 </a>
               </div>
             </>
@@ -303,7 +303,7 @@ const jsonLd = {
           )
         }
       </div>
-      <FabricScanner lang={lang} />
+      {!IS_FULL_EDITION && <FabricScanner lang={lang} />}
     </div>
   </section>
 
@@ -450,7 +450,7 @@ const jsonLd = {
 
   {
     IS_FULL_EDITION ? (
-      <CtaBand title={t.nextTitle} text={t.nextText} button={t.nextButton} link={href('project', lang)} />
+      <CtaBand title={t.nextTitle} text={t.nextText} button={t.nextButton} link={href('next', lang)} />
     ) : (
       <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('contact', lang)} />
     )
@@ -470,6 +470,11 @@ const jsonLd = {
     grid-template-columns: 1.05fr 1fr;
     align-items: center;
     gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  /* Nella riservata la home è una guida: niente scanner, solo il benvenuto */
+  .hero__grid--solo {
+    grid-template-columns: minmax(0, 52rem);
   }
 
   @media (max-width: 56rem) {

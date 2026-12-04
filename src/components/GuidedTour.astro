@@ -1,6 +1,6 @@
 ---
 // Giri guidati della versione completa (decisione 04/12/2026). "percorso": tappe tra le pagine lungo capire → provare →
-// valutare → preparare → mandare, parte dal pulsante in home o dal footer. "glossario": come si usa il glossario tessile,
+// configurare → valutare → il prossimo passo, parte dal pulsante in home o dal footer. "glossario": come si usa il glossario tessile,
 // parte dal pulsante nella pagina. La pagina si oscura e resta in evidenza l'elemento da guardare, che si può usare.
 // Giro e tappa viaggiano nell'indirizzo (?giro=N per il percorso, ?giro=glossario-N), quindi niente memoria del browser.
 import { href, type Lang, type RouteKey } from '../i18n';
@@ -16,19 +16,19 @@ const PHASE = {
   understand: { it: 'Capire', en: 'Understand' },
   try: { it: 'Provare', en: 'Try' },
   assess: { it: 'Valutare', en: 'Assess' },
-  prepare: { it: 'Preparare', en: 'Prepare' },
-  send: { it: 'Mandare', en: 'Send' },
+  prepare: { it: 'Configurare', en: 'Configure' },
+  send: { it: 'Andare avanti', en: 'Move on' },
 };
 
 const PATH_STEPS: Step[] = [
   {
     page: 'home',
-    target: '.scanner',
+    target: '#percorso',
     phase: PHASE.understand,
-    title: { it: 'Come vede BrainTex', en: 'How BrainTex sees' },
+    title: { it: 'Il percorso', en: 'The path' },
     text: {
-      it: 'Una pezza di esempio come la vede il sistema: aloni, contorni e nomi dei difetti. Passa da «Come vedi tu» a «Come vede il sistema» e scegli cosa filtrare, mostrare o far allarmare.',
-      en: 'A sample piece as the system sees it: heat halos, outlines and defect names. Switch between “How you see it” and “How the system sees it” and choose what to filter, show or alarm on.',
+      it: 'Cinque passi, dal capire come lavora BrainTex al prossimo passo insieme. Il giro li segue nell’ordine; dopo puoi tornare dove vuoi.',
+      en: 'Five steps, from understanding how BrainTex works to our next step together. The tour follows them in order; afterwards you can go back wherever you like.',
     },
   },
   {
@@ -65,10 +65,20 @@ const PATH_STEPS: Step[] = [
     page: 'product',
     target: '#prova',
     phase: PHASE.try,
-    title: { it: 'Mettiti al posto dell’operatore', en: 'Put yourself in the operator’s place' },
+    title: { it: 'Il tablet dell’operatore', en: 'The operator’s tablet' },
     text: {
-      it: 'È l’app del tablet: conferma o scarta una segnalazione e guarda a lato cosa impara BrainTex. Dal menu trovi storico, filtri, allarmi e capitolato.',
-      en: 'This is the tablet app: confirm or dismiss an alert and see alongside what BrainTex learns. The menu has history, filters, alarms and specification.',
+      it: 'Il tessuto scorre e BrainTex segnala: conferma o scarta, scegli cosa mostrare e cosa far allarmare, e guarda cosa impara. Dal menu trovi storico, archivio e capitolato.',
+      en: 'The fabric moves and BrainTex flags: confirm or dismiss, choose what to show and what should raise an alarm, and see what it learns. The menu has history, archive and specification.',
+    },
+  },
+  {
+    page: 'product',
+    target: '#benefici',
+    phase: PHASE.assess,
+    title: { it: 'Cosa cambia per te', en: 'What changes for you' },
+    text: {
+      it: 'Scegli il tuo ruolo o un’area: restano solo i benefici che ti riguardano, compresi quelli che non stanno in una fattura.',
+      en: 'Pick your role or an area: only the benefits that concern you remain, including those that never appear on an invoice.',
     },
   },
   {
@@ -82,33 +92,33 @@ const PATH_STEPS: Step[] = [
     },
   },
   {
-    page: 'benefits',
-    target: '.filters',
-    phase: PHASE.assess,
-    title: { it: 'I benefici che contano per te', en: 'The benefits that matter to you' },
-    text: {
-      it: 'Scegli il tuo ruolo o un’area: restano solo i benefici che ti riguardano, compresi quelli che non stanno in una fattura.',
-      en: 'Pick your role or an area: only the benefits that concern you remain, including those that never appear on an invoice.',
-    },
-  },
-  {
-    page: 'project',
-    target: '.jump',
+    page: 'configurator',
+    target: '#configura',
     phase: PHASE.prepare,
-    title: { it: 'Il tuo progetto, in quattro passi', en: 'Your project, in four steps' },
+    title: { it: 'La tua linea', en: 'Your line' },
     text: {
-      it: 'La tua linea, le funzioni che ti servono, i conti con i tuoi numeri e le informazioni per il sopralluogo. Tutti facoltativi: fai anche solo quelli che ti interessano.',
-      en: 'Your line, the features you need, the maths with your own figures and the information for the site visit. All optional: do just the ones you care about.',
+      it: 'Spunta le fasi e le postazioni che hai, poi le funzioni che ti servono. Le scelte restano in questa scheda del browser e finiscono nel riepilogo.',
+      en: 'Tick the stages and stations you have, then the features you need. Your choices stay in this browser tab and go into the summary.',
     },
   },
   {
-    page: 'project',
-    target: '#riepilogo',
-    phase: PHASE.send,
-    title: { it: 'Il riepilogo', en: 'The summary' },
+    page: 'calculator',
+    target: '#calcolatore',
+    phase: PHASE.assess,
+    title: { it: 'I conti, con i tuoi numeri', en: 'The maths, with your own figures' },
     text: {
-      it: 'Alla fine tutto è in una pagina: stampalo o mandacelo dal form. Finché non lo invii, nulla esce dal tuo browser.',
-      en: 'At the end everything is on one page: print it or send it to us through the form. Until you send it, nothing leaves your browser.',
+      it: 'Quanto costa oggi la non qualità, i miglioramenti che ti aspetti e il peso dei benefici indiretti. Nessuna ipotesi nostra: i numeri sono tuoi.',
+      en: 'What poor quality costs today, the improvements you expect and the weight of the indirect benefits. No assumptions of ours: the figures are yours.',
+    },
+  },
+  {
+    page: 'next',
+    target: '#passo',
+    phase: PHASE.send,
+    title: { it: 'Il prossimo passo', en: 'Your next step' },
+    text: {
+      it: 'Scegli cosa ti serve adesso: una demo, il sopralluogo, una call o una presentazione per la direzione. Il messaggio è già pronto, con il tuo riepilogo.',
+      en: 'Choose what you need now: a demo, the site visit, a call or a presentation for management. The message is ready, with your summary.',
     },
   },
 ];

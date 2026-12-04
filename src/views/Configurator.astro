@@ -1,0 +1,88 @@
+---
+// Configuratore (solo versione completa, decisione 04/12/2026): la linea del visitatore e le funzioni che gli servono.
+// Le scelte restano nella scheda del browser e finiscono nel riepilogo di "Il prossimo passo".
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import LineConfigurator from '../components/plan/LineConfigurator.astro';
+import FeaturePicker from '../components/plan/FeaturePicker.astro';
+import { href, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    title: 'Configuratore: BrainTex sulla tua linea',
+    description: 'Scegli le fasi e le postazioni della tua azienda e le funzioni che ti servono: vedi dove lavora BrainTex e cosa ricevi.',
+    eyebrow: 'Configuratore',
+    h1: 'Il tuo BrainTex, sulla tua linea.',
+    lead: 'Scegli le fasi e le postazioni che hai, poi le funzioni che ti servono. Le scelte restano in questa scheda del browser e ti aspettano nel riepilogo del prossimo passo.',
+    lineEyebrow: '1 · La tua linea',
+    lineTitle: 'Com’è fatta la tua linea?',
+    lineLead: 'Spunta le fasi che hai e quante macchine o postazioni: vedi dove lavora BrainTex e cosa ricevi in ognuna.',
+    featuresEyebrow: '2 · Le funzioni',
+    featuresTitle: 'Cosa ti serve davvero?',
+    featuresLead: 'Per ogni funzione, dicci se ti serve. Ci aiuta a capire cosa conta di più per te.',
+    toCalc: 'Ora fai i conti con i tuoi numeri: il Calcolatore',
+    ctaTitle: 'La tua linea è pronta.',
+    ctaText: 'Le tue scelte sono già nel riepilogo: scegli il prossimo passo e mandacelo insieme al messaggio.',
+    ctaButton: 'Il prossimo passo',
+  },
+  en: {
+    title: 'Configurator: BrainTex on your line',
+    description: 'Choose your company’s stages and stations and the features you need: see where BrainTex works and what you get.',
+    eyebrow: 'Configurator',
+    h1: 'Your BrainTex, on your line.',
+    lead: 'Choose the stages and stations you have, then the features you need. Your choices stay in this browser tab and wait for you in the summary of the next step.',
+    lineEyebrow: '1 · Your line',
+    lineTitle: 'What does your line look like?',
+    lineLead: 'Tick the stages you have and how many machines or stations: see where BrainTex works and what you get at each one.',
+    featuresEyebrow: '2 · The features',
+    featuresTitle: 'What do you really need?',
+    featuresLead: 'For each feature, tell us whether you need it. It helps us understand what matters most to you.',
+    toCalc: 'Now do the maths with your own figures: the Calculator',
+    ctaTitle: 'Your line is ready.',
+    ctaText: 'Your choices are already in the summary: pick your next step and send it to us with your message.',
+    ctaButton: 'Your next step',
+  },
+}[lang];
+---
+
+<Base lang={lang} routeKey="configurator" title={t.title} description={t.description}>
+  <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
+
+  <section class="section" id="configura">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.lineEyebrow}</p>
+        <h2>{t.lineTitle}</h2>
+        <p class="lead">{t.lineLead}</p>
+      </div>
+      <LineConfigurator lang={lang} />
+    </div>
+  </section>
+
+  <section class="section section--surface" id="funzioni">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{t.featuresEyebrow}</p>
+        <h2>{t.featuresTitle}</h2>
+        <p class="lead">{t.featuresLead}</p>
+      </div>
+      <FeaturePicker lang={lang} />
+      <p class="onward"><a href={href('calculator', lang)}>{t.toCalc} →</a></p>
+    </div>
+  </section>
+
+  <CtaBand title={t.ctaTitle} text={t.ctaText} button={t.ctaButton} link={href('next', lang)} />
+</Base>
+
+<style>
+  .onward {
+    margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+    font-weight: 700;
+  }
+</style>

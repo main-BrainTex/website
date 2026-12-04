@@ -514,15 +514,6 @@ const variants = JSON.stringify({
     // Messaggio già scritto (?domanda=...): dall'assistente delle FAQ o dalle fiere.
     const question = new URLSearchParams(location.search).get('domanda')?.slice(0, 4000);
     if (question && !messageField.value) messageField.value = question;
-    // Riepilogo di Il tuo progetto (?riepilogo=1, solo versione completa): troppo lungo per l'indirizzo, arriva dalla memoria del browser e poi si cancella.
-    if (__FULL_EDITION__ && new URLSearchParams(location.search).has('riepilogo') && !messageField.value) {
-      try {
-        messageField.value = (localStorage.getItem('braintex-riepilogo') ?? '').slice(0, 10000);
-        localStorage.removeItem('braintex-riepilogo');
-      } catch {
-        // memoria del browser non disponibile: il visitatore scrive il messaggio
-      }
-    }
 
     // Campi e testi che dipendono da "Chi sei?": i campi nascosti sono disattivati, quindi non vengono né controllati né inviati.
     const variants = JSON.parse(form.dataset.variants ?? '{}') as Record<string, Record<string, string>>;
