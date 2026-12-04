@@ -1,41 +1,60 @@
 ---
-// Come funziona BrainTex, in pratica (Prodotto, entrambe le versioni; decisione 04/12/2026): la logica in cinque passi,
-// perché la capisca anche un imprenditore. Prima impara il tessuto buono; poi, a ogni metro, guarda, riconosce e
+// Come funziona BrainTex, in pratica (Prodotto; decisione 04/12/2026): la logica in passi, perché la capisca anche
+// un imprenditore. Nella completa cinque passi: prima impara il tessuto buono; poi, a ogni metro, guarda, riconosce e
 // classifica, avvisa e documenta; l'operatore decide e le sue scelte tornano a BrainTex, che continua a imparare.
-// Solo fatti già pubblicabili (meno di 2 minuti per un nuovo articolo, nessun archivio di difetti da raccogliere);
-// niente telecamere, soglie o parametri dell'AI.
+// Nella pubblica (decisione 04/12/2026) il metodo non si mostra: niente passo "impara il tessuto buono" né confronto
+// con quanto imparato, solo i quattro passi che girano in produzione. Niente telecamere, soglie o parametri dell'AI.
 import type { Lang } from '../i18n';
+import { IS_FULL_EDITION } from '../config';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 
+type Step = { kind: 'before' | 'each' | 'operator'; when: string; title: string; text: string };
+
 const t = {
   it: {
     eyebrow: 'Come funziona, in pratica',
-    title: 'Dal tessuto buono al report: la logica di BrainTex.',
-    lead: 'Prima impara com’è fatto il tuo tessuto, poi lo guarda metro per metro. E non smette di imparare.',
+    title: IS_FULL_EDITION ? 'Dal tessuto buono al report: la logica di BrainTex.' : 'Dal tessuto al report: la logica di BrainTex.',
+    lead: IS_FULL_EDITION
+      ? 'Prima impara com’è fatto il tuo tessuto, poi lo guarda metro per metro. E non smette di imparare.'
+      : 'Guarda il tessuto metro per metro, ti avvisa e documenta. E non smette di imparare.',
     steps: [
-      { when: 'Prima, per ogni articolo', title: 'Impara il tessuto buono', text: 'Si parte da un tratto senza difetti: in meno di 2 minuti BrainTex impara com’è fatto quell’articolo, disegno compreso. Niente archivi di difetti da raccogliere.' },
-      { when: 'A ogni metro', title: 'Guarda', text: 'Mentre il tessuto avanza, il sistema di visione lo confronta con quello che ha imparato.' },
-      { when: 'A ogni metro', title: 'Riconosce e classifica', text: 'Quello che non torna è un difetto: lo localizza, lo contorna e gli dà classe e gravità secondo il tuo capitolato. Una variazione voluta del disegno non lo è.' },
-      { when: 'A ogni metro', title: 'Avvisa e documenta', text: 'Segnala sul tablet e con una luce, e se serve ferma la macchina. Per ogni pezza scrive la mappa dei difetti e il report.' },
-      { when: 'Ogni giorno', title: 'L’operatore decide', text: 'Conferma, corregge o scarta ogni segnalazione: l’ultima parola è sua.' },
-    ],
+      ...(IS_FULL_EDITION
+        ? [{ kind: 'before', when: 'Prima, per ogni articolo', title: 'Impara il tessuto buono', text: 'Si parte da un tratto senza difetti: in meno di 2 minuti BrainTex impara com’è fatto quell’articolo, disegno compreso. Niente archivi di difetti da raccogliere.' }]
+        : []),
+      IS_FULL_EDITION
+        ? { kind: 'each', when: 'A ogni metro', title: 'Guarda', text: 'Mentre il tessuto avanza, il sistema di visione lo confronta con quello che ha imparato.' }
+        : { kind: 'each', when: 'A ogni metro', title: 'Guarda', text: 'Mentre il tessuto avanza, il sistema di visione lo guarda tutto, sulla tua macchina.' },
+      IS_FULL_EDITION
+        ? { kind: 'each', when: 'A ogni metro', title: 'Riconosce e classifica', text: 'Quello che non torna è un difetto: lo localizza, lo contorna e gli dà classe e gravità secondo il tuo capitolato. Una variazione voluta del disegno non lo è.' }
+        : { kind: 'each', when: 'A ogni metro', title: 'Riconosce e classifica', text: 'Quando trova un difetto lo localizza, lo contorna e gli dà classe e gravità secondo il tuo capitolato. Una variazione voluta del disegno non è un difetto.' },
+      { kind: 'each', when: 'A ogni metro', title: 'Avvisa e documenta', text: 'Segnala sul tablet e con una luce, e se serve ferma la macchina. Per ogni pezza scrive la mappa dei difetti e il report.' },
+      { kind: 'operator', when: 'Ogni giorno', title: 'L’operatore decide', text: 'Conferma, corregge o scarta ogni segnalazione: l’ultima parola è sua.' },
+    ] as Step[],
     back: 'Ogni scelta dell’operatore torna a BrainTex, che continua a imparare anche mentre lavora: il giro ricomincia, un po’ più preciso.',
   },
   en: {
     eyebrow: 'How it works, in practice',
-    title: 'From good fabric to the report: the logic of BrainTex.',
-    lead: 'First it learns what your fabric looks like, then it watches it metre by metre. And it never stops learning.',
+    title: IS_FULL_EDITION ? 'From good fabric to the report: the logic of BrainTex.' : 'From fabric to the report: the logic of BrainTex.',
+    lead: IS_FULL_EDITION
+      ? 'First it learns what your fabric looks like, then it watches it metre by metre. And it never stops learning.'
+      : 'It watches the fabric metre by metre, alerts you and records. And it never stops learning.',
     steps: [
-      { when: 'First, for each article', title: 'Learns the good fabric', text: 'It starts from a stretch without defects: in under 2 minutes BrainTex learns what that article looks like, pattern included. No defect archives to collect.' },
-      { when: 'Every metre', title: 'Watches', text: 'As the fabric moves, the vision system compares it with what it has learned.' },
-      { when: 'Every metre', title: 'Recognises and classifies', text: 'Whatever does not match is a defect: it locates it, outlines it and gives it a class and severity according to your specifications. An intended design variation is not one.' },
-      { when: 'Every metre', title: 'Alerts and records', text: 'It flags on the tablet and with a light, and stops the machine if needed. For each piece it writes the defect map and the report.' },
-      { when: 'Every day', title: 'The operator decides', text: 'They confirm, correct or dismiss each alert: the final word is theirs.' },
-    ],
+      ...(IS_FULL_EDITION
+        ? [{ kind: 'before', when: 'First, for each article', title: 'Learns the good fabric', text: 'It starts from a stretch without defects: in under 2 minutes BrainTex learns what that article looks like, pattern included. No defect archives to collect.' }]
+        : []),
+      IS_FULL_EDITION
+        ? { kind: 'each', when: 'Every metre', title: 'Watches', text: 'As the fabric moves, the vision system compares it with what it has learned.' }
+        : { kind: 'each', when: 'Every metre', title: 'Watches', text: 'As the fabric moves, the vision system watches all of it, on your machine.' },
+      IS_FULL_EDITION
+        ? { kind: 'each', when: 'Every metre', title: 'Recognises and classifies', text: 'Whatever does not match is a defect: it locates it, outlines it and gives it a class and severity according to your specifications. An intended design variation is not one.' }
+        : { kind: 'each', when: 'Every metre', title: 'Recognises and classifies', text: 'When it finds a defect it locates it, outlines it and gives it a class and severity according to your specifications. An intended design variation is not a defect.' },
+      { kind: 'each', when: 'Every metre', title: 'Alerts and records', text: 'It flags on the tablet and with a light, and stops the machine if needed. For each piece it writes the defect map and the report.' },
+      { kind: 'operator', when: 'Every day', title: 'The operator decides', text: 'They confirm, correct or dismiss each alert: the final word is theirs.' },
+    ] as Step[],
     back: 'Every choice the operator makes goes back to BrainTex, which keeps learning while it works: the loop starts again, a little more precise.',
   },
 }[lang];
@@ -47,10 +66,10 @@ const t = {
   <p class="lead">{t.lead}</p>
 </div>
 <div class="how" data-reveal>
-  <ol class="how__steps">
+  <ol class:list={['how__steps', `how__steps--${t.steps.length}`]}>
     {
       t.steps.map((s, i) => (
-        <li class={`how__step how__step--${i + 1}`}>
+        <li class={`how__step how__step--${s.kind}`}>
           <span class="how__when">{s.when}</span>
           <span class="how__num" aria-hidden="true">
             {i + 1}
@@ -76,6 +95,10 @@ const t = {
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .how__steps--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .how__step {
@@ -116,16 +139,16 @@ const t = {
     font-weight: 700;
   }
 
-  /* Il primo passo (prima) e l'ultimo (l'operatore) si distinguono da quelli che girano a ogni metro. */
-  .how__step--1 {
+  /* Il passo che si fa prima e quello dell'operatore si distinguono da quelli che girano a ogni metro. */
+  .how__step--before {
     border-color: rgb(87 240 254 / 0.55);
   }
 
-  .how__step--5 {
+  .how__step--operator {
     border-color: rgb(156 237 64 / 0.55);
   }
 
-  .how__step--5 .how__num {
+  .how__step--operator .how__num {
     background: var(--green-300);
   }
 
@@ -169,7 +192,8 @@ const t = {
   }
 
   @media (max-width: 62rem) {
-    .how__steps {
+    .how__steps,
+    .how__steps--4 {
       grid-template-columns: 1fr;
       gap: 2rem;
     }
