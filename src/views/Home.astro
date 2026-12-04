@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import InspectionScene from '../components/InspectionScene.astro';
 import FabricScanner from '../components/FabricScanner.astro';
 import CtaBand from '../components/CtaBand.astro';
-import RoleTours from '../components/RoleTours.astro';
 import { IS_FULL_EDITION, SITE } from '../config';
 import { canonical, href, isPublished, type Lang, type RouteKey } from '../i18n';
 
@@ -363,7 +362,6 @@ const jsonLd = {
     )
   }
 
-  {IS_FULL_EDITION && <RoleTours lang={lang} />}
 
   {
     !IS_FULL_EDITION && (

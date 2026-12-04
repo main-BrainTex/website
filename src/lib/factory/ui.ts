@@ -253,12 +253,6 @@ export function initFactorySim(root: HTMLElement): FactoryController {
     );
   };
   lensSelect.addEventListener('change', applyLens);
-  // Lente già scelta dal link di provenienza (es. simulatore?lente=qualita#demo dai percorsi per ruolo in home).
-  const lensParam = new URLSearchParams(location.search).get('lente');
-  if (lensParam && [...lensSelect.options].some((o) => o.value === lensParam)) {
-    lensSelect.value = lensParam;
-    applyLens();
-  }
 
   // Turno accelerato: fa accadere in sequenza gli eventi (quelli della lente, se scelta).
   const stopShift = () => {
