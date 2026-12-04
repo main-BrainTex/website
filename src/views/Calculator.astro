@@ -1,10 +1,11 @@
 ---
 // Calcolatore del valore (solo versione completa, pagina propria dal 04/12/2026): costo della non qualità, miglioramenti
-// attesi dal visitatore e benefici indiretti, sostenibilità e norme comprese. Le cifre restano nella scheda del browser.
+// attesi dal visitatore e benefici indiretti, sostenibilità e norme comprese. Le cifre restano nel browser (plan-state).
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import BenefitCalculator from '../components/plan/BenefitCalculator.astro';
+import ProjectBar from '../components/plan/ProjectBar.astro';
 import { href, type Lang } from '../i18n';
 
 interface Props {
@@ -40,6 +41,7 @@ const t = {
 
 <Base lang={lang} routeKey="calculator" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
+  <ProjectBar lang={lang} />
 
   <section class="section" id="calcolatore">
     <div class="wrap">

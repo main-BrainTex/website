@@ -732,7 +732,7 @@ const labels = JSON.stringify({
 
   const form = document.querySelector<HTMLFormElement>('[data-ecalc]');
   if (form) {
-    // Campi ripristinati se il visitatore era già passato di qui (stessa scheda del browser).
+    // Campi ripristinati se il visitatore era già passato di qui (stesso browser, o progetto riaperto da un file).
     const save = keepForm(form, 'calcolo');
     const L = JSON.parse(form.dataset.ecalc ?? '{}') as Record<string, string> & {
       items: Record<string, string>;

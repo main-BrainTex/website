@@ -1,0 +1,213 @@
+---
+// Barra del progetto (solo versione completa, decisione 04/12/2026): il lavoro resta nella memoria del browser;
+// per riprenderlo su un altro computer, o per consegnarlo a BrainTex, si salva e si riapre un file. Niente server.
+import type { Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const t = {
+  it: {
+    label: 'Il tuo progetto',
+    text: 'Quello che inserisci resta in questo browser, anche se chiudi la pagina. Per continuare su un altro computer, o per condividerlo con noi, salva il file del progetto.',
+    save: 'Salva il progetto',
+    open: 'Apri un progetto',
+    clear: 'Ricomincia da capo',
+    confirm: 'Sicuro? Cancella tutto',
+    saved: 'File salvato: {f}',
+    opened: 'Progetto aperto, salvato il {d}.',
+    invalid: 'Questo file non è un progetto BrainTex.',
+    locale: 'it-IT',
+  },
+  en: {
+    label: 'Your project',
+    text: 'What you enter stays in this browser, even if you close the page. To carry on from another computer, or to share it with us, save the project file.',
+    save: 'Save the project',
+    open: 'Open a project',
+    clear: 'Start again',
+    confirm: 'Sure? Clear everything',
+    saved: 'File saved: {f}',
+    opened: 'Project opened, saved on {d}.',
+    invalid: 'This file is not a BrainTex project.',
+    locale: 'en-GB',
+  },
+}[lang];
+
+const texts = JSON.stringify({ clear: t.clear, confirm: t.confirm, saved: t.saved, opened: t.opened, invalid: t.invalid, locale: t.locale });
+---
+
+<div class="pbar" data-project-bar={texts} role="region" aria-label={t.label}>
+  <div class="wrap pbar__inner">
+    <p class="pbar__text"><strong>{t.label}.</strong> {t.text}</p>
+    <div class="pbar__actions">
+      <button type="button" class="btn btn--ghost pbar__btn" data-project-save>{t.save}</button>
+      <label class="btn btn--ghost pbar__btn pbar__open">
+        {t.open}
+        <input type="file" accept=".json,application/json" class="visually-hidden" data-project-open />
+      </label>
+      <button type="button" class="pbar__clear" data-project-clear>{t.clear}</button>
+    </div>
+    <p class="pbar__status" data-project-status role="status" hidden></p>
+  </div>
+</div>
+
+<style>
+  .pbar {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-deep);
+  }
+
+  .pbar__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1rem;
+  }
+
+  .pbar__text {
+    flex: 1 1 22rem;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .pbar__text strong {
+    color: var(--text);
+  }
+
+  .pbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .pbar__btn {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .pbar__open {
+    cursor: pointer;
+  }
+
+  .pbar__open:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .pbar__clear {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .pbar__clear.is-armed {
+    color: #ffc857;
+  }
+
+  .pbar__clear:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .pbar__status {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ok);
+  }
+
+  .pbar__status.is-error {
+    color: #ffc857;
+  }
+
+  @media print {
+    .pbar {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { clearPlan, openProject, projectBlob, projectFileName } from '../../lib/plan-state';
+
+  const root = __FULL_EDITION__ ? document.querySelector<HTMLElement>('[data-project-bar]') : null;
+  if (__FULL_EDITION__ && root) {
+    const T = JSON.parse(root.dataset.projectBar ?? '{}') as Record<string, string>;
+    const status = root.querySelector<HTMLElement>('[data-project-status]')!;
+    const say = (text: string, error = false) => {
+      status.textContent = text;
+      status.classList.toggle('is-error', error);
+      status.hidden = false;
+    };
+    const FLAG = 'braintex-aperto';
+
+    // Dopo l'apertura la pagina si ricarica: il messaggio arriva da qui.
+    try {
+      const opened = sessionStorage.getItem(FLAG);
+      if (opened !== null) {
+        sessionStorage.removeItem(FLAG);
+        const d = new Date(opened);
+        say(T.opened.replace('{d}', Number.isNaN(d.getTime()) ? '–' : d.toLocaleDateString(T.locale, { day: 'numeric', month: 'long', year: 'numeric' })));
+      }
+    } catch {
+      // memoria della scheda non disponibile
+    }
+
+    root.querySelector('[data-project-save]')!.addEventListener('click', () => {
+      const name = projectFileName();
+      const url = URL.createObjectURL(projectBlob());
+      const a = Object.assign(document.createElement('a'), { href: url, download: name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      say(T.saved.replace('{f}', name));
+    });
+
+    const input = root.querySelector<HTMLInputElement>('[data-project-open]')!;
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      const result = await openProject(file);
+      if (!result) return say(T.invalid, true);
+      try {
+        sessionStorage.setItem(FLAG, result.saved);
+      } catch {
+        // il messaggio di conferma non comparirà, il progetto è aperto lo stesso
+      }
+      location.reload();
+    });
+
+    // "Ricomincia da capo" chiede conferma con un secondo clic, senza finestre del browser.
+    const clear = root.querySelector<HTMLButtonElement>('[data-project-clear]')!;
+    let timer = 0;
+    clear.addEventListener('click', () => {
+      if (!clear.classList.contains('is-armed')) {
+        clear.classList.add('is-armed');
+        clear.textContent = T.confirm;
+        timer = window.setTimeout(() => {
+          clear.classList.remove('is-armed');
+          clear.textContent = T.clear;
+        }, 5000);
+        return;
+      }
+      clearTimeout(timer);
+      clearPlan();
+      location.reload();
+    });
+  }
+</script>

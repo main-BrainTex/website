@@ -207,7 +207,7 @@ const texts = JSON.stringify({ summaryTitle: t.summaryTitle });
 
   const form = document.querySelector<HTMLFormElement>('[data-site-sheet]');
   if (form) {
-    // Campi ripristinati se il visitatore era già passato di qui (stessa scheda del browser).
+    // Campi ripristinati se il visitatore era già passato di qui (stesso browser, o progetto riaperto da un file).
     const save = keepForm(form, 'reparto');
     const T = JSON.parse(form.dataset.siteSheet ?? '{}') as { summaryTitle: string };
     const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-label]')];
@@ -215,7 +215,7 @@ const texts = JSON.stringify({ summaryTitle: t.summaryTitle });
     const update = () => {
       save();
       setPlan({
-        site: {
+        ambiente: {
           title: T.summaryTitle,
           lines: fields
             .map((f) => ({ f, value: f.value.trim() }))

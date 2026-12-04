@@ -154,7 +154,7 @@ const texts = JSON.stringify({ chosenOf: t.chosenOf, codes: t.codes, summaryTitl
 
   const form = document.querySelector<HTMLFormElement>('[data-features]');
   if (form) {
-    // Campi ripristinati se il visitatore era già passato di qui (stessa scheda del browser).
+    // Campi ripristinati se il visitatore era già passato di qui (stesso browser, o progetto riaperto da un file).
     const save = keepForm(form, 'funzioni');
     const T = JSON.parse(form.dataset.features ?? '{}') as { chosenOf: string; codes: string; summaryTitle: string; total: number };
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="feature"]')];

@@ -4,6 +4,7 @@
 // da un collegamento alla sezione. Nella versione pubblica è una sezione normale, sempre aperta.
 import { IS_FULL_EDITION } from '../config';
 import type { Lang } from '../i18n';
+import type { SectionKey } from '../lib/plan-state';
 
 interface Props {
   lang: Lang;
@@ -13,7 +14,7 @@ interface Props {
   title: string;
   lead?: string;
   /** Stato da mostrare a sezione chiusa, letto dallo stato degli strumenti (plan-state). */
-  status?: { plan: 'site'; one: string; many: string };
+  status?: { plan: SectionKey; one: string; many: string };
 }
 const { lang, id, class: cls = '', eyebrow, title, lead, status } = Astro.props;
 
@@ -192,7 +193,7 @@ const t = { it: { open: 'Apri', close: 'Chiudi' }, en: { open: 'Open', close: 'C
 </style>
 
 <script>
-  import { onPlan, type PlanState } from '../lib/plan-state';
+  import { onPlan, type PlanState, type SectionKey } from '../lib/plan-state';
 
   if (__FULL_EDITION__) {
     const folds = [...document.querySelectorAll<HTMLDetailsElement>('details[data-fold]')];
@@ -217,14 +218,12 @@ const t = { it: { open: 'Apri', close: 'Chiudi' }, en: { open: 'Open', close: 'C
       });
 
       // Stato visibile anche a sezione chiusa: quante scelte o risposte ci sono già.
-      const count: Record<string, (s: PlanState) => number> = {
-        site: (s) => s.site?.lines.length ?? 0,
-      };
-      const withStatus = folds.filter((f) => f.dataset.plan && count[f.dataset.plan]);
+      const count = (s: PlanState, key: string) => s[key as SectionKey]?.lines.length ?? 0;
+      const withStatus = folds.filter((f) => f.dataset.plan);
       if (withStatus.length) {
         onPlan((s) => {
           for (const f of withStatus) {
-            const n = count[f.dataset.plan!](s);
+            const n = count(s, f.dataset.plan!);
             const el = f.querySelector<HTMLElement>('[data-fold-status]');
             if (!el) continue;
             el.hidden = n === 0;

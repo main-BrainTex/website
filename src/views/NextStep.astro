@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import FoldSection from '../components/FoldSection.astro';
 import PlanSummary from '../components/plan/PlanSummary.astro';
+import ProjectBar from '../components/plan/ProjectBar.astro';
 import FeasibilitySheet from '../components/plan/FeasibilitySheet.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { type Lang } from '../i18n';
@@ -34,7 +35,7 @@ const t = {
     siteEyebrow: 'Facoltativo',
     siteTitle: 'Vuoi preparare il sopralluogo?',
     siteLead: 'Raccontaci il tuo reparto: arriviamo già preparati e il tempo in reparto si usa meglio. Le risposte finiscono nel riepilogo.',
-    siteStatus: { plan: 'site' as const, one: '1 risposta', many: '{n} risposte' },
+    siteStatus: { plan: 'ambiente' as const, one: '1 risposta', many: '{n} risposte' },
     formEyebrow: 'Scrivici',
     formTitle: 'Il messaggio è già pronto.',
     formLead: 'Contiene il passo che hai scelto e il riepilogo: puoi modificarlo prima di inviarlo.',
@@ -59,7 +60,7 @@ const t = {
     siteEyebrow: 'Optional',
     siteTitle: 'Want to prepare the site visit?',
     siteLead: 'Tell us about your department: we arrive prepared and the time on the floor is better spent. Your answers go into the summary.',
-    siteStatus: { plan: 'site' as const, one: '1 answer', many: '{n} answers' },
+    siteStatus: { plan: 'ambiente' as const, one: '1 answer', many: '{n} answers' },
     formEyebrow: 'Write to us',
     formTitle: 'Your message is ready.',
     formLead: 'It contains the step you chose and the summary: you can edit it before sending.',
@@ -77,6 +78,7 @@ const texts = JSON.stringify({
 
 <Base lang={lang} routeKey="next" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
+  <ProjectBar lang={lang} />
 
   <section class="section" id="passo" data-next={texts}>
     <div class="wrap">

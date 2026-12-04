@@ -399,7 +399,7 @@ const texts = JSON.stringify({
 
   const form = document.querySelector<HTMLFormElement>('[data-config]');
   if (form) {
-    // Campi ripristinati se il visitatore era già passato di qui (stessa scheda del browser).
+    // Campi ripristinati se il visitatore era già passato di qui (stesso browser, o progetto riaperto da un file).
     const save = keepForm(form, 'config');
     const texts = JSON.parse(form.dataset.config ?? '{}') as {
       title: string;

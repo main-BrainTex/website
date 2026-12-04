@@ -1,7 +1,7 @@
 ---
 // Riepilogo di configuratore, funzioni, calcolatore e scheda del reparto (versione completa, pagina Il prossimo passo):
-// si stampa o si salva in PDF; il testo va anche nel messaggio del modulo sulla stessa pagina. "Ricomincia" cancella
-// le scelte salvate nella scheda del browser.
+// si stampa o si salva in PDF; il testo va anche nel messaggio del modulo sulla stessa pagina. Salvare, aprire e
+// ricominciare il progetto sta nella barra del progetto (ProjectBar.astro).
 import { href, type Lang } from '../../i18n';
 
 interface Props {
@@ -18,8 +18,6 @@ const t = {
     date: 'Preparato il',
     disclaimer: 'Stima indicativa preparata sul sito di BrainTex con i dati inseriti dal visitatore: non è un’offerta né una promessa di risultato.',
     print: 'Stampa o salva in PDF',
-    clear: 'Ricomincia da capo',
-    clearNote: 'Cancella le scelte salvate in questa scheda del browser.',
     locale: 'it-IT',
   },
   en: {
@@ -30,8 +28,6 @@ const t = {
     date: 'Prepared on',
     disclaimer: 'Indicative estimate prepared on the BrainTex website with the visitor’s own data: it is neither an offer nor a promise of results.',
     print: 'Print or save as PDF',
-    clear: 'Start again',
-    clearNote: 'Clears the choices saved in this browser tab.',
     locale: 'en-GB',
   },
 }[lang];
@@ -55,8 +51,6 @@ const texts = JSON.stringify({ date: t.date, locale: t.locale });
   </div>
   <div class="summary__actions">
     <button type="button" class="btn btn--ghost" data-summary-print>{t.print}</button>
-    <button type="button" class="summary__clear" data-summary-clear aria-describedby="summary-clear-note">{t.clear}</button>
-    <p class="summary__note" id="summary-clear-note">{t.clearNote}</p>
   </div>
 </div>
 
@@ -74,8 +68,7 @@ const texts = JSON.stringify({ date: t.date, locale: t.locale });
 
   .summary__date,
   .summary__empty,
-  .summary__disclaimer,
-  .summary__note {
+  .summary__disclaimer {
     color: var(--text-muted);
     font-size: 0.85rem;
   }
@@ -94,23 +87,6 @@ const texts = JSON.stringify({ date: t.date, locale: t.locale });
     gap: 0.5rem 1.25rem;
     font-size: 0.95rem;
     font-weight: 700;
-  }
-
-  .summary__clear {
-    min-height: 2.75rem;
-    padding: 0.4rem 0.25rem;
-    border: 0;
-    background: none;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.9rem;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  .summary__clear:hover,
-  .summary__clear:focus-visible {
-    color: var(--text);
   }
 
   .summary__sections {
@@ -154,11 +130,6 @@ const texts = JSON.stringify({ date: t.date, locale: t.locale });
     gap: 0.75rem 1rem;
   }
 
-  .summary__note {
-    flex-basis: 100%;
-    margin: 0;
-  }
-
   /* Stampa: solo il riepilogo, in bianco e nero */
   @media print {
     :global(html.is-printing-summary body *) {
@@ -185,7 +156,7 @@ const texts = JSON.stringify({ date: t.date, locale: t.locale });
 </style>
 
 <script>
-  import { clearPlan, onPlan, planSections, type PlanState } from '../../lib/plan-state';
+  import { onPlan, planSections, type PlanState } from '../../lib/plan-state';
 
   const root = document.querySelector<HTMLElement>('[data-plan-summary]');
   if (root) {
@@ -224,11 +195,6 @@ const texts = JSON.stringify({ date: t.date, locale: t.locale });
       document.documentElement.classList.add('is-printing-summary');
       addEventListener('afterprint', () => document.documentElement.classList.remove('is-printing-summary'), { once: true });
       print();
-    });
-
-    root.querySelector<HTMLButtonElement>('[data-summary-clear]')!.addEventListener('click', () => {
-      clearPlan();
-      location.reload();
     });
   }
 </script>

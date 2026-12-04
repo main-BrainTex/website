@@ -1,11 +1,12 @@
 ---
 // Configuratore (solo versione completa, decisione 04/12/2026): la linea del visitatore e le funzioni che gli servono.
-// Le scelte restano nella scheda del browser e finiscono nel riepilogo di "Il prossimo passo".
+// Le scelte restano nel browser e finiscono nel riepilogo di "Il prossimo passo".
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import LineConfigurator from '../components/plan/LineConfigurator.astro';
 import FeaturePicker from '../components/plan/FeaturePicker.astro';
+import ProjectBar from '../components/plan/ProjectBar.astro';
 import { href, type Lang } from '../i18n';
 
 interface Props {
@@ -19,7 +20,7 @@ const t = {
     description: 'Scegli le fasi e le postazioni della tua azienda e le funzioni che ti servono: vedi dove lavora BrainTex e cosa ricevi.',
     eyebrow: 'Configuratore',
     h1: 'Il tuo BrainTex, sulla tua linea.',
-    lead: 'Scegli le fasi e le postazioni che hai, poi le funzioni che ti servono. Le scelte restano in questa scheda del browser e ti aspettano nel riepilogo del prossimo passo.',
+    lead: 'Scegli le fasi e le postazioni che hai, poi le funzioni che ti servono. Le scelte restano in questo browser e ti aspettano nel riepilogo del prossimo passo.',
     lineEyebrow: '1 · La tua linea',
     lineTitle: 'Com’è fatta la tua linea?',
     lineLead: 'Spunta le fasi che hai e quante macchine o postazioni: vedi dove lavora BrainTex e cosa ricevi in ognuna.',
@@ -36,7 +37,7 @@ const t = {
     description: 'Choose your company’s stages and stations and the features you need: see where BrainTex works and what you get.',
     eyebrow: 'Configurator',
     h1: 'Your BrainTex, on your line.',
-    lead: 'Choose the stages and stations you have, then the features you need. Your choices stay in this browser tab and wait for you in the summary of the next step.',
+    lead: 'Choose the stages and stations you have, then the features you need. Your choices stay in this browser and wait for you in the summary of the next step.',
     lineEyebrow: '1 · Your line',
     lineTitle: 'What does your line look like?',
     lineLead: 'Tick the stages you have and how many machines or stations: see where BrainTex works and what you get at each one.',
@@ -53,6 +54,7 @@ const t = {
 
 <Base lang={lang} routeKey="configurator" title={t.title} description={t.description}>
   <PageHero eyebrow={t.eyebrow} title={t.h1} lead={t.lead} />
+  <ProjectBar lang={lang} />
 
   <section class="section" id="configura">
     <div class="wrap">
